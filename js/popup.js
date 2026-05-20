@@ -18,6 +18,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   const addManuallyBtn = document.getElementById('addManuallyBtn');
   const markAsReadBtn = document.getElementById('markAsReadBtn');
   const enableSiteBtn = document.getElementById('enableSiteBtn');
+  const mangaDetails = document.getElementById('mangaDetails');
+  const mangaDetailTitle = document.getElementById('mangaDetailTitle');
+  const mangaDetailChapter = document.getElementById('mangaDetailChapter');
+  const mangaDetailReadAt = document.getElementById('mangaDetailReadAt');
   const statsSection = document.getElementById('statsSection');
   const totalMangas = document.getElementById('totalMangas');
   const totalSites = document.getElementById('totalSites');
@@ -112,6 +116,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     return clean.trim();
   }
 
+  function formatReadAt(readAt) {
+    if (!readAt) return 'Não registrado';
+    const parsedDate = new Date(readAt);
+    if (isNaN(parsedDate)) return 'Não registrado';
+    return parsedDate.toLocaleString('pt-BR');
+  }
+
+  function showMangaDetails(manga, data) {
+    if (!manga) {
+      mangaDetails.style.display = 'none';
+      return;
+    }
+
+    const history = (data && Array.isArray(data.history)) ? data.history : [];
+    const lastHistoryEntry = history.find(entry => entry.mangaId === manga.id) || null;
+    const lastReadAt = manga.lastReadAt || (lastHistoryEntry ? lastHistoryEntry.readAt : null);
+
+    mangaDetailTitle.textContent = manga.title || 'Não registrado';
+    mangaDetailChapter.textContent = manga.lastChapterRead || (lastHistoryEntry ? lastHistoryEntry.chapter : 'Não registrado');
+    mangaDetailReadAt.textContent = formatReadAt(lastReadAt);
+    mangaDetails.style.display = 'block';
+  }
+
+  function hideMangaDetails() {
+    mangaDetails.style.display = 'none';
+  }
+
   // Verificar página atual
   async function checkCurrentPage() {
     try {
@@ -127,10 +158,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       const data = StorageManager.getData();
       const site = data.sites.find(s => tab.url.includes(s.url));
 
+      hideMangaDetails();
+      addManuallyBtn.style.display = 'none';
+      markAsReadBtn.style.display = 'none';
+      enableSiteBtn.style.display = 'none';
+
       if (site) {
-        // Site já habilitado — verificar se mangá já está na lista
-        enableSiteBtn.style.display = 'none';
-        
         // 1. Tentar por URL/Slug
         let manga = data.mangas.find(m => {
           if (tab.url.includes(m.url) || m.lastChapterUrl === tab.url) return true;
@@ -144,11 +177,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           } catch(e) { return false; }
         });
 
-        // 2. Fallback por Título + Hostname (Sincroniza com Background)
+        // 2. Fallback por Título + Hostname
         if (!manga && tab.title) {
           const cleanTabTitle = cleanTitle(tab.title);
           const currentHost = new URL(tab.url).hostname;
-          
+
           manga = data.mangas.find(m => {
             try {
               const mHost = new URL(m.url).hostname;
@@ -156,34 +189,32 @@ document.addEventListener('DOMContentLoaded', async () => {
             } catch(e) { return false; }
           });
         }
-        
+
         if (manga) {
           detectionStatus.textContent = `✓ ${manga.title} - Já está na biblioteca`;
           detectionStatus.style.color = '#48bb78';
-          
+          showMangaDetails(manga, data);
+
           const chapterOnUrl = extractChapterFromUrl(tab.url, tab.title);
           if (chapterOnUrl) {
             markAsReadBtn.style.display = 'block';
-            
+
             if (manga.lastChapterRead && (parseFloat(manga.lastChapterRead) >= parseFloat(chapterOnUrl) || manga.lastChapterRead === chapterOnUrl)) {
               markAsReadBtn.className = 'btn btn-success';
               markAsReadBtn.innerHTML = '✓ Capítulo Já Lido';
               markAsReadBtn.style.opacity = '0.7';
             } else {
-              markAsReadBtn.className = 'btn btn-info'; 
+              markAsReadBtn.className = 'btn btn-info';
               markAsReadBtn.innerHTML = '✓ Marcar como Lido';
               markAsReadBtn.style.opacity = '1';
             }
-          } else {
-             markAsReadBtn.style.display = 'none';
           }
         } else {
           detectionStatus.textContent = `⚠ Site habilitado: ${site.name}`;
           detectionStatus.style.color = '#f6ad55';
-          markAsReadBtn.style.display = 'none';
+          addManuallyBtn.style.display = 'block';
         }
       } else {
-        // Site não cadastrado — mostrar botão de habilitar
         detectionStatus.textContent = '🔒 Site não habilitado';
         detectionStatus.style.color = '#cbd5e0';
         enableSiteBtn.style.display = 'block';
@@ -242,22 +273,28 @@ document.addEventListener('DOMContentLoaded', async () => {
   const donatePixPopupBtn = document.getElementById('donatePixPopupBtn');
   let donationPopupHoverShown = false;
 
+  function openDonationFlow() {
+    const confirmMsg = 'Você será redirecionado para doar via PayPal ao projeto MangaTracker. Deseja continuar?';
+    if (confirm(confirmMsg)) {
+      window.open('https://www.paypal.com/donate/?hosted_button_id=3VK8AGZ59P6WG', '_blank');
+    }
+  }
+
   donatePixPopupBtn.addEventListener('mouseenter', () => {
     if (donationPopupHoverShown) return;
     donationPopupHoverShown = true;
     alert('Para proteger sua leitura de sites que caem e links que somem, eu trago ate você o MangaTracker. 📖\n\n' +
       'E para que o projeto continue existindo, ele precisa de energia — e essa energia vem de você!  o que \n' +
-	    'É o que chamamos de troca equivalente! \n\n' +
+    	'É o que chamamos de troca equivalente! \n\n' +
       'Uma doação simbólica via PayPal é o sacrifício ideal para mantermos essa ferramenta viva e livre e sem anúncios para todos. ⚙️🔥\n\n' +
       'Vamos manter esse projeto de pé juntos? 🙏');
+    openDonationFlow();
   });
 
   donatePixPopupBtn.addEventListener('click', () => {
-    const confirmMsg = 'Você será redirecionado para doar via PayPal ao projeto MangaTracker. Deseja continuar?';
-    if (confirm(confirmMsg)) {
-      window.open('https://www.paypal.com/donate/?hosted_button_id=3VK8AGZ59P6WG', '_blank');
-    }
+    openDonationFlow();
   });
+
 
   // Event listener: Habilitar site
   enableSiteBtn.addEventListener('click', async () => {

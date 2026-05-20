@@ -14,11 +14,18 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   // Re-registrar scripts de sites personalizados do usuário
   await reRegisterUserSites();
 
-  // Mostrar notificação de boas-vindas
+  // Mostrar notificação de instalação/atualização
   if (details.reason === 'install') {
     showNotification(
       'Manga Tracker instalado!',
       'Clique no ícone da extensão para começar a organizar sua biblioteca.'
+    );
+  } else if (details.reason === 'update') {
+    const currentVersion = chrome.runtime.getManifest().version;
+    const previousVersion = details.previousVersion || 'versão anterior';
+    showNotification(
+      'Manga Tracker atualizado!',
+      `Atualizado da v${previousVersion} para v${currentVersion}. Abra o Gerenciador para conferir as novidades.`
     );
   }
 });
@@ -175,6 +182,10 @@ async function handleMessage(message, sender, sendResponse) {
       case 'disableSite':
         // Desregistrar script de um site
         await unregisterDynamicSite(message.data.siteId);
+        sendResponse({ success: true });
+        break;
+
+      case 'mangaMarkedAsRead':
         sendResponse({ success: true });
         break;
 

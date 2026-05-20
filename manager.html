@@ -110,15 +110,30 @@
         </div>
 
         <div class="pagination-controls" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; font-size: 14px; background: rgba(0,0,0,0.1); padding: 10px; border-radius: 6px;">
-          <div class="items-per-page">
-            <label style="margin-right: 5px;">Mostrar: </label>
-            <select id="mangasItemsPerPage" class="per-page-select" style="padding: 5px; border-radius: 4px; border: 1px solid #4a5568; background-color: #2d3748; color: white;">
-              <option value="12">12</option>
-              <option value="24">24</option>
-              <option value="60">60</option>
-              <option value="100">100</option>
-              <option value="all">Todos</option>
-            </select>
+          <div class="mangas-pagination-left" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div class="items-per-page">
+              <label style="margin-right: 5px;">Mostrar: </label>
+              <select id="mangasItemsPerPage" class="per-page-select" style="padding: 5px; border-radius: 4px; border: 1px solid #4a5568; background-color: #2d3748; color: white;">
+                <option value="12">12</option>
+                <option value="24">24</option>
+                <option value="60">60</option>
+                <option value="100">100</option>
+                <option value="all">Todos</option>
+              </select>
+            </div>
+            <div class="manga-sort-controls" style="display: flex; align-items: center; gap: 8px;">
+              <label for="mangasSortBy">Ordenar:</label>
+              <select id="mangasSortBy" style="padding: 5px; border-radius: 4px; border: 1px solid #4a5568; background-color: #2d3748; color: white;">
+                <option value="readCount">Quantidade de leitura</option>
+                <option value="date">Data</option>
+                <option value="status">Status</option>
+                <option value="rating">Avaliação</option>
+              </select>
+              <select id="mangasSortOrder" style="padding: 5px; border-radius: 4px; border: 1px solid #4a5568; background-color: #2d3748; color: white;">
+                <option value="desc">Decrescente</option>
+                <option value="asc">Crescente</option>
+              </select>
+            </div>
           </div>
           <div class="page-navigation" id="mangasPageNav"></div>
         </div>
@@ -302,6 +317,7 @@
               <button id="exportJsonBtn" class="btn btn-secondary">⬇️ Exportar JSON</button>
               <button id="exportXmlBtn" class="btn btn-secondary">⬇️ Exportar XML</button>
             </div>
+            <p id="exportSizesInfo" class="setting-description" style="margin-top: 8px;">Tamanho estimado: JSON -- | XML --</p>
 
             <div style="margin-top: 16px;">
               <input type="file" id="importBackupInput" accept=".json,.xml" style="display: none;">
@@ -484,6 +500,26 @@
       </div>
       <div class="modal-footer">
         <button id="closeHelpBtn" class="btn btn-primary">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="whatsNewModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🚀 Novidades da v4.2.0</h2>
+        <button id="closeWhatsNewBtn" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ul style="padding-left: 20px; display: grid; gap: 10px;">
+          <li>📦 Exibição do tamanho estimado de backup (JSON/XML) na aba Configurações.</li>
+          <li>↕️ Ordenação da aba Mangás por leituras, data, status e avaliação em ordem crescente/decrescente.</li>
+          <li>🎯 Popup com mais contexto quando o mangá já está na biblioteca.</li>
+          <li>🎨 Melhorias de contraste no tema escuro para dropdowns e botões.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button id="confirmWhatsNewBtn" class="btn btn-primary">Entendi</button>
       </div>
     </div>
   </div>

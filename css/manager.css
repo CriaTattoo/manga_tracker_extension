@@ -327,7 +327,18 @@ body {
   border-left: 6px solid var(--primary-teal);
 }
 
-/* Sites List (Tab Leitura) - New Card Style */
+.manga-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: 14px;
+}
+
+.manga-actions .btn {
+  flex: 1 1 0;
+  justify-content: center;
+}
+
 .sites-list {
   display: grid;
   gap: 16px;
@@ -552,7 +563,21 @@ input[type="text"], input[type="url"], select {
   outline: none;
 }
 
-input:focus { border-color: var(--primary-teal); }
+select {
+  color-scheme: dark;
+}
+
+select option {
+  background-color: #1f2937;
+  color: #ffffff;
+}
+
+select option:checked {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+input:focus, select:focus { border-color: var(--primary-teal); }
 
 /* Estatísticas */
 .stats-summary-grid {

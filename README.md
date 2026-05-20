@@ -1,12 +1,18 @@
-# 📚 Manga Tracker - Extensão para Chrome (v4.1.0)
+# 📚 Manga Tracker - Extensão para Chrome (v4.2.0)
 
 Uma extensão completa e premium para gerenciamento de leitura de mangás no navegador Chrome (e outros navegadores baseados em Chromium).
 
 ## ✨ Funcionalidades
 
+### 🆕 Novidades da v4.2.0
+- 📦 **Tamanho de Backup em Tempo Real**: Na aba Configurações, veja o tamanho estimado dos arquivos de exportação JSON e XML antes de baixar.
+- ↕️ **Ordenação na Aba Mangás**: Organize a lista em ordem crescente/decrescente por quantidade de leituras, data, status ou avaliação.
+- 🎯 **Popup Mais Inteligente**: Quando o mangá já está na biblioteca, o quadro da Página Atual exibe título, último capítulo lido e data/hora da última leitura.
+- 🎨 **Melhorias Visuais no Tema Escuro**: Ajustes de contraste em dropdowns e botões para melhor legibilidade.
+
 - 🔍 **Detecção Automática**: Detecta automaticamente quando você visita páginas de mangás.
-- 🎖️ **Hierarquia de Patentes**: Descubra todos os títulos e requisitos clicando na sua patente no Gerenciador! (Novo na v4.1.0)
-- 📊 **Histórico Semanal Detalhado**: Visualize suas patentes alcançadas em cada semana no seu histórico de estatísticas! (Novo na v4.1.0)
+- 🎖️ **Hierarquia de Patentes**: Descubra todos os títulos e requisitos clicando na sua patente no Gerenciador!
+- 📊 **Histórico Semanal Detalhado**: Visualize suas patentes alcançadas em cada semana no seu histórico de estatísticas.
 - 🃏 **Manga Tracker Cards**: Gere cards colecionáveis (Super Trunfo) com suas estatísticas e compartilhe seu progresso!
 - 🗂️ **Paginação Universal**: Navegue facilmente por listas gigantes configurando a quantidade de itens [12, 24, 60, 100, Todos]!
 - 📈 **Resumos Dinâmicos**: Acompanhe o total de Lidos, Lendo, Dropados em tempo real direto na interface!

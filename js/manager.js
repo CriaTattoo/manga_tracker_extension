@@ -33,6 +33,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const endDateFilter = document.getElementById('endDateFilter');
   const dateRangeGroup = document.getElementById('dateRangeGroup');
   const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+  const mangasSortBy = document.getElementById('mangasSortBy');
+  const mangasSortOrder = document.getElementById('mangasSortOrder');
 
   // Elementos da tab Sites
   const addSiteBtn = document.getElementById('addSiteBtn');
@@ -56,6 +58,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const autoDetectCheckbox = document.getElementById('autoDetectCheckbox');
   const nicknameInput = document.getElementById('nicknameInput');
   const currentFileName = document.getElementById('currentFileName');
+  const exportSizesInfo = document.getElementById('exportSizesInfo');
   const selectFileBtn = document.getElementById('selectFileBtn');
   const clearAllDataBtn = document.getElementById('clearAllDataBtn');
 
@@ -86,6 +89,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const patentesListModal = document.getElementById('patentesListModal');
   const patentesListContainer = document.getElementById('patentesListContainer');
   const closePatentesBtn = document.getElementById('closePatentesBtn');
+  const whatsNewModal = document.getElementById('whatsNewModal');
+  const closeWhatsNewBtn = document.getElementById('closeWhatsNewBtn');
+  const confirmWhatsNewBtn = document.getElementById('confirmWhatsNewBtn');
   const userRankHeader = document.getElementById('userRankHeader');
 
   let editingMangaId = null;
@@ -114,6 +120,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.log('Manager: Event listeners configurados');
     loadSettings();
     console.log('Manager: Inicialização completa');
+    await maybeShowWhatsNewModal();
   }
 
   // --- Função auxiliar de Paginação ---
@@ -175,6 +182,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.log('Manager: Nome do arquivo atualizado');
     await loadStatistics();
     console.log('Manager: Estatísticas carregadas');
+    updateExportSizesInfo();
   }
 
   // Configurar event listeners
@@ -196,6 +204,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     searchMangaInput.addEventListener('input', filterMangas);
     statusFilter.addEventListener('change', filterMangas);
     ratingFilter.addEventListener('change', filterMangas);
+    mangasSortBy.addEventListener('change', handleMangaSortChange);
+    mangasSortOrder.addEventListener('change', handleMangaSortChange);
     addMangaBtn.addEventListener('click', () => openModal(addMangaModal));
 
     // Sites
@@ -338,6 +348,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const donatePixManagerBtn = document.getElementById('donatePixManagerBtn');
     let donationManagerHoverShown = false;
+
+    function openDonationFlow() {
+      const confirmMsg = 'Você será redirecionado para doar via PayPal ao projeto MangaTracker. Deseja continuar?';
+      if (confirm(confirmMsg)) {
+        window.open('https://www.paypal.com/donate/?hosted_button_id=3VK8AGZ59P6WG', '_blank');
+      }
+    }
+
     donatePixManagerBtn?.addEventListener('mouseenter', () => {
       if (donationManagerHoverShown) return;
       donationManagerHoverShown = true;
@@ -346,17 +364,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         'É o que chamamos de troca equivalente! \n\n' +
         'Uma doação simbólica via PayPal é o sacrifício ideal para mantermos essa ferramenta viva e livre e sem anúncios para todos. ⚙️🔥\n\n' +
         'Vamos manter esse projeto de pé juntos? 🙏');
+      openDonationFlow();
     });
     donatePixManagerBtn?.addEventListener('click', () => {
-      const confirmMsg = 'Você será redirecionado para doar via PayPal ao projeto MangaTracker. Deseja continuar?';
-      if (confirm(confirmMsg)) {
-        window.open('https://www.paypal.com/donate/?hosted_button_id=3VK8AGZ59P6WG', '_blank');
-      }
+      openDonationFlow();
     });
 
     // Patentes
     userRankHeader?.addEventListener('click', openPatentesModal);
     closePatentesBtn?.addEventListener('click', () => closeModal(patentesListModal));
+
+    closeWhatsNewBtn?.addEventListener('click', acknowledgeWhatsNew);
+    confirmWhatsNewBtn?.addEventListener('click', acknowledgeWhatsNew);
 
     // Modal de adicionar mangá
 
@@ -402,7 +421,90 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadAllData();
   }
 
-  // ===== MANGÁS =====
+  function getMangaSortSettings() {
+    const data = StorageManager.getData();
+    const settings = data.settings || {};
+    return {
+      by: settings.mangaSortBy || 'readCount',
+      order: settings.mangaSortOrder || 'desc'
+    };
+  }
+
+  function getRatingWeight(rating) {
+    const ratingMap = {
+      'BRABISSIMO': 6,
+      'brabo': 5,
+      'brabin': 4,
+      'fraquinho': 3,
+      'fraco': 2,
+      'fracassado': 1
+    };
+    return ratingMap[rating] || 0;
+  }
+
+  function getStatusWeight(status) {
+    const statusMap = {
+      'lido': 4,
+      'lendo': 3,
+      'vou ler': 2,
+      'dropei': 1
+    };
+    return statusMap[status] || 0;
+  }
+
+  function getMangaReadCount(manga, history) {
+    if (!manga || !Array.isArray(history)) return 0;
+    return history.reduce((total, entry) => {
+      return entry.mangaId === manga.id ? total + 1 : total;
+    }, 0);
+  }
+
+  function sortMangas(mangas, history) {
+    const { by, order } = getMangaSortSettings();
+    const factor = order === 'asc' ? 1 : -1;
+
+    return [...mangas].sort((a, b) => {
+      let valueA = 0;
+      let valueB = 0;
+
+      if (by === 'readCount') {
+        valueA = getMangaReadCount(a, history);
+        valueB = getMangaReadCount(b, history);
+      } else if (by === 'date') {
+        valueA = new Date(a.lastReadAt || a.addedAt || 0).getTime() || 0;
+        valueB = new Date(b.lastReadAt || b.addedAt || 0).getTime() || 0;
+      } else if (by === 'status') {
+        valueA = getStatusWeight(a.status || 'lendo');
+        valueB = getStatusWeight(b.status || 'lendo');
+      } else if (by === 'rating') {
+        valueA = getRatingWeight(a.rating || '');
+        valueB = getRatingWeight(b.rating || '');
+      }
+
+      if (valueA === valueB) {
+        return (a.title || '').localeCompare(b.title || '', 'pt-BR') * factor;
+      }
+
+      return (valueA - valueB) * factor;
+    });
+  }
+
+  async function maybeShowWhatsNewModal() {
+    if (!whatsNewModal) return;
+    const data = StorageManager.getData();
+    const settings = data.settings || {};
+    if (settings.lastSeenVersion === APP_VERSION) return;
+    openModal(whatsNewModal);
+  }
+
+  async function acknowledgeWhatsNew() {
+    const data = StorageManager.getData();
+    const settings = data.settings || {};
+    settings.lastSeenVersion = APP_VERSION;
+    await StorageManager.updateSettings(settings);
+    closeModal(whatsNewModal);
+  }
+
   async function loadMangas(filter = '') {
     console.log('Manager: Carregando mangás...');
     const data = StorageManager.getData();
@@ -460,6 +562,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
       }
     }
+
+    // Aplicar ordenação
+    mangas = sortMangas(mangas, data.history || []);
 
     // --- Atualizando contadores de Mangas ---
     const mangasSummary = document.getElementById('mangasSummary');
@@ -1308,6 +1413,36 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  async function handleMangaSortChange() {
+    const data = StorageManager.getData();
+    const settings = data.settings || {};
+
+    settings.mangaSortBy = mangasSortBy.value;
+    settings.mangaSortOrder = mangasSortOrder.value;
+
+    await StorageManager.updateSettings(settings);
+    currentPages.mangas = 1;
+    renderMangas();
+  }
+
+  function formatBytes(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+    if (bytes < 1024) return `${bytes} B`;
+    const kb = bytes / 1024;
+    if (kb < 1024) return `${kb.toFixed(2)} KB`;
+    const mb = kb / 1024;
+    return `${mb.toFixed(2)} MB`;
+  }
+
+  function updateExportSizesInfo() {
+    if (!exportSizesInfo) return;
+    const jsonData = StorageManager.exportData();
+    const xmlData = StorageManager.exportToXML();
+    const jsonBytes = new Blob([jsonData], { type: 'application/json' }).size;
+    const xmlBytes = new Blob([xmlData], { type: 'application/xml' }).size;
+    exportSizesInfo.textContent = `Tamanho estimado: JSON ${formatBytes(jsonBytes)} | XML ${formatBytes(xmlBytes)}`;
+  }
+
   // ===== CONFIGURAÇÕES =====
   function loadSettings() {
     const data = StorageManager.getData();
@@ -1320,6 +1455,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (defaultSelect && settings.defaultItemsPerPage) {
       defaultSelect.value = settings.defaultItemsPerPage;
     }
+
+    if (mangasSortBy) mangasSortBy.value = settings.mangaSortBy || 'readCount';
+    if (mangasSortOrder) mangasSortOrder.value = settings.mangaSortOrder || 'desc';
   }
 
   async function saveSettings() {

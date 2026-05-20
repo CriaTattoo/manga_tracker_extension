@@ -99,6 +99,21 @@
     return clean.trim();
   }
 
+  function normalizeMangaUrl(rawUrl) {
+    if (!rawUrl) return '';
+
+    try {
+      const parsed = new URL(rawUrl, window.location.href);
+      return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, '');
+    } catch (error) {
+      return String(rawUrl).split('#')[0].split('?')[0].replace(/\/+$/, '');
+    }
+  }
+
+  function normalizeMangaId(id) {
+    return id === null || id === undefined ? '' : String(id);
+  }
+
   // Tentar extrair informações do mangá da página
   function extractMangaInfo() {
     const url = window.location.href;
@@ -257,16 +272,24 @@
     notification.onclick = async () => {
       if (manga && chapter && url) {
         try {
+          notification.style.pointerEvents = 'none';
           await markChapterAsRead(manga, chapter, url);
           notification.textContent = 'Capítulo marcado como lido!';
           notification.style.background = colors.success;
+          setTimeout(() => {
+            if (notification && notification.parentNode) {
+              notification.remove();
+            }
+          }, 1200);
         } catch (error) {
+          notification.style.pointerEvents = 'auto';
           console.warn('Erro ao marcar capítulo como lido:', error);
           notification.textContent = 'Erro ao marcar capítulo';
           notification.style.background = colors.error;
         }
       }
     };
+
 
     // Remover após 5 segundos
     setTimeout(() => {
@@ -308,7 +331,13 @@
       sites: [], mangas: [], history: [], settings: { autoDetect: true, notifications: true }
     };
 
-    let existingManga = mangaData.mangas.find(m => m.id === manga.id || (m.url && pageUrl && pageUrl.includes(m.url)));
+    const currentPageUrl = normalizeMangaUrl(pageUrl);
+    const requestedMangaId = normalizeMangaId(manga.id);
+
+    let existingManga = mangaData.mangas.find(m => {
+      if (normalizeMangaId(m.id) === requestedMangaId) return true;
+      return normalizeMangaUrl(m.url) === currentPageUrl;
+    });
 
     if (!existingManga) {
       existingManga = {
@@ -359,7 +388,12 @@
     }
 
     await chrome.storage.local.set({ mangaData });
-    await chrome.runtime.sendMessage({ action: 'mangaMarkedAsRead', data: { manga: existingManga, chapter, url: pageUrl } });
+
+    try {
+      await chrome.runtime.sendMessage({ action: 'mangaMarkedAsRead', data: { manga: existingManga, chapter, url: pageUrl } });
+    } catch (error) {
+      console.log('Manga Tracker: aviso de capítulo lido sem listener disponível:', error);
+    }
   }
 
   // Detectar quando a página carregar completamente

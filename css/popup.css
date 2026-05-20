@@ -212,6 +212,17 @@ h3 {
   background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);
 }
 
+.btn-warning {
+  background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
+}
+
+.btn-warning:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(249, 115, 22, 0.38);
+}
+
 .btn-donate {
   background: linear-gradient(135deg, #f12711 0%, #f5af19 100%);
   margin-top: 10px;
@@ -221,6 +232,27 @@ h3 {
 .button-group {
   display: flex;
   gap: 8px;
+}
+
+.quick-actions .btn + .btn {
+  margin-top: 8px;
+}
+
+.manga-details {
+  margin-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 8px;
+}
+
+.manga-detail-row {
+  font-size: 11px;
+  color: var(--text-main);
+  margin-top: 4px;
+}
+
+.manga-detail-label {
+  color: var(--text-dim);
+  font-weight: 600;
 }
 
 /* Stats */
