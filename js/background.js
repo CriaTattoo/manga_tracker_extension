@@ -17,15 +17,15 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   // Mostrar notificação de instalação/atualização
   if (details.reason === 'install') {
     showNotification(
-      'Manga Tracker instalado!',
-      'Clique no ícone da extensão para começar a organizar sua biblioteca.'
+      chrome.i18n.getMessage("bg_install_title") || 'Manga Tracker instalado!',
+      chrome.i18n.getMessage("bg_install_desc") || 'Clique no ícone da extensão para começar a organizar sua biblioteca.'
     );
   } else if (details.reason === 'update') {
     const currentVersion = chrome.runtime.getManifest().version;
     const previousVersion = details.previousVersion || 'versão anterior';
     showNotification(
-      'Manga Tracker atualizado!',
-      `Atualizado da v${previousVersion} para v${currentVersion}. Abra o Gerenciador para conferir as novidades.`
+      chrome.i18n.getMessage("bg_update_title") || 'Manga Tracker atualizado!',
+      chrome.i18n.getMessage("bg_update_desc", [previousVersion, currentVersion]) || `Atualizado da v${previousVersion} para v${currentVersion}. Abra o Gerenciador para conferir as novidades.`
     );
   }
 });
@@ -258,9 +258,13 @@ async function handleMangaDetection(data, sender) {
       mangaData.mangas = [];
     }
 
-    let existingManga = mangaData.mangas.find(m =>
-      (m.url && data.url.includes(m.url)) || m.lastChapterUrl === data.url
-    );
+    let existingManga = mangaData.mangas.find(m => {
+      if ((m.url && data.url.includes(m.url)) || m.lastChapterUrl === data.url) return true;
+      if (m.sites && Array.isArray(m.sites)) {
+        return m.sites.some(s => s.url && data.url.includes(s.url));
+      }
+      return false;
+    });
 
     // Fallback: Busca por Título + Hostname (Útil para sites como MangaPlus onde IDs não batem)
     if (!existingManga && data.title) {
@@ -270,10 +274,18 @@ async function handleMangaDetection(data, sender) {
         
         existingManga = mangaData.mangas.find(m => {
           try {
-            if (!m.url) return false;
-            const mHost = new URL(m.url).hostname;
-            // Mesmo site e mesmo título (ignora case)
-            return mHost === currentHost && m.title.toLowerCase().trim() === data.title.toLowerCase().trim();
+            if (m.url) {
+              const mHost = new URL(m.url).hostname;
+              if (mHost === currentHost && m.title.toLowerCase().trim() === data.title.toLowerCase().trim()) return true;
+            }
+            if (m.sites && Array.isArray(m.sites)) {
+              return m.sites.some(s => {
+                if (!s.url) return false;
+                const sHost = new URL(s.url).hostname;
+                return sHost === currentHost && m.title.toLowerCase().trim() === data.title.toLowerCase().trim();
+              });
+            }
+            return false;
           } catch (e) { return false; }
         });
         
@@ -290,7 +302,7 @@ async function handleMangaDetection(data, sender) {
       if (data.chapter && sender.tab && sender.tab.id) {
         await chrome.tabs.sendMessage(sender.tab.id, {
           action: 'showNotification',
-          text: `${existingManga.title} - Deseja marcar o capítulo ${data.chapter} como lido?`,
+          text: chrome.i18n.getMessage("bg_ask_mark_read", [existingManga.title, data.chapter]) || `${existingManga.title} - Deseja marcar o capítulo ${data.chapter} como lido?`,
           type: 'info',
           manga: {
             id: existingManga.id,
@@ -309,7 +321,7 @@ async function handleMangaDetection(data, sender) {
       if (sender.tab && sender.tab.id) {
         await chrome.tabs.sendMessage(sender.tab.id, {
           action: 'showNotification',
-          text: `Novo mangá detectado: ${data.title}. Abra a extensão para adicionar.`,
+          text: chrome.i18n.getMessage("bg_new_manga_detected", [data.title]) || `Novo mangá detectado: ${data.title}. Abra a extensão para adicionar.`,
           type: 'success'
         });
       }

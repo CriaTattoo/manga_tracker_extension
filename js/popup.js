@@ -33,9 +33,70 @@ document.addEventListener('DOMContentLoaded', async () => {
   await init();
 
   async function init() {
+    await I18n.init();
+    I18n.setupSwitcher();
+
+    // Listen for language changes and refresh UI
+    window.addEventListener('languageChanged', async () => {
+      await updateUI();
+      await checkCurrentPage();
+    });
+
     await StorageManager.init();
     await updateUI();
     await checkCurrentPage();
+  }
+
+  function calculateReaderScore(history, mangas) {
+    const now = new Date();
+    
+    // Segunda-feira da semana atual (Semana 0)
+    const dayOfWeek = now.getDay();
+    const diffToMonday = now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1);
+    const monday0 = new Date(now.getFullYear(), now.getMonth(), diffToMonday, 0, 0, 0, 0);
+    
+    // Segundas-feiras das semanas passadas
+    const monday1 = new Date(monday0.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const monday2 = new Date(monday0.getTime() - 14 * 24 * 60 * 60 * 1000);
+    const monday3 = new Date(monday0.getTime() - 21 * 24 * 60 * 60 * 1000);
+    const monday4 = new Date(monday0.getTime() - 28 * 24 * 60 * 60 * 1000);
+    
+    let c0 = 0, c1 = 0, c2 = 0, c3 = 0, c4 = 0, cOther = 0;
+    
+    (history || []).forEach(item => {
+      if (!item.readAt) return;
+      const readTime = new Date(item.readAt).getTime();
+      if (isNaN(readTime)) return;
+      
+      if (readTime >= monday0.getTime()) {
+        c0++;
+      } else if (readTime >= monday1.getTime()) {
+        c1++;
+      } else if (readTime >= monday2.getTime()) {
+        c2++;
+      } else if (readTime >= monday3.getTime()) {
+        c3++;
+      } else if (readTime >= monday4.getTime()) {
+        c4++;
+      } else {
+        cOther++;
+      }
+    });
+    
+    const readXP = (c0 * 8) + (c1 * 7) + (c2 * 6) + (c3 * 5) + (c4 * 4) + (cOther * 3);
+    
+    let lidoCount = 0;
+    let vouLerCount = 0;
+    (mangas || []).forEach(m => {
+      if (m.status === 'lido') lidoCount++;
+      if (m.status === 'vou ler') vouLerCount++;
+    });
+    const libraryXP = (lidoCount * 2) + (vouLerCount * 1);
+    
+    return {
+      totalXP: readXP + libraryXP,
+      weeklyXP: c0 * 8
+    };
   }
 
   // Atualizar interface
@@ -57,8 +118,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const startOfWeek = new Date(startOfToday);
-      startOfWeek.setDate(startOfWeek.getDate() - 6); // Últimos 7 dias incluindo hoje
+      
+      // Início da semana calendário (Segunda-feira)
+      const dayOfWeek = now.getDay();
+      const diffToMonday = now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1);
+      const startOfWeek = new Date(now.getFullYear(), now.getMonth(), diffToMonday);
 
       let dailyCount = 0;
       let weeklyCount = 0;
@@ -83,8 +147,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('weeklyReadings').textContent = weeklyCount;
 
       // Atualizar Nick e Patente
-      const nickname = (data.settings && data.settings.nickname) ? data.settings.nickname : 'Leitor Anônimo';
-      const rank = RankManager.getRank(weeklyCount);
+      const scoreObj = calculateReaderScore(data.history, data.mangas);
+      const totalXP = scoreObj.totalXP;
+      
+      const nickname = (data.settings && data.settings.nickname) ? data.settings.nickname : (t("anonymous_reader") || 'Leitor Anônimo');
+      const rank = RankManager.getRank(totalXP);
       
       const userRankContainer = document.getElementById('userRankContainer');
       const userNickname = document.getElementById('userNickname');
@@ -92,7 +159,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const rankName = document.getElementById('rankName');
 
       if (userRankContainer && userNickname && rankIcon && rankName) {
-        userNickname.textContent = nickname;
+        userNickname.textContent = `${nickname} (${totalXP} XP)`;
         rankIcon.src = `icons/patentes_icons/${rank.icon}`;
         rankName.textContent = rank.patente;
         userRankContainer.style.display = 'flex';
@@ -117,10 +184,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function formatReadAt(readAt) {
-    if (!readAt) return 'Não registrado';
+    const notRegisteredTxt = t("not_registered") || "Não registrado";
+    if (!readAt) return notRegisteredTxt;
     const parsedDate = new Date(readAt);
-    if (isNaN(parsedDate)) return 'Não registrado';
-    return parsedDate.toLocaleString('pt-BR');
+    if (isNaN(parsedDate)) return notRegisteredTxt;
+    const locale = I18n.getLocale();
+    return parsedDate.toLocaleString(locale);
   }
 
   function showMangaDetails(manga, data) {
@@ -132,9 +201,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const history = (data && Array.isArray(data.history)) ? data.history : [];
     const lastHistoryEntry = history.find(entry => entry.mangaId === manga.id) || null;
     const lastReadAt = manga.lastReadAt || (lastHistoryEntry ? lastHistoryEntry.readAt : null);
+    const notRegisteredTxt = t("not_registered") || "Não registrado";
 
-    mangaDetailTitle.textContent = manga.title || 'Não registrado';
-    mangaDetailChapter.textContent = manga.lastChapterRead || (lastHistoryEntry ? lastHistoryEntry.chapter : 'Não registrado');
+    mangaDetailTitle.textContent = manga.title || notRegisteredTxt;
+    mangaDetailChapter.textContent = manga.lastChapterRead || (lastHistoryEntry ? lastHistoryEntry.chapter : notRegisteredTxt);
     mangaDetailReadAt.textContent = formatReadAt(lastReadAt);
     mangaDetails.style.display = 'block';
   }
@@ -167,12 +237,24 @@ document.addEventListener('DOMContentLoaded', async () => {
         // 1. Tentar por URL/Slug
         let manga = data.mangas.find(m => {
           if (tab.url.includes(m.url) || m.lastChapterUrl === tab.url) return true;
+          if (m.sites && Array.isArray(m.sites)) {
+            if (m.sites.some(s => s.url && tab.url.includes(s.url))) return true;
+          }
 
           try {
-            const mParts = new URL(m.url).pathname.split('/').filter(s => s.length > 3);
-            return mParts.some(seg => {
-              if (seg.match(/^(?:mangas?|obras?|titles?|series|comics?|read|ler|chapters?|caps?|capitulos?|episode)$/i)) return false;
-              return tab.url.includes(seg);
+            const urlsToCheck = [m.url];
+            if (m.sites && Array.isArray(m.sites)) {
+              m.sites.forEach(s => { if (s.url && !urlsToCheck.includes(s.url)) urlsToCheck.push(s.url); });
+            }
+
+            return urlsToCheck.some(u => {
+              try {
+                const mParts = new URL(u).pathname.split('/').filter(s => s.length > 3);
+                return mParts.some(seg => {
+                  if (seg.match(/^(?:mangas?|obras?|titles?|series|comics?|read|ler|chapters?|caps?|capitulos?|episode)$/i)) return false;
+                  return tab.url.includes(seg);
+                });
+              } catch(e) { return false; }
             });
           } catch(e) { return false; }
         });
@@ -184,14 +266,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 
           manga = data.mangas.find(m => {
             try {
-              const mHost = new URL(m.url).hostname;
-              return mHost === currentHost && m.title.toLowerCase().trim() === cleanTabTitle.toLowerCase().trim();
+              if (m.url) {
+                const mHost = new URL(m.url).hostname;
+                if (mHost === currentHost && m.title.toLowerCase().trim() === cleanTabTitle.toLowerCase().trim()) return true;
+              }
+              if (m.sites && Array.isArray(m.sites)) {
+                return m.sites.some(s => {
+                  if (!s.url) return false;
+                  const sHost = new URL(s.url).hostname;
+                  return sHost === currentHost && m.title.toLowerCase().trim() === cleanTabTitle.toLowerCase().trim();
+                });
+              }
+              return false;
             } catch(e) { return false; }
           });
         }
 
         if (manga) {
-          detectionStatus.textContent = `✓ ${manga.title} - Já está na biblioteca`;
+          const alreadyInLibTxt = t("popup_manga_in_library_short") || "Já está na biblioteca";
+          detectionStatus.textContent = `✓ ${manga.title} - ${alreadyInLibTxt}`;
           detectionStatus.style.color = '#48bb78';
           showMangaDetails(manga, data);
 
@@ -201,21 +294,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (manga.lastChapterRead && (parseFloat(manga.lastChapterRead) >= parseFloat(chapterOnUrl) || manga.lastChapterRead === chapterOnUrl)) {
               markAsReadBtn.className = 'btn btn-success';
-              markAsReadBtn.innerHTML = '✓ Capítulo Já Lido';
+              const chAlreadyReadTxt = t("popup_chapter_already_read") || "Capítulo Já Lido";
+              markAsReadBtn.innerHTML = `✓ ${chAlreadyReadTxt}`;
               markAsReadBtn.style.opacity = '0.7';
             } else {
               markAsReadBtn.className = 'btn btn-info';
-              markAsReadBtn.innerHTML = '✓ Marcar como Lido';
+              const markAsReadTxt = t("popup_btn_mark_as_read") || "✔️ Marcar como Lido";
+              markAsReadBtn.innerHTML = markAsReadTxt;
               markAsReadBtn.style.opacity = '1';
             }
           }
         } else {
-          detectionStatus.textContent = `⚠ Site habilitado: ${site.name}`;
+          detectionStatus.textContent = t("popup_site_enabled", [site.name]) || `⚠ Site habilitado: ${site.name}`;
           detectionStatus.style.color = '#f6ad55';
           addManuallyBtn.style.display = 'block';
         }
       } else {
-        detectionStatus.textContent = '🔒 Site não habilitado';
+        detectionStatus.textContent = t("popup_site_not_enabled") || '🔒 Site não habilitado';
         detectionStatus.style.color = '#cbd5e0';
         enableSiteBtn.style.display = 'block';
       }
@@ -259,10 +354,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       const success = await StorageManager.selectFile();
       if (success) {
         await updateUI();
-        showNotification('Arquivo configurado com sucesso!');
+        showNotification(t("notify_file_mounted_success") || 'Arquivo configurado com sucesso!');
       }
     } catch (error) {
-      showNotification('Erro ao configurar arquivo', true);
+      showNotification(t("notify_file_mounted_error") || 'Erro ao configurar arquivo', true);
     }
   });
 
@@ -274,7 +369,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let donationPopupHoverShown = false;
 
   function openDonationFlow() {
-    const confirmMsg = 'Você será redirecionado para doar via PayPal ao projeto MangaTracker. Deseja continuar?';
+    const confirmMsg = t("notify_donation_confirm") || 'Você será redirecionado para doar via PayPal ao projeto MangaTracker. Deseja continuar?';
     if (confirm(confirmMsg)) {
       window.open('https://www.paypal.com/donate/?hosted_button_id=3VK8AGZ59P6WG', '_blank');
     }
@@ -283,9 +378,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   donatePixPopupBtn.addEventListener('mouseenter', () => {
     if (donationPopupHoverShown) return;
     donationPopupHoverShown = true;
-    alert('Para proteger sua leitura de sites que caem e links que somem, eu trago ate você o MangaTracker. 📖\n\n' +
-      'E para que o projeto continue existindo, ele precisa de energia — e essa energia vem de você!  o que \n' +
-    	'É o que chamamos de troca equivalente! \n\n' +
+    alert(t("notify_donation_alert") || 'Para proteger sua leitura de sites que caem e links que somem, eu trago ate você o MangaTracker. 📖\n\n' +
+      'E para que o projeto continue existindo, ele precisa de energia — e essa energia vem de você! o que \n' +
+      'É o que chamamos de troca equivalente! \n\n' +
       'Uma doação simbólica via PayPal é o sacrifício ideal para mantermos essa ferramenta viva e livre e sem anúncios para todos. ⚙️🔥\n\n' +
       'Vamos manter esse projeto de pé juntos? 🙏');
     openDonationFlow();
@@ -309,12 +404,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       const granted = await chrome.permissions.request({ origins: [origin] });
 
       if (!granted) {
-        showNotification('Permissão negada pelo usuário.', true);
+        showNotification(t("notify_permission_denied_user") || 'Permissão negada pelo usuário.', true);
         return;
       }
 
       // Pedir nome do site
-      const siteName = prompt('Nome do site:', hostname);
+      const siteName = prompt(t("prompt_site_name") || 'Nome do site:', hostname);
       if (!siteName) return;
 
       // Salvar no storage
@@ -330,12 +425,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         data: { siteId: newSite.id, origin: origin }
       });
 
-      showNotification(`Site "${siteName}" habilitado com sucesso!`);
+      showNotification(t("notify_site_enabled_success", [siteName]) || `Site "${siteName}" habilitado com sucesso!`);
       enableSiteBtn.style.display = 'none';
       await checkCurrentPage();
     } catch (error) {
       console.error('Erro ao habilitar site:', error);
-      showNotification('Erro ao habilitar site', true);
+      showNotification(t("notify_site_enabled_error") || 'Erro ao habilitar site', true);
     }
   });
 
@@ -343,14 +438,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       if (!currentTab) return;
 
-      const title = prompt('Digite o título do mangá:');
+      const title = prompt(t("prompt_manga_title") || 'Digite o título do mangá:');
       if (!title) return;
 
       const data = StorageManager.getData();
       const site = data.sites.find(s => currentTab.url.includes(s.url));
 
       if (!site) {
-        showNotification('Site não cadastrado. Adicione o site primeiro.', true);
+        showNotification(t("notify_site_not_registered") || 'Site não cadastrado. Adicione o site primeiro.', true);
         return;
       }
 
@@ -362,10 +457,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         status: 'vou ler'
       });
 
-      showNotification('Mangá adicionado com sucesso!');
+      showNotification(t("manga_added_success") || 'Mangá adicionado com sucesso!');
       await checkCurrentPage();
     } catch (error) {
-      showNotification('Erro ao adicionar mangá', true);
+      showNotification(t("notify_manga_added_error") || 'Erro ao adicionar mangá', true);
     }
   });
 
@@ -376,12 +471,24 @@ document.addEventListener('DOMContentLoaded', async () => {
       const data = StorageManager.getData();
       const manga = data.mangas.find(m => {
         if (currentTab.url.includes(m.url) || m.lastChapterUrl === currentTab.url) return true;
+        if (m.sites && Array.isArray(m.sites)) {
+          if (m.sites.some(s => s.url && currentTab.url.includes(s.url))) return true;
+        }
 
         try {
-          const mParts = new URL(m.url).pathname.split('/').filter(s => s.length > 3);
-          return mParts.some(seg => {
-            if (seg.match(/^(?:mangas?|obras?|titles?|series|comics?|read|ler|chapters?|caps?|capitulos?|episode)$/i)) return false;
-            return currentTab.url.includes(seg);
+          const urlsToCheck = [m.url];
+          if (m.sites && Array.isArray(m.sites)) {
+            m.sites.forEach(s => { if (s.url && !urlsToCheck.includes(s.url)) urlsToCheck.push(s.url); });
+          }
+
+          return urlsToCheck.some(u => {
+            try {
+              const mParts = new URL(u).pathname.split('/').filter(s => s.length > 3);
+              return mParts.some(seg => {
+                if (seg.match(/^(?:mangas?|obras?|titles?|series|comics?|read|ler|chapters?|caps?|capitulos?|episode)$/i)) return false;
+                return currentTab.url.includes(seg);
+              });
+            } catch(e) { return false; }
           });
         } catch(e) { return false; }
       });
@@ -393,9 +500,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       // Se não conseguiu extrair, pedir ao usuário
       if (!chapter) {
-        chapter = prompt('Coloque o número do capítulo que você leu (ex: 46 ou 46.5):');
+        chapter = prompt(t("prompt_chapter_number") || 'Coloque o número do capítulo que você leu (ex: 46 ou 46.5):');
         if (!chapter) {
-          showNotification('Operação cancelada', true);
+          showNotification(t("notify_operation_cancelled") || 'Operação cancelada', true);
           return;
         }
         chapter = chapter.trim();
@@ -403,7 +510,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       // Validar se é um número válido
       if (isNaN(parseFloat(chapter))) {
-        showNotification('Número de capítulo inválido', true);
+        showNotification(t("notify_invalid_chapter_number") || 'Número de capítulo inválido', true);
         return;
       }
 
@@ -428,9 +535,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         url: currentTab.url
       });
 
-      showNotification(`Capítulo ${chapter} marcado como lido!`);
+      showNotification(t("notify_chapter_marked_read", [chapter]) || `Capítulo ${chapter} marcado como lido!`);
     } catch (error) {
-      showNotification('Erro ao marcar como lido', true);
+      showNotification(t("notify_mark_read_error") || 'Erro ao marcar como lido', true);
     }
   });
 
@@ -483,4 +590,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       signature.style.lineHeight = '1.4';
     }
   });
+
+  // applyTranslations was removed to let the global window.applyTranslations from i18n.js handle translations.
 });

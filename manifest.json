@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Manga Tracker - Personal Library Journal",
-  "version": "4.2.0",
-  "description": "Gerencie sua biblioteca de mangás, organize seu histórico de leitura e acompanhe seu progresso de forma simples e privada.",
+  "name": "__MSG_ext_name__",
+  "version": "4.4.0",
+  "default_locale": "pt_BR",
+  "description": "__MSG_ext_desc__",
   "permissions": [
     "storage",
     "notifications",

@@ -1,0 +1,890 @@
+{
+  "ext_name": {
+    "message": "Manga Tracker - Personal Library Journal"
+  },
+  "ext_desc": {
+    "message": "Gerencie sua biblioteca de mangás, organize seu histórico de leitura e acompanhe seu progresso de forma simples e privada."
+  },
+  "tab_mangas": {
+    "message": "Mangás"
+  },
+  "tab_sites": {
+    "message": "Sites"
+  },
+  "tab_history": {
+    "message": "Histórico"
+  },
+  "tab_stats": {
+    "message": "Estatísticas"
+  },
+  "tab_settings": {
+    "message": "Configurações"
+  },
+  "btn_export_data": {
+    "message": "Exportar Dados"
+  },
+  "btn_import_data": {
+    "message": "Importar Dados"
+  },
+  "btn_help": {
+    "message": "❓ Como Usar"
+  },
+  "mangas_title": {
+    "message": "Biblioteca de Mangás"
+  },
+  "btn_add_manga": {
+    "message": "➕ Adicionar Mangá"
+  },
+  "btn_check_updates": {
+    "message": "🔄 Verificar Atualizações"
+  },
+  "search_placeholder": {
+    "message": "Pesquisar mangás por título..."
+  },
+  "filter_status_all": {
+    "message": "Todos os Status"
+  },
+  "filter_status_reading": {
+    "message": "Lendo"
+  },
+  "filter_status_read": {
+    "message": "Lido"
+  },
+  "filter_status_want_to_read": {
+    "message": "Vou Ler"
+  },
+  "filter_status_dropped": {
+    "message": "Dropei"
+  },
+  "filter_rating_all": {
+    "message": "Todas as Avaliações"
+  },
+  "filter_rating_brabissimo": {
+    "message": "BRABÍSSIMO 🔥 🔥 🔥"
+  },
+  "filter_rating_brabo": {
+    "message": "Brabo 🔥 🔥"
+  },
+  "filter_rating_brabin": {
+    "message": "Brabin 🔥"
+  },
+  "filter_rating_fraquinho": {
+    "message": "Fraquinho ❄️❄️"
+  },
+  "filter_rating_fraco": {
+    "message": "Fraco ❄️"
+  },
+  "filter_rating_fracassado": {
+    "message": "Fracassado ❄️❄️❄️"
+  },
+  "sort_by_label": {
+    "message": "Ordenar:"
+  },
+  "sort_by_read_count": {
+    "message": "Qtd Leituras"
+  },
+  "sort_by_date": {
+    "message": "Data Leitura"
+  },
+  "sort_by_status": {
+    "message": "Status"
+  },
+  "sort_by_rating": {
+    "message": "Avaliação"
+  },
+  "sort_order_desc": {
+    "message": "Decrescente"
+  },
+  "sort_order_asc": {
+    "message": "Crescente"
+  },
+  "paginate_show_label": {
+    "message": "Mostrar:"
+  },
+  "paginate_all": {
+    "message": "Todos"
+  },
+  "status_summary_total": {
+    "message": "Total"
+  },
+  "status_summary_read": {
+    "message": "Lidos"
+  },
+  "status_summary_reading": {
+    "message": "Lendo"
+  },
+  "status_summary_want_to_read": {
+    "message": "Vou Ler"
+  },
+  "status_summary_dropped": {
+    "message": "Dropados"
+  },
+  "sites_title": {
+    "message": "Sites Cadastrados"
+  },
+  "btn_add_site": {
+    "message": "➕ Adicionar Site"
+  },
+  "sites_filter_all": {
+    "message": "Todos"
+  },
+  "sites_filter_native": {
+    "message": "Nativos/Oficiais"
+  },
+  "sites_filter_custom": {
+    "message": "Customizados"
+  },
+  "sites_filter_favorites": {
+    "message": "Favoritos"
+  },
+  "history_title": {
+    "message": "Histórico de Leitura"
+  },
+  "history_period_all": {
+    "message": "Todo o Período"
+  },
+  "history_period_today": {
+    "message": "Hoje"
+  },
+  "history_period_week": {
+    "message": "Esta Semana"
+  },
+  "history_period_month": {
+    "message": "Último Mês"
+  },
+  "history_period_custom": {
+    "message": "Período Personalizado"
+  },
+  "btn_clear_filters": {
+    "message": "Limpar Filtros"
+  },
+  "stats_title": {
+    "message": "Estatísticas de Leitura"
+  },
+  "btn_export_stats_card": {
+    "message": "✨ Exportar Manga Tracker Card"
+  },
+  "stats_card_mangas_total": {
+    "message": "Total de Mangás"
+  },
+  "stats_card_reads_today": {
+    "message": "Lidos Hoje"
+  },
+  "stats_card_reads_week": {
+    "message": "Lidos Esta Semana"
+  },
+  "stats_card_reads_total": {
+    "message": "Total de Leituras"
+  },
+  "stats_patentes_history": {
+    "message": "Histórico de XP Semanais"
+  },
+  "stats_patentes_note": {
+    "message": "Seu histórico de pontos XP obtidos e a patente correspondente no final de cada semana."
+  },
+  "stats_top_mangas": {
+    "message": "Top 10 Mangás Mais Lidos"
+  },
+  "stats_reads_evolution": {
+    "message": "Evolução de Leituras por Semana"
+  },
+  "stats_reads_evolution_desc": {
+    "message": "Acompanhe o seu progresso de leitura ao longo das últimas 12 semanas."
+  },
+  "stats_empty_graph": {
+    "message": "Dados de leitura insuficientes para gerar o gráfico (mínimo de 2 semanas de atividade)."
+  },
+  "settings_title": {
+    "message": "Configurações"
+  },
+  "settings_auto_detect": {
+    "message": "Detecção Automática de Mangás"
+  },
+  "settings_auto_detect_desc": {
+    "message": "Detecta automaticamente quando você visita páginas de mangás"
+  },
+  "settings_paginate_default": {
+    "message": "Paginação Padrão"
+  },
+  "settings_paginate_default_desc": {
+    "message": "Defina a quantidade padrão de itens exibidos por página nas listas."
+  },
+  "settings_profile_header": {
+    "message": "Perfil do Leitor"
+  },
+  "settings_profile_desc": {
+    "message": "Personalize o nome exibido nos seus Manga Tracker Cards."
+  },
+  "settings_nickname_label": {
+    "message": "Seu Apelido/Nome:"
+  },
+  "settings_nickname_placeholder": {
+    "message": "Digite seu apelido de leitor..."
+  },
+  "settings_btn_save_profile": {
+    "message": "Salvar Perfil"
+  },
+  "settings_storage_header": {
+    "message": "Armazenamento & Backup"
+  },
+  "settings_storage_desc": {
+    "message": "Monte um arquivo JSON externo para salvar seus dados localmente com segurança ou faça backup manual."
+  },
+  "settings_file_label": {
+    "message": "Arquivo Montado:"
+  },
+  "settings_btn_select_file": {
+    "message": "📁 Selecionar/Montar Arquivo JSON"
+  },
+  "settings_btn_clear_data": {
+    "message": "⚠️ Apagar Todos os Dados"
+  },
+  "settings_danger_zone": {
+    "message": "Zona de Perigo"
+  },
+  "settings_danger_zone_desc": {
+    "message": "Essas ações apagam definitivamente seus dados locais do navegador."
+  },
+  "modal_add_manga_title": {
+    "message": "Adicionar Mangá Manualmente"
+  },
+  "modal_manga_title_label": {
+    "message": "Título do Mangá"
+  },
+  "modal_manga_sites_label": {
+    "message": "Canais de Leitura (Sites & Links)"
+  },
+  "modal_btn_add_site_row": {
+    "message": "➕ Adicionar outro Canal de Leitura"
+  },
+  "modal_manga_status_label": {
+    "message": "Status"
+  },
+  "modal_manga_rating_label": {
+    "message": "Avaliação"
+  },
+  "modal_btn_cancel": {
+    "message": "Cancelar"
+  },
+  "modal_btn_save": {
+    "message": "Salvar"
+  },
+  "modal_edit_manga_title": {
+    "message": "Editar Detalhes do Mangá"
+  },
+  "modal_help_title": {
+    "message": "❓ Como Usar o Gerenciador de Mangás"
+  },
+  "modal_help_intro": {
+    "message": "Bem-vindo ao Manga Tracker! Veja como gerenciar sua biblioteca de mangás de forma rápida e privada:"
+  },
+  "modal_help_step1_title": {
+    "message": "1. Montagem do Arquivo de Dados"
+  },
+  "modal_help_step1_desc": {
+    "message": "Vá na aba 'Configurações' e clique em 'Selecionar/Montar Arquivo JSON'. Escolha ou crie um arquivo local no seu computador. Isso garante que todos os seus mangás e históricos fiquem salvos localmente e de forma privada."
+  },
+  "modal_help_step2_title": {
+    "message": "2. Rastreamento Automático"
+  },
+  "modal_help_step2_desc": {
+    "message": "Navegue normalmente pelos seus sites favoritos de leitura. Quando você abrir um capítulo, a extensão detectará automaticamente e exibirá um botão verde no popup do Chrome para marcar como lido."
+  },
+  "modal_help_step3_title": {
+    "message": "3. Gerenciamento na Dashboard"
+  },
+  "modal_help_step3_desc": {
+    "message": "Use a aba 'Mangás' para ver sua coleção completa, ver quais sites estão associados a cada mangá, editar links ou classificações, e usar a ordenação interativa de status e avaliações."
+  },
+  "modal_help_step4_title": {
+    "message": "4. Estatísticas e Ranks Colecionáveis"
+  },
+  "modal_help_step4_desc": {
+    "message": "Na aba 'Estatísticas', Acompanhe seu progresso de leitura em um lindo gráfico interativo de 12 semanas. Suba de patente lendo mais capítulos e exporte seu Manga Tracker Card personalizado!"
+  },
+  "modal_help_footer": {
+    "message": "Se você gosta da extensão, considere apoiar o desenvolvedor. Suas informações permanecem 100% privadas no seu computador."
+  },
+  "modal_btn_close": {
+    "message": "Entendi"
+  },
+  "modal_btn_confirm": {
+    "message": "Confirmar"
+  },
+  "modal_stats_card_title": {
+    "message": "Exportar Manga Tracker Card"
+  },
+  "modal_stats_card_desc": {
+    "message": "Gere uma imagem colecionável personalizada com as suas estatísticas e patente atual para compartilhar com seus amigos!"
+  },
+  "modal_stats_card_nickname_label": {
+    "message": "Nome do Leitor para o Card"
+  },
+  "modal_stats_card_btn_generate": {
+    "message": "✨ Gerar Card"
+  },
+  "modal_patentes_title": {
+    "message": "🎖️ Hierarquia de Patentes e XP"
+  },
+  "modal_patentes_desc": {
+    "message": "Sua patente é determinada pela sua pontuação de XP Híbrido ativo (Janela de 5 semanas de leituras + Bônus permanente da biblioteca):"
+  },
+  "modal_patentes_btn_close": {
+    "message": "Fechar"
+  },
+  "popup_title_main": {
+    "message": "Manga Tracker"
+  },
+  "popup_btn_open_manager": {
+    "message": "⚙️ Abrir Gerenciador"
+  },
+  "popup_btn_mount_file": {
+    "message": "📁 Montar Arquivo"
+  },
+  "popup_section_current_page": {
+    "message": "Página Atual"
+  },
+  "popup_no_manga_detected": {
+    "message": "Nenhum mangá detectado nesta aba."
+  },
+  "popup_unregistered_site": {
+    "message": "Este site de leitura ainda não está cadastrado na extensão."
+  },
+  "popup_btn_register_site": {
+    "message": "➕ Cadastrar Site"
+  },
+  "popup_manga_not_in_library": {
+    "message": "Este mangá ainda não está na sua biblioteca local."
+  },
+  "popup_btn_add_to_library": {
+    "message": "➕ Adicionar à Biblioteca"
+  },
+  "popup_manga_in_library": {
+    "message": "Mangá cadastrado na biblioteca!"
+  },
+  "popup_last_chapter_read": {
+    "message": "Último lido:"
+  },
+  "popup_last_reading_time": {
+    "message": "Lido em:"
+  },
+  "popup_btn_mark_as_read": {
+    "message": "✔️ Marcar como Lido"
+  },
+  "popup_btn_mark_as_read_ch": {
+    "message": "Marcar como Lido: Cap. "
+  },
+  "popup_section_stats_quick": {
+    "message": "Estatísticas Rápidas"
+  },
+  "popup_stats_week_reads": {
+    "message": "Leituras na Semana:"
+  },
+  "popup_stats_rank": {
+    "message": "Sua Patente:"
+  },
+  "popup_stats_rank_desc": {
+    "message": "Leia mais capítulos esta semana para subir de patente!"
+  },
+  "card_last_read": {
+    "message": "Último lido:"
+  },
+  "card_last_reading": {
+    "message": "Última leitura:"
+  },
+  "card_read_in": {
+    "message": "Ler em:"
+  },
+  "card_btn_open": {
+    "message": "Abrir"
+  },
+  "card_btn_edit": {
+    "message": "Editar"
+  },
+  "card_btn_remove": {
+    "message": "Remover"
+  },
+  "manga_added_success": {
+    "message": "Mangá adicionado com sucesso!"
+  },
+  "manga_updated_success": {
+    "message": "Mangá atualizado com sucesso!"
+  },
+  "manga_removed_success": {
+    "message": "Mangá removido!"
+  },
+  "site_added_success": {
+    "message": "Site adicionado!"
+  },
+  "site_updated_success": {
+    "message": "Site atualizado!"
+  },
+  "site_removed_success": {
+    "message": "Site removido!"
+  },
+  "notify_select_site": {
+    "message": "Selecione um site e digite uma URL válida!"
+  },
+  "notify_enter_title": {
+    "message": "Preencha o título do mangá!"
+  },
+  "notify_add_site_url": {
+    "message": "Adicione pelo menos um canal de leitura com URL válida!"
+  },
+  "notify_invalid_url": {
+    "message": "URL inválida ou insegura: "
+  },
+  "notify_confirm_remove": {
+    "message": "Tem certeza que deseja remover este mangá?"
+  },
+  "notify_confirm_clear_all": {
+    "message": "⚠️ TEM CERTEZA? Isso apagará todos os seus mangás, sites customizados e histórico de leitura permanentemente!"
+  },
+  "notify_clear_data_success": {
+    "message": "Todos os dados locais foram apagados!"
+  },
+  "notify_import_success": {
+    "message": "Dados importados com sucesso!"
+  },
+  "notify_import_error": {
+    "message": "Erro ao importar dados. Verifique o formato do arquivo."
+  },
+  "notify_file_mounted_success": {
+    "message": "Arquivo de dados montado com sucesso!"
+  },
+  "notify_save_profile_success": {
+    "message": "Perfil de leitor atualizado!"
+  },
+  "notify_enter_profile_name": {
+    "message": "Por favor, digite seu nome de leitor!"
+  },
+  "rank_name_00": { "message": "Sarapão" },
+  "rank_desc_00": { "message": "O vacilão que não lê mangá!" },
+  "rank_name_01": { "message": "Olheiro de Quadrin" },
+  "rank_desc_01": { "message": "Só de visão, monitorando a atividade de longe." },
+  "rank_name_02": { "message": "Nóia de Lançamentos" },
+  "rank_desc_02": { "message": "Vive na fissura, implorando cap novo pros ADMs." },
+  "rank_name_03": { "message": "Fogueteiro de Scan" },
+  "rank_desc_03": { "message": "O primeiro a avisar quando tem cap. novo!" },
+  "rank_name_04": { "message": "Leitor de Radin" },
+  "rank_desc_04": { "message": "Sintonizado na frequência, não perde um detalhe." },
+  "rank_name_05": { "message": "Vapor da Scan" },
+  "rank_desc_05": { "message": "O que faz a mercadoria circular, distribuindo opinião pros amigos." },
+  "rank_name_06": { "message": "Soldado do Bookmark" },
+  "rank_desc_06": { "message": "Doutrinado! Mantém a lista organizada e a salvo de quedas." },
+  "rank_name_07": { "message": "Cheira Linhas" },
+  "rank_desc_07": { "message": "O cara é um raio. Lê tão rápido que nem lembra do início da obra!" },
+  "rank_name_08": { "message": "Sarna do PDF" },
+  "rank_desc_08": { "message": "Viciado em download. O terror do 4G no busão." },
+  "rank_name_09": { "message": "Contenção de Spoiler" },
+  "rank_desc_09": { "message": "Segurança do futuro. Não deixa vazar informação pro inocente!" },
+  "rank_name_10": { "message": "Atirador de Skip" },
+  "rank_desc_10": { "message": "Precisão cirúrgica pra identificar e pular os fillers e flashbacks inúteis." },
+  "rank_name_11": { "message": "Fumador de Páginas" },
+  "rank_desc_11": { "message": "Vai só de HOT. Só consome os lançamentos do momento." },
+  "rank_name_12": { "message": "Gerente das Obras" },
+  "rank_desc_12": { "message": "Organiza a escala. Manda na própria estante. Gestão inteligente." },
+  "rank_name_13": { "message": "Frente da Scanlator" },
+  "rank_desc_13": { "message": "Na linha de frente do corre das tradução, edição, revisão!" },
+  "rank_name_14": { "message": "Braço Direito do Mano" },
+  "rank_desc_14": { "message": "Só nas obras raras e underground de confiança. Visão de águia!" },
+  "rank_name_15": { "message": "Brabão da Pirataria" },
+  "rank_desc_15": { "message": "Mais velho do morrão. Sobreviveu à queda de todos os sites." },
+  "rank_name_16": { "message": "O Mano das Scans" },
+  "rank_desc_16": { "message": "Dono da p**** toda. Já previu o final no cap 1." },
+  "rank_name_17": { "message": "Traficante de Mangás" },
+  "rank_desc_17": { "message": "Da palavra final. Indica o mangá certo pro ganso curtir a onda." },
+  "rank_name_18": { "message": "Relíquia de Madureira" },
+  "rank_desc_18": { "message": "Nível Deus. Lê na gringa e ainda traduz para os reles mortais." },
+  "popup_file_label": {
+    "message": "Arquivo:"
+  },
+  "popup_no_file_selected": {
+    "message": "Nenhum arquivo selecionado"
+  },
+  "popup_actions_title": {
+    "message": "Ações Rápidas"
+  },
+  "popup_donation_text": {
+    "message": "Se gostou do MangaTracker, considere uma doação simbólica via PayPal."
+  },
+  "popup_btn_donate": {
+    "message": "Doar via PayPal"
+  },
+  "popup_check_updates_at": {
+    "message": "confira atualizações em:"
+  },
+  "popup_help_title": {
+    "message": "❓ Como Usar o Manga Tracker - Personal Library Journal"
+  },
+  "popup_help_step1_title": {
+    "message": "🔓 Habilitar Site"
+  },
+  "popup_help_step1_desc": {
+    "message": "Quando estiver em um site de leitura, clique em \"Habilitar neste Site\" para permitir que a extensão detecte seus mangás naquele site. Você só precisa fazer isso uma vez por site."
+  },
+  "popup_help_step2_desc": {
+    "message": "Clique em \"Montar Arquivo\" para ativar o armazenamento local dos seus dados."
+  },
+  "popup_help_step3_desc": {
+    "message": "Navegue até a página de um mangá e clique em \"Adicionar Mangá\" para incluí-lo na sua biblioteca pessoal."
+  },
+  "popup_help_step4_desc": {
+    "message": "Use o botão \"Abrir Gerenciador\" para acessar a interface completa com sua biblioteca, histórico de leituras e estatísticas."
+  },
+  "popup_help_step5_title": {
+    "message": "💰 Doações"
+  },
+  "popup_help_step5_desc": {
+    "message": "Se você gosta da extensão, considere fazer uma doação simbólica via PayPal para apoiar o desenvolvimento."
+  },
+  "popup_help_step6_desc": {
+    "message": "Acompanhe quantos mangás você tem na biblioteca e seu progresso de leitura."
+  },
+  "page_prev": {
+    "message": "&laquo; Anterior"
+  },
+  "page_next": {
+    "message": "Próxima &raquo;"
+  },
+  "page_label": {
+    "message": "Página"
+  },
+  "page_of": {
+    "message": "de"
+  },
+  "empty_mangas_found": {
+    "message": "Nenhum mangá encontrado."
+  },
+  "not_informed": {
+    "message": "Não informado"
+  },
+  "title_label": {
+    "message": "Título:"
+  },
+  "anonymous_reader": {
+    "message": "Leitor Anônimo"
+  },
+  "notify_donation_alert": {
+    "message": "Para proteger sua leitura de sites que caem e links que somem, eu trago ate você o MangaTracker. 📖\n\nE para que o projeto continue existindo, ele precisa de energia — e essa energia vem de você! o que \nÉ o que chamamos de troca equivalente! \n\nUma doação simbólica via PayPal é o sacrifício ideal para mantermos essa ferramenta viva e livre e sem anúncios para todos. ⚙️🔥\n\nVamos manter esse projeto de pé juntos? 🙏"
+  },
+  "notify_donation_confirm": {
+    "message": "Você será redirecionado para doar via PayPal ao projeto MangaTracker. Deseja continuar?"
+  },
+  "notify_confirm_remove_site": {
+    "message": "Tem certeza que deseja remover este site?"
+  },
+  "notify_confirm_clear_all_absolute": {
+    "message": "Tem certeza absoluta? Digite SIM para confirmar:"
+  },
+  "notify_manga_not_found": {
+    "message": "Mangá não encontrado!"
+  },
+  "notify_checking_updates": {
+    "message": "Verificando atualizações..."
+  },
+  "notify_no_chapters_found": {
+    "message": "Nenhum capítulo encontrado na página."
+  },
+  "notify_found_new_chapters": {
+    "message": "Encontrados $ch$ novos capítulos! (até $latest$)",
+    "placeholders": {
+      "ch": {
+        "content": "$1"
+      },
+      "latest": {
+        "content": "$2"
+      }
+    }
+  },
+  "notify_chapter_available": {
+    "message": "Atualização: capítulo $latest$ disponível.",
+    "placeholders": {
+      "latest": {
+        "content": "$1"
+      }
+    }
+  },
+  "notify_no_updates_found": {
+    "message": "Nenhuma atualização encontrada."
+  },
+  "notify_error_checking_updates": {
+    "message": "Erro ao verificar atualizações. Tente novamente."
+  },
+  "notify_invalid_last_chapter": {
+    "message": "Último capítulo lido deve ser um número válido!"
+  },
+  "notify_invalid_latest_chapter": {
+    "message": "Capítulo mais recente deve ser um número válido!"
+  },
+  "notify_fill_at_least_one": {
+    "message": "Preencha pelo menos um campo!"
+  },
+  "notify_permission_denied": {
+    "message": "Permissão negada! Não foi possível adicionar."
+  },
+  "notify_invalid_url_generic": {
+    "message": "URL inválida!"
+  },
+  "notify_error_reading_file": {
+    "message": "Erro ao ler arquivo!"
+  },
+  "notify_data_exported": {
+    "message": "Dados exportados!"
+  },
+  "notify_generating_card": {
+    "message": "Gerando seu Manga Tracker Card..."
+  },
+  "notify_card_generated": {
+    "message": "🚀 Card gerado com sucesso!"
+  },
+  "notify_card_error": {
+    "message": "Erro ao gerar imagem. Verifique as permissões."
+  },
+  "notify_file_mounted_error": {
+    "message": "Erro ao configurar arquivo"
+  },
+  "notify_permission_denied_user": {
+    "message": "Permissão negada pelo usuário."
+  },
+  "notify_site_enabled_success": {
+    "message": "Site \"$site$\" habilitado com sucesso!",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "notify_site_enabled_error": {
+    "message": "Erro ao habilitar site"
+  },
+  "notify_site_not_registered": {
+    "message": "Site não cadastrado. Adicione o site primeiro."
+  },
+  "notify_manga_added_error": {
+    "message": "Erro ao adicionar mangá"
+  },
+  "notify_operation_cancelled": {
+    "message": "Operação cancelada"
+  },
+  "notify_invalid_chapter_number": {
+    "message": "Número de capítulo inválido"
+  },
+  "notify_chapter_marked_read": {
+    "message": "Capítulo $ch$ marcado como lido!",
+    "placeholders": {
+      "ch": {
+        "content": "$1"
+      }
+    }
+  },
+  "notify_mark_read_error": {
+    "message": "Erro ao marcar como lido"
+  },
+  "content_click_to_mark_read": {
+    "message": "Clique para marcar como lido"
+  },
+  "content_chapter_marked_read": {
+    "message": "Capítulo marcado como lido!"
+  },
+  "content_error_marking_chapter": {
+    "message": "Erro ao marcar capítulo"
+  },
+  "unknown_manga": {
+    "message": "Mangá desconhecido"
+  },
+  "bg_install_title": {
+    "message": "Manga Tracker instalado!"
+  },
+  "bg_install_desc": {
+    "message": "Clique no ícone da extensão para começar a organizar sua biblioteca."
+  },
+  "bg_update_title": {
+    "message": "Manga Tracker atualizado!"
+  },
+  "bg_update_desc": {
+    "message": "Atualizado da v$prev$ para v$curr$. Abra o Gerenciador para conferir as novidades.",
+    "placeholders": {
+      "prev": {
+        "content": "$1"
+      },
+      "curr": {
+        "content": "$2"
+      }
+    }
+  },
+  "bg_ask_mark_read": {
+    "message": "$title$ - Deseja marcar o capítulo $ch$ como lido?",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "ch": {
+        "content": "$2"
+      }
+    }
+  },
+  "bg_new_manga_detected": {
+    "message": "Novo mangá detectado: $title$. Abra a extensão para adicionar.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "settings_file_mounted_default": {
+    "message": "Banco de dados Local: Nenhum arquivo Persistente Montado"
+  },
+  "popup_chapter_already_read": {
+    "message": "Capítulo Já Lido"
+  },
+  "popup_site_enabled": {
+    "message": "⚠ Site habilitado: $site$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_site_not_enabled": {
+    "message": "🔒 Site não habilitado"
+  },
+  "history_period_label": {
+    "message": "Período:"
+  },
+  "date_range_from": {
+    "message": "De:"
+  },
+  "date_range_to": {
+    "message": "Até:"
+  },
+  "empty_sites_found": {
+    "message": "Nenhum site adicionado. Adicione sites de mangá para começar a rastrear."
+  },
+  "empty_history_found": {
+    "message": "Nenhuma leitura registrada ainda."
+  },
+  "settings_paginate_12": {
+    "message": "12 itens"
+  },
+  "settings_paginate_24": {
+    "message": "24 itens"
+  },
+  "settings_paginate_60": {
+    "message": "60 itens"
+  },
+  "settings_paginate_100": {
+    "message": "100 itens"
+  },
+  "settings_paginate_show_all": {
+    "message": "Mostrar Todos"
+  },
+  "settings_storage_manual_desc": {
+    "message": "Ou faça backup manual avulso dos seus dados:"
+  },
+  "settings_btn_export_json": {
+    "message": "⬇️ Exportar JSON"
+  },
+  "settings_btn_export_xml": {
+    "message": "⬇️ Exportar XML"
+  },
+  "settings_btn_restore_backup": {
+    "message": "⬆️ Restaurar Backup (.json ou .xml)"
+  },
+  "settings_donation_desc": {
+    "message": "Se você usa o MangaTracker, considere doar via PayPal para apoiar melhorias e manutenção."
+  },
+  "modal_add_site_title": {
+    "message": "Adicionar Site de Leitura"
+  },
+  "modal_site_name_label": {
+    "message": "Nome do Site"
+  },
+  "modal_site_url_label": {
+    "message": "URL do Site"
+  },
+  "modal_site_pattern_label": {
+    "message": "Padrão de URL de Mangá (opcional)"
+  },
+  "modal_site_pattern_desc": {
+    "message": "Padrão para identificar páginas de mangá neste site"
+  },
+  "placeholder_site_name": {
+    "message": "Ex: MangaLivre"
+  },
+  "filter_rating_none": {
+    "message": "Sem avaliação"
+  },
+  "modal_help_tab_mangas": {
+    "message": "📚 Aba Mangás"
+  },
+  "modal_help_tab_mangas_desc": {
+    "message": "Visualize todos os seus mangás cadastrados. Use o botão \"Adicionar Mangá\" para incluir novos títulos manualmente."
+  },
+  "modal_help_tab_sites": {
+    "message": "🌐 Aba Sites"
+  },
+  "modal_help_tab_sites_desc": {
+    "message": "Gerencie os sites de leitura suportados. Adicione novos sites para ter controle de onde ler suas obras favoritas. E ele detecatar automaticamente que você está em um mangá."
+  },
+  "modal_help_tab_history": {
+    "message": "📖 Aba Histórico"
+  },
+  "modal_help_tab_history_desc": {
+    "message": "Acompanhe seu histórico de leitura com filtros por período."
+  },
+  "modal_help_tab_settings": {
+    "message": "⚙️ Aba Configurações"
+  },
+  "modal_help_tab_settings_desc": {
+    "message": "Configure a detecção automática, selecione arquivo de dados e faça backup dos seus dados."
+  },
+  "modal_help_tab_backup": {
+    "message": "💾 Exportar/Importar"
+  },
+  "modal_help_tab_backup_desc": {
+    "message": "Use os botões na parte superior para fazer backup dos seus dados em formato JSON."
+  },
+  "whats_new_title": {
+    "message": "🚀 Novidades da v4.4.0"
+  },
+  "whats_new_item1": {
+    "message": "🎮 <strong>Sistema Híbrido de XP:</strong> Nova mecânica permanente estilo RPG. Seu XP nunca zera! Capítulos recentes decaem suavemente e capítulos antigos dão +3 XP permanentes."
+  },
+  "whats_new_item2": {
+    "message": "🎖️ <strong>Calibração de Patentes:</strong> Níveis e limites calibrados em números redondos e justos (do Level 0 a Level 18 com 13.000+ XP)."
+  },
+  "whats_new_item3": {
+    "message": "📊 <strong>Histórico Semanal de XP:</strong> Visualização simplificada e premium com a data à esquerda e um badge de XP + capítulos à direita."
+  },
+  "whats_new_item4": {
+    "message": "🎨 <strong>Ajustes Visuais Premium:</strong> Reposicionamento da etiqueta 'VOCÊ' para o canto inferior direito e espaçamento de cards por Gestalt."
+  },
+  "whats_new_item5": {
+    "message": "📅 <strong>Novos Multiplicadores de Nível:</strong> Ganhe +8 XP no capítulo lido na semana atual, decaindo 1 ponto por semana até o piso estável."
+  },
+  "whats_new_item6": {
+    "message": "📈 <strong>Sincronização Total:</strong> Pontuação de XP e patentes atualizadas em perfeita sintonia no Gerenciador e no Popup da extensão."
+  },
+  "modal_stats_card_nickname_desc": {
+    "message": "Seu nome aparecerá no topo do Manga Tracker Card!"
+  },
+  "popup_manga_in_library_short": {
+    "message": "Já está na biblioteca"
+  },
+  "prompt_site_name": {
+    "message": "Nome do site:"
+  },
+  "prompt_manga_title": {
+    "message": "Digite o título do mangá:"
+  },
+  "prompt_chapter_number": {
+    "message": "Coloque o número do capítulo que você leu (ex: 46 ou 46.5):"
+  },
+  "lang_label": {
+    "message": "Idioma:"
+  },
+  "modal_manga_obs_label": {
+    "message": "Observação Curta (Máx 50 caracteres)"
+  }
+}

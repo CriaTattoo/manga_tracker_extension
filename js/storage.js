@@ -69,10 +69,111 @@ const StorageManager = {
         mangaData.mangas = Array.isArray(mangaData.mangas) ? mangaData.mangas : [];
         mangaData.history = Array.isArray(mangaData.history) ? mangaData.history : [];
 
+        // Migração 1: Suporte a múltiplos sites (sites array)
+        mangaData.mangas.forEach(m => {
+          if (!m.sites || !Array.isArray(m.sites)) {
+            m.sites = [];
+            if (m.siteId && m.url) {
+              m.sites.push({ siteId: m.siteId, url: m.url, isPrimary: true });
+            }
+          } else {
+            // Se já tem sites mas nenhum está marcado como isPrimary, marcar o primeiro
+            const hasPrimary = m.sites.some(s => s.isPrimary);
+            if (!hasPrimary && m.sites.length > 0) {
+              m.sites[0].isPrimary = true;
+            }
+          }
+        });
+
+        // Migração 2: Mesclar mangás duplicados por título
+        const mergedMangas = [];
+        const mangaMap = {}; // title -> primaryManga
+        let wasMerged = false;
+
+        mangaData.mangas.forEach(manga => {
+          if (!manga.title) return;
+          const titleKey = manga.title.toLowerCase().trim();
+          if (!mangaMap[titleKey]) {
+            mangaMap[titleKey] = manga;
+            mergedMangas.push(manga);
+          } else {
+            const primary = mangaMap[titleKey];
+            console.log(`Deduplicando e mesclando mangá: ${manga.title}`);
+            wasMerged = true;
+
+            // A. Mesclar sites
+            if (!primary.sites) primary.sites = [{ siteId: primary.siteId, url: primary.url, isPrimary: true }];
+            const secondarySites = manga.sites || [{ siteId: manga.siteId, url: manga.url }];
+            secondarySites.forEach(s => {
+              if (s.siteId && s.url) {
+                const hasSite = primary.sites.some(ps => ps.siteId === s.siteId || ps.url === s.url);
+                if (!hasSite) {
+                  primary.sites.push({ siteId: s.siteId, url: s.url, isPrimary: false });
+                }
+              }
+            });
+
+            // Sincronizar site principal como root para compatibilidade
+            const primarySite = primary.sites.find(s => s.isPrimary) || primary.sites[0];
+            if (primarySite) {
+              primary.siteId = primarySite.siteId;
+              primary.url = primarySite.url;
+              primarySite.isPrimary = true;
+            }
+
+            // B. Mesclar histórico de leitura (atualizar IDs dos registros no histórico)
+            mangaData.history.forEach(h => {
+              if (h.mangaId === manga.id) {
+                h.mangaId = primary.id;
+              }
+            });
+
+            // C. Mesclar progresso (manter o maior capítulo lido)
+            const primaryCh = parseFloat(primary.lastChapterRead) || 0;
+            const duplicateCh = parseFloat(manga.lastChapterRead) || 0;
+            if (duplicateCh > primaryCh) {
+              primary.lastChapterRead = manga.lastChapterRead;
+              primary.lastChapterUrl = manga.lastChapterUrl || primary.lastChapterUrl;
+            }
+
+            const primaryLatest = parseFloat(primary.latestChapter) || 0;
+            const duplicateLatest = parseFloat(manga.latestChapter) || 0;
+            if (duplicateLatest > primaryLatest) {
+              primary.latestChapter = manga.latestChapter;
+            }
+
+            // D. Mesclar datas de leitura
+            const primaryReadAt = primary.lastReadAt ? new Date(primary.lastReadAt).getTime() : 0;
+            const duplicateReadAt = manga.lastReadAt ? new Date(manga.lastReadAt).getTime() : 0;
+            if (duplicateReadAt > primaryReadAt) {
+              primary.lastReadAt = manga.lastReadAt;
+            }
+
+            // E. Mesclar status e avaliações (priorizar o mais completo)
+            const statusPriority = { 'lido': 4, 'lendo': 3, 'vou ler': 2, 'dropei': 1 };
+            const primaryP = statusPriority[primary.status] || 0;
+            const duplicateP = statusPriority[manga.status] || 0;
+            if (duplicateP > primaryP) {
+              primary.status = manga.status;
+            }
+
+            if (!primary.rating && manga.rating) {
+              primary.rating = manga.rating;
+            }
+          }
+        });
+
+        mangaData.mangas = mergedMangas;
+
         const defaultSettings = { autoDetect: true, notifications: true };
         mangaData.settings = { ...defaultSettings, ...(mangaData.settings || {}) };
 
         this.data = mangaData;
+
+        // Se houve fusões/mesclas, salvar os dados limpos permanentemente
+        if (wasMerged) {
+          await this.saveData();
+        }
       }
       return this.data;
     } catch (error) {
@@ -164,19 +265,53 @@ const StorageManager = {
 
   // Adicionar mangá
   async addManga(manga) {
+    // Buscar mangá existente pelo título (case-insensitive)
     const existingManga = this.data.mangas.find(m =>
-      m.url === manga.url || (m.title === manga.title && m.siteId === manga.siteId)
+      m.title.toLowerCase().trim() === manga.title.toLowerCase().trim()
     );
 
+    // Se o mangá já existir, vamos garantir que o novo site/URL seja adicionado se não existir
     if (existingManga) {
+      if (!existingManga.sites || !Array.isArray(existingManga.sites)) {
+        existingManga.sites = [{ siteId: existingManga.siteId, url: existingManga.url, isPrimary: true }];
+      }
+
+      const incomingSites = manga.sites || [{ siteId: manga.siteId, url: manga.url, isPrimary: false }];
+      let updated = false;
+
+      incomingSites.forEach(inSite => {
+        if (!inSite.siteId || !inSite.url) return;
+        const hasSite = existingManga.sites.some(s => s.siteId === inSite.siteId || s.url === inSite.url);
+        if (!hasSite) {
+          existingManga.sites.push({ siteId: inSite.siteId, url: inSite.url, isPrimary: !!inSite.isPrimary });
+          updated = true;
+        }
+      });
+
+      if (updated) {
+        // Atualizar root siteId e url para compatibilidade retroativa baseado no principal
+        const primarySite = existingManga.sites.find(s => s.isPrimary) || existingManga.sites[0];
+        if (primarySite) {
+          existingManga.siteId = primarySite.siteId;
+          existingManga.url = primarySite.url;
+        }
+        await this.saveData();
+      }
       return existingManga;
     }
+
+    // Criando um novo mangá
+    const initialSites = manga.sites || [{ siteId: manga.siteId, url: manga.url, isPrimary: true }];
+    const primarySite = initialSites.find(s => s.isPrimary) || initialSites[0];
+    const rootSiteId = primarySite ? primarySite.siteId : (manga.siteId || null);
+    const rootUrl = primarySite ? primarySite.url : (manga.url || null);
 
     const newManga = {
       id: Date.now().toString(),
       title: manga.title,
-      url: manga.url,
-      siteId: manga.siteId,
+      url: rootUrl,
+      siteId: rootSiteId,
+      sites: initialSites,
       lastChapterRead: manga.lastChapterRead || null,
       lastChapterUrl: manga.lastChapterUrl || null,
       latestChapter: manga.latestChapter || null,
@@ -196,6 +331,12 @@ const StorageManager = {
     const manga = this.data.mangas.find(m => m.id === mangaId);
     if (manga) {
       Object.assign(manga, updates);
+      // Garantir integridade de root url e siteId se sites foi atualizado
+      if (updates.sites && Array.isArray(updates.sites) && updates.sites.length > 0) {
+        const primarySite = updates.sites.find(s => s.isPrimary) || updates.sites[0];
+        manga.siteId = primarySite.siteId;
+        manga.url = primarySite.url;
+      }
       await this.saveData();
       return manga;
     }
@@ -399,7 +540,8 @@ const StorageManager = {
   // Obter nome do arquivo
   async getFileName() {
     const result = await chrome.storage.local.get(['fileName']);
-    return result.fileName || 'Nenhum arquivo selecionado';
+    if (result.fileName) return result.fileName;
+    return t('popup_no_file_selected') || 'Nenhum arquivo selecionado';
   }
 };
 

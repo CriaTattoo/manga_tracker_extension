@@ -265,7 +265,7 @@
       hint.style.fontSize = '12px';
       hint.style.marginTop = '8px';
       hint.style.opacity = '0.85';
-      hint.textContent = 'Clique para marcar como lido';
+      hint.textContent = chrome.i18n.getMessage("content_click_to_mark_read") || 'Clique para marcar como lido';
       notification.appendChild(hint);
     }
 
@@ -274,7 +274,7 @@
         try {
           notification.style.pointerEvents = 'none';
           await markChapterAsRead(manga, chapter, url);
-          notification.textContent = 'Capítulo marcado como lido!';
+          notification.textContent = chrome.i18n.getMessage("content_chapter_marked_read") || 'Capítulo marcado como lido!';
           notification.style.background = colors.success;
           setTimeout(() => {
             if (notification && notification.parentNode) {
@@ -284,7 +284,7 @@
         } catch (error) {
           notification.style.pointerEvents = 'auto';
           console.warn('Erro ao marcar capítulo como lido:', error);
-          notification.textContent = 'Erro ao marcar capítulo';
+          notification.textContent = chrome.i18n.getMessage("content_error_marking_chapter") || 'Erro ao marcar capítulo';
           notification.style.background = colors.error;
         }
       }
@@ -342,7 +342,7 @@
     if (!existingManga) {
       existingManga = {
         id: manga.id || Date.now().toString(),
-        title: manga.title || document.title || 'Mangá desconhecido',
+        title: manga.title || document.title || (chrome.i18n.getMessage("unknown_manga") || 'Mangá desconhecido'),
         url: pageUrl,
         siteId: manga.siteId || null,
         lastChapterRead: chapter,

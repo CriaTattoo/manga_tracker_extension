@@ -1,14 +1,28 @@
-# 📚 Manga Tracker - Extensão para Chrome (v4.2.0)
+# 📚 Manga Tracker - Extensão para Chrome (v4.4.0)
 
 Uma extensão completa e premium para gerenciamento de leitura de mangás no navegador Chrome (e outros navegadores baseados em Chromium).
 
 ## ✨ Funcionalidades
 
-### 🆕 Novidades da v4.2.0
-- 📦 **Tamanho de Backup em Tempo Real**: Na aba Configurações, veja o tamanho estimado dos arquivos de exportação JSON e XML antes de baixar.
-- ↕️ **Ordenação na Aba Mangás**: Organize a lista em ordem crescente/decrescente por quantidade de leituras, data, status ou avaliação.
-- 🎯 **Popup Mais Inteligente**: Quando o mangá já está na biblioteca, o quadro da Página Atual exibe título, último capítulo lido e data/hora da última leitura.
-- 🎨 **Melhorias Visuais no Tema Escuro**: Ajustes de contraste em dropdowns e botões para melhor legibilidade.
+### 🆕 Novidades da v4.4.0
+- 🎮 **Sistema Híbrido de XP e Progressão Permanente**: Nova gamificação estilo RPG onde seu histórico nunca é perdido!
+  - **Janela de Leitura Recente (Multiplicador Móvel)**: Capítulos lidos recentemente dão bônus temporários e decaem suavemente semana a semana (`Semana 0` = +8 XP ➔ `Semana 1` = +7 XP ➔ `Semana 2` = +6 XP ➔ `Semana 3` = +5 XP ➔ `Semana 4` = +4 XP).
+  - **Leitura Histórica Permanente (Piso Vitalício)**: Todo capítulo lido há 5 semanas ou mais garante **+3 XP vitalício** no seu perfil!
+  - **Pontuação de Biblioteca**: Aumente seu XP permanente completando obras (**+2 XP** por mangá `Lido`) ou planejando leituras (**+1 XP** por mangá `Vou Ler`).
+- 🎖️ **Calibração Justa de Níveis (Ranks)**: Divisão de patentes reorganizada em limites absolutos de XP de números inteiros redondos (de *Sarapão - Level 0: 0 XP* a *Relíquia de Madureira - Level 18: 13.000+ XP*).
+- 📊 **Histórico Semanal Minimalista**: Novo layout limpo no painel de estatísticas, exibindo o período no lado esquerdo e pílulas gradientes de alta fidelidade com total de XP e capítulos no lado direito (eliminando as patentes redundantes da lista).
+- 🎨 **Ajustes Estéticos de Interface**: Reposicionamento inteligente da etiqueta absoluta `"VOCÊ"` para o canto inferior direito de cada card de patente no modal de níveis, eliminando totalmente sobreposições visuais.
+
+### 🆕 Novidades da v4.3.0
+- 🔗 **Múltiplos Sites por Mangá**: Agora você pode cadastrar e associar diversos sites e links diferentes a um único mangá.
+- 🔘 **Seleção de Leitor Principal**: Escolha qual site é o leitor padrão utilizando botões de rádio dedicados e sincronizados nos modais de adicionar e editar.
+- ★ **Destaque Neon nos Cards**: O leitor principal ganha realce nos cards com fundo ciano, borda neon ativa e ícone de estrela. O botão "Abrir" redireciona automaticamente para ele.
+- 📈 **Gráfico de Evolução de Leituras (Canvas XY)**: Novo gráfico de linha e área sombreada translúcida em Canvas responsivo (High DPI) que exibe as últimas 12 semanas de leituras com gradientes ciano-pink e tooltips interativos no hover do mouse.
+- 📅 **Calendário de Patentes (Segunda a Domingo)**: Cálculo semanal de patentes e conquistas no cabeçalho e popups 100% sincronizados com a semana calendário.
+- 📊 **Resumo de Biblioteca e Contadores**: Exibição do número `Total: X` no cabeçalho de mangás e alinhamento side-by-side de dropdowns de paginação.
+- 🇧🇷/🇺🇸 **Seletor de Idioma Manual em Tempo Real**: Altere dinamicamente o idioma da extensão inteira (Popup, Gerenciador, patentes, gráficos e cards de estatísticas) a qualquer momento através de botões pílula premium no cabeçalho, com suporte a bandeiras vetorizadas SVG em alta fidelidade.
+- 🔥/❄️ **Escala Temática de Avaliações**: Novo sistema visual de notas representadas por chamas (`🔥`) para os ranks brabos e flocos de neve (`❄️`) para notas baixas (de *BRABÍSSIMO 🔥🔥🔥* até *Fracassado ❄️❄️❄️*), com ordenação e classificação lógica totalmente ajustada.
+- 📝 **Observações Curtas nos Cards**: Adicione anotações rápidas e observações personalizadas de até 50 caracteres (como "Favorito", "Em hiato", etc.) no modal de edição de mangás, exibidas de forma sutil e com excelente hierarquia de texto logo abaixo do título no card.
 
 - 🔍 **Detecção Automática**: Detecta automaticamente quando você visita páginas de mangás.
 - 🎖️ **Hierarquia de Patentes**: Descubra todos os títulos e requisitos clicando na sua patente no Gerenciador!

@@ -1,0 +1,890 @@
+{
+  "ext_name": {
+    "message": "Manga Tracker - Personal Library Journal"
+  },
+  "ext_desc": {
+    "message": "Manage your manga library, organize your reading history and track your progress simply and privately."
+  },
+  "tab_mangas": {
+    "message": "Manga"
+  },
+  "tab_sites": {
+    "message": "Sites"
+  },
+  "tab_history": {
+    "message": "History"
+  },
+  "tab_stats": {
+    "message": "Statistics"
+  },
+  "tab_settings": {
+    "message": "Settings"
+  },
+  "btn_export_data": {
+    "message": "Export Data"
+  },
+  "btn_import_data": {
+    "message": "Import Data"
+  },
+  "btn_help": {
+    "message": "❓ How to Use"
+  },
+  "mangas_title": {
+    "message": "Manga Library"
+  },
+  "btn_add_manga": {
+    "message": "➕ Add Manga"
+  },
+  "btn_check_updates": {
+    "message": "🔄 Check Updates"
+  },
+  "search_placeholder": {
+    "message": "Search manga by title..."
+  },
+  "filter_status_all": {
+    "message": "All Statuses"
+  },
+  "filter_status_reading": {
+    "message": "Reading"
+  },
+  "filter_status_read": {
+    "message": "Read"
+  },
+  "filter_status_want_to_read": {
+    "message": "Want to Read"
+  },
+  "filter_status_dropped": {
+    "message": "Dropped"
+  },
+  "filter_rating_all": {
+    "message": "All Ratings"
+  },
+  "filter_rating_brabissimo": {
+    "message": "AWESOME! 🔥 🔥 🔥"
+  },
+  "filter_rating_brabo": {
+    "message": "Great 🔥 🔥"
+  },
+  "filter_rating_brabin": {
+    "message": "Good 🔥"
+  },
+  "filter_rating_fraquinho": {
+    "message": "Poor ❄️❄️"
+  },
+  "filter_rating_fraco": {
+    "message": "Weak ❄️"
+  },
+  "filter_rating_fracassado": {
+    "message": "Failed ❄️❄️❄️"
+  },
+  "sort_by_label": {
+    "message": "Sort by:"
+  },
+  "sort_by_read_count": {
+    "message": "Reads Count"
+  },
+  "sort_by_date": {
+    "message": "Read Date"
+  },
+  "sort_by_status": {
+    "message": "Status"
+  },
+  "sort_by_rating": {
+    "message": "Rating"
+  },
+  "sort_order_desc": {
+    "message": "Descending"
+  },
+  "sort_order_asc": {
+    "message": "Ascending"
+  },
+  "paginate_show_label": {
+    "message": "Show:"
+  },
+  "paginate_all": {
+    "message": "All"
+  },
+  "status_summary_total": {
+    "message": "Total"
+  },
+  "status_summary_read": {
+    "message": "Read"
+  },
+  "status_summary_reading": {
+    "message": "Reading"
+  },
+  "status_summary_want_to_read": {
+    "message": "Want to Read"
+  },
+  "status_summary_dropped": {
+    "message": "Dropped"
+  },
+  "sites_title": {
+    "message": "Registered Sites"
+  },
+  "btn_add_site": {
+    "message": "➕ Add Site"
+  },
+  "sites_filter_all": {
+    "message": "All"
+  },
+  "sites_filter_native": {
+    "message": "Native/Official"
+  },
+  "sites_filter_custom": {
+    "message": "Custom"
+  },
+  "sites_filter_favorites": {
+    "message": "Favorites"
+  },
+  "history_title": {
+    "message": "Reading History"
+  },
+  "history_period_all": {
+    "message": "All Time"
+  },
+  "history_period_today": {
+    "message": "Today"
+  },
+  "history_period_week": {
+    "message": "This Week"
+  },
+  "history_period_month": {
+    "message": "Last Month"
+  },
+  "history_period_custom": {
+    "message": "Custom Period"
+  },
+  "btn_clear_filters": {
+    "message": "Clear Filters"
+  },
+  "stats_title": {
+    "message": "Reading Statistics"
+  },
+  "btn_export_stats_card": {
+    "message": "✨ Export Manga Tracker Card"
+  },
+  "stats_card_mangas_total": {
+    "message": "Total Manga"
+  },
+  "stats_card_reads_today": {
+    "message": "Read Today"
+  },
+  "stats_card_reads_week": {
+    "message": "Read This Week"
+  },
+  "stats_card_reads_total": {
+    "message": "Total Readings"
+  },
+  "stats_patentes_history": {
+    "message": "Weekly XP History"
+  },
+  "stats_patentes_note": {
+    "message": "Your accumulated weekly XP and corresponding rank at the end of each week."
+  },
+  "stats_top_mangas": {
+    "message": "Top 10 Most Read Manga"
+  },
+  "stats_reads_evolution": {
+    "message": "Reading Evolution by Week"
+  },
+  "stats_reads_evolution_desc": {
+    "message": "Track your reading progress over the last 12 weeks."
+  },
+  "stats_empty_graph": {
+    "message": "Insufficient reading data to generate the graph (minimum of 2 weeks of activity)."
+  },
+  "settings_title": {
+    "message": "Settings"
+  },
+  "settings_auto_detect": {
+    "message": "Manga Auto-Detection"
+  },
+  "settings_auto_detect_desc": {
+    "message": "Automatically detects when you visit manga pages"
+  },
+  "settings_paginate_default": {
+    "message": "Default Pagination"
+  },
+  "settings_paginate_default_desc": {
+    "message": "Define the default number of items shown per page in the lists."
+  },
+  "settings_profile_header": {
+    "message": "Reader Profile"
+  },
+  "settings_profile_desc": {
+    "message": "Customize the nickname shown on your Manga Tracker Cards."
+  },
+  "settings_nickname_label": {
+    "message": "Your Nickname:"
+  },
+  "settings_nickname_placeholder": {
+    "message": "Enter your reader nickname..."
+  },
+  "settings_btn_save_profile": {
+    "message": "Save Profile"
+  },
+  "settings_storage_header": {
+    "message": "Storage & Backup"
+  },
+  "settings_storage_desc": {
+    "message": "Mount an external JSON file to save your data locally or perform manual backup."
+  },
+  "settings_file_label": {
+    "message": "Mounted File:"
+  },
+  "settings_btn_select_file": {
+    "message": "📁 Select/Mount JSON File"
+  },
+  "settings_btn_clear_data": {
+    "message": "⚠️ Clear All Data"
+  },
+  "settings_danger_zone": {
+    "message": "Danger Zone"
+  },
+  "settings_danger_zone_desc": {
+    "message": "These actions will permanently delete your local browser data."
+  },
+  "modal_add_manga_title": {
+    "message": "Add Manga Manually"
+  },
+  "modal_manga_title_label": {
+    "message": "Manga Title"
+  },
+  "modal_manga_sites_label": {
+    "message": "Reading Channels (Sites & Links)"
+  },
+  "modal_btn_add_site_row": {
+    "message": "➕ Add another Reading Channel"
+  },
+  "modal_manga_status_label": {
+    "message": "Status"
+  },
+  "modal_manga_rating_label": {
+    "message": "Rating"
+  },
+  "modal_btn_cancel": {
+    "message": "Cancel"
+  },
+  "modal_btn_save": {
+    "message": "Save"
+  },
+  "modal_edit_manga_title": {
+    "message": "Edit Manga Details"
+  },
+  "modal_help_title": {
+    "message": "❓ How to Use Manga Tracker"
+  },
+  "modal_help_intro": {
+    "message": "Welcome to Manga Tracker! Here's how to manage your manga collection quickly and privately:"
+  },
+  "modal_help_step1_title": {
+    "message": "1. Data File Mounting"
+  },
+  "modal_help_step1_desc": {
+    "message": "Go to the 'Settings' tab and click 'Select/Mount JSON File'. Choose or create a local file on your computer. This ensures all your manga and history are saved locally and privately."
+  },
+  "modal_help_step2_title": {
+    "message": "2. Automatic Tracking"
+  },
+  "modal_help_step2_desc": {
+    "message": "Navigate normally through your favorite reading sites. When you open a chapter, the extension will automatically detect it and show a green button in the Chrome popup to mark as read."
+  },
+  "modal_help_step3_title": {
+    "message": "3. Dashboard Management"
+  },
+  "modal_help_step3_desc": {
+    "message": "Use the 'Manga' tab to view your complete library, see which sites are associated with each manga, edit links or ratings, and use interactive sorting by status and ratings."
+  },
+  "modal_help_step4_title": {
+    "message": "4. Statistics and Collectible Ranks"
+  },
+  "modal_help_step4_desc": {
+    "message": "In the 'Statistics' tab, track your reading progress on a beautiful interactive 12-week chart. Rise in rank by reading more chapters and export your custom Manga Tracker Card!"
+  },
+  "modal_help_footer": {
+    "message": "If you like the extension, consider supporting the developer. Your data remains 100% private on your computer."
+  },
+  "modal_btn_close": {
+    "message": "Got it"
+  },
+  "modal_btn_confirm": {
+    "message": "Confirm"
+  },
+  "modal_stats_card_title": {
+    "message": "Export Manga Tracker Card"
+  },
+  "modal_stats_card_desc": {
+    "message": "Generate a custom collectible card with your statistics and current rank to share with your friends!"
+  },
+  "modal_stats_card_nickname_label": {
+    "message": "Reader Name for Card"
+  },
+  "modal_stats_card_btn_generate": {
+    "message": "✨ Generate Card"
+  },
+  "modal_patentes_title": {
+    "message": "🎖️ Rank Hierarchy and XP"
+  },
+  "modal_patentes_desc": {
+    "message": "Your rank is determined by your active Hybrid XP score (5-week rolling readings + permanent library status bonus):"
+  },
+  "modal_patentes_btn_close": {
+    "message": "Close"
+  },
+  "popup_title_main": {
+    "message": "Manga Tracker"
+  },
+  "popup_btn_open_manager": {
+    "message": "⚙️ Open Manager"
+  },
+  "popup_btn_mount_file": {
+    "message": "📁 Mount File"
+  },
+  "popup_section_current_page": {
+    "message": "Current Page"
+  },
+  "popup_no_manga_detected": {
+    "message": "No manga detected in this tab."
+  },
+  "popup_unregistered_site": {
+    "message": "This reading site is not yet registered in the extension."
+  },
+  "popup_btn_register_site": {
+    "message": "➕ Register Site"
+  },
+  "popup_manga_not_in_library": {
+    "message": "This manga is not in your local library yet."
+  },
+  "popup_btn_add_to_library": {
+    "message": "➕ Add to Library"
+  },
+  "popup_manga_in_library": {
+    "message": "Manga registered in your library!"
+  },
+  "popup_last_chapter_read": {
+    "message": "Last read:"
+  },
+  "popup_last_reading_time": {
+    "message": "Read on:"
+  },
+  "popup_btn_mark_as_read": {
+    "message": "✔️ Mark as Read"
+  },
+  "popup_btn_mark_as_read_ch": {
+    "message": "Mark as Read: Ch. "
+  },
+  "popup_section_stats_quick": {
+    "message": "Quick Statistics"
+  },
+  "popup_stats_week_reads": {
+    "message": "Reads this Week:"
+  },
+  "popup_stats_rank": {
+    "message": "Your Rank:"
+  },
+  "popup_stats_rank_desc": {
+    "message": "Read more chapters this week to rank up!"
+  },
+  "card_last_read": {
+    "message": "Last read:"
+  },
+  "card_last_reading": {
+    "message": "Last reading:"
+  },
+  "card_read_in": {
+    "message": "Read in:"
+  },
+  "card_btn_open": {
+    "message": "Open"
+  },
+  "card_btn_edit": {
+    "message": "Edit"
+  },
+  "card_btn_remove": {
+    "message": "Remove"
+  },
+  "manga_added_success": {
+    "message": "Manga added successfully!"
+  },
+  "manga_updated_success": {
+    "message": "Manga updated successfully!"
+  },
+  "manga_removed_success": {
+    "message": "Manga removed!"
+  },
+  "site_added_success": {
+    "message": "Site added!"
+  },
+  "site_updated_success": {
+    "message": "Site updated!"
+  },
+  "site_removed_success": {
+    "message": "Site removed!"
+  },
+  "notify_select_site": {
+    "message": "Select a site and enter a valid URL!"
+  },
+  "notify_enter_title": {
+    "message": "Fill in the manga title!"
+  },
+  "notify_add_site_url": {
+    "message": "Add at least one reading channel with a valid URL!"
+  },
+  "notify_invalid_url": {
+    "message": "Invalid or unsafe URL: "
+  },
+  "notify_confirm_remove": {
+    "message": "Are you sure you want to remove this manga?"
+  },
+  "notify_confirm_clear_all": {
+    "message": "⚠️ ARE YOU SURE? This will permanently delete all your manga, custom sites and reading history!"
+  },
+  "notify_clear_data_success": {
+    "message": "All local data has been cleared!"
+  },
+  "notify_import_success": {
+    "message": "Data imported successfully!"
+  },
+  "notify_import_error": {
+    "message": "Error importing data. Verify the file format."
+  },
+  "notify_file_mounted_success": {
+    "message": "Data file mounted successfully!"
+  },
+  "notify_save_profile_success": {
+    "message": "Reader profile updated!"
+  },
+  "notify_enter_profile_name": {
+    "message": "Please enter your reader name!"
+  },
+  "rank_name_00": { "message": "Absolute Slack" },
+  "rank_desc_00": { "message": "The lazy guy who doesn't read manga!" },
+  "rank_name_01": { "message": "Comic Scout" },
+  "rank_desc_01": { "message": "Just watching and monitoring operations from afar." },
+  "rank_name_02": { "message": "Update Junkie" },
+  "rank_desc_02": { "message": "Living in the itch, begging ADMs for new chapters." },
+  "rank_name_03": { "message": "Scan Sentinel" },
+  "rank_desc_03": { "message": "The first to sound the alarm when a new chapter drops!" },
+  "rank_name_04": { "message": "Radio Reader" },
+  "rank_desc_04": { "message": "Tuned into the frequency, never missing a single detail." },
+  "rank_name_05": { "message": "Scan Pusher" },
+  "rank_desc_05": { "message": "Making the goods circulate, pushing hot takes to friends." },
+  "rank_name_06": { "message": "Bookmark Soldier" },
+  "rank_desc_06": { "message": "Fully indoctrinated! Keeps the list organized and safe from shutdowns." },
+  "rank_name_07": { "message": "Page Speedrunner" },
+  "rank_desc_07": { "message": "Lightning fast. Reads so fast they don't even remember how it started!" },
+  "rank_name_08": { "message": "PDF Scraper" },
+  "rank_desc_08": { "message": "Addicted to downloading. The absolute terror of mobile data." },
+  "rank_name_09": { "message": "Spoiler Containment Unit" },
+  "rank_desc_09": { "message": "Security force of the future. Never leaks info to the innocent!" },
+  "rank_name_10": { "message": "Skip Sniper" },
+  "rank_desc_10": { "message": "Surgical precision in spotting and skipping filler and useless flashbacks." },
+  "rank_name_11": { "message": "Page Smoker" },
+  "rank_desc_11": { "message": "Hooked on hot releases. Only consumes the absolute trendiest releases." },
+  "rank_name_12": { "message": "Series Manager" },
+  "rank_desc_12": { "message": "Organizes the schedule. Ruler of the shelf. Smart inventory control." },
+  "rank_name_13": { "message": "Scanlation Frontman" },
+  "rank_desc_13": { "message": "Leading the charge in translation, typesetting, and editing!" },
+  "rank_name_14": { "message": "Boss's Right Hand" },
+  "rank_desc_14": { "message": "Only into rare underground gems. Absolute eagle vision!" },
+  "rank_name_15": { "message": "Piracy Veteran" },
+  "rank_desc_15": { "message": "Old school. Survived the shutdown of all legendary platforms." },
+  "rank_name_16": { "message": "The Scan King" },
+  "rank_desc_16": { "message": "Runs the whole show. Already predicted the ending in Chapter 1." },
+  "rank_name_17": { "message": "Manga Kingpin" },
+  "rank_desc_17": { "message": "The final word. Recommends the exact fix to get his buddies hooked." },
+  "rank_name_18": { "message": "Madureira Relic" },
+  "rank_desc_18": { "message": "Deity status. Reads in Japanese and translates for the mere mortals." },
+  "popup_file_label": {
+    "message": "File:"
+  },
+  "popup_no_file_selected": {
+    "message": "No file selected"
+  },
+  "popup_actions_title": {
+    "message": "Quick Actions"
+  },
+  "popup_donation_text": {
+    "message": "If you enjoy MangaTracker, consider making a symbolic donation via PayPal."
+  },
+  "popup_btn_donate": {
+    "message": "Donate via PayPal"
+  },
+  "popup_check_updates_at": {
+    "message": "check updates at:"
+  },
+  "popup_help_title": {
+    "message": "❓ How to Use Manga Tracker - Personal Library Journal"
+  },
+  "popup_help_step1_title": {
+    "message": "🔓 Enable Site"
+  },
+  "popup_help_step1_desc": {
+    "message": "When visiting a reading site, click \"Enable on this Site\" to allow the extension to detect your manga there. You only need to do this once per site."
+  },
+  "popup_help_step2_desc": {
+    "message": "Click \"Mount File\" to enable local storage for your data."
+  },
+  "popup_help_step3_desc": {
+    "message": "Navigate to a manga page and click \"Add Manga\" to include it in your personal library."
+  },
+  "popup_help_step4_desc": {
+    "message": "Use the \"Open Manager\" button to access the full interface with your library, reading history, and statistics."
+  },
+  "popup_help_step5_title": {
+    "message": "💰 Donations"
+  },
+  "popup_help_step5_desc": {
+    "message": "If you enjoy the extension, consider making a symbolic donation via PayPal to support its development."
+  },
+  "popup_help_step6_desc": {
+    "message": "Track how many manga you have in your library and your reading progress."
+  },
+  "page_prev": {
+    "message": "&laquo; Previous"
+  },
+  "page_next": {
+    "message": "Next &raquo;"
+  },
+  "page_label": {
+    "message": "Page"
+  },
+  "page_of": {
+    "message": "of"
+  },
+  "empty_mangas_found": {
+    "message": "No manga found."
+  },
+  "not_informed": {
+    "message": "Not informed"
+  },
+  "title_label": {
+    "message": "Title:"
+  },
+  "anonymous_reader": {
+    "message": "Anonymous Reader"
+  },
+  "notify_donation_alert": {
+    "message": "To protect your reading from down sites and disappearing links, I bring you MangaTracker. 📖\n\nAnd for the project to keep existing, it needs energy — and that energy comes from you! It is what we call equivalent exchange!\n\nA symbolic donation via PayPal is the ideal sacrifice to keep this tool alive, free and ad-free for everyone. ⚙️🔥\n\nLet's keep this project standing together? 🙏"
+  },
+  "notify_donation_confirm": {
+    "message": "You will be redirected to donate via PayPal to the MangaTracker project. Do you want to continue?"
+  },
+  "notify_confirm_remove_site": {
+    "message": "Are you sure you want to remove this site?"
+  },
+  "notify_confirm_clear_all_absolute": {
+    "message": "Are you absolutely sure? Type YES to confirm:"
+  },
+  "notify_manga_not_found": {
+    "message": "Manga not found!"
+  },
+  "notify_checking_updates": {
+    "message": "Checking for updates..."
+  },
+  "notify_no_chapters_found": {
+    "message": "No chapters found on page."
+  },
+  "notify_found_new_chapters": {
+    "message": "Found $ch$ new chapters! (up to $latest$)",
+    "placeholders": {
+      "ch": {
+        "content": "$1"
+      },
+      "latest": {
+        "content": "$2"
+      }
+    }
+  },
+  "notify_chapter_available": {
+    "message": "Update: chapter $latest$ available.",
+    "placeholders": {
+      "latest": {
+        "content": "$1"
+      }
+    }
+  },
+  "notify_no_updates_found": {
+    "message": "No updates found."
+  },
+  "notify_error_checking_updates": {
+    "message": "Error checking for updates. Try again."
+  },
+  "notify_invalid_last_chapter": {
+    "message": "Last chapter read must be a valid number!"
+  },
+  "notify_invalid_latest_chapter": {
+    "message": "Latest chapter must be a valid number!"
+  },
+  "notify_fill_at_least_one": {
+    "message": "Fill in at least one field!"
+  },
+  "notify_permission_denied": {
+    "message": "Permission denied! Could not add."
+  },
+  "notify_invalid_url_generic": {
+    "message": "Invalid URL!"
+  },
+  "notify_error_reading_file": {
+    "message": "Error reading file!"
+  },
+  "notify_data_exported": {
+    "message": "Data exported!"
+  },
+  "notify_generating_card": {
+    "message": "Generating your Manga Tracker Card..."
+  },
+  "notify_card_generated": {
+    "message": "🚀 Card generated successfully!"
+  },
+  "notify_card_error": {
+    "message": "Error generating card. Check permissions."
+  },
+  "notify_file_mounted_error": {
+    "message": "Error mounting file"
+  },
+  "notify_permission_denied_user": {
+    "message": "Permission denied by user."
+  },
+  "notify_site_enabled_success": {
+    "message": "Site \"$site$\" successfully enabled!",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "notify_site_enabled_error": {
+    "message": "Error enabling site"
+  },
+  "notify_site_not_registered": {
+    "message": "Site not registered. Add the site first."
+  },
+  "notify_manga_added_error": {
+    "message": "Error adding manga"
+  },
+  "notify_operation_cancelled": {
+    "message": "Operation cancelled"
+  },
+  "notify_invalid_chapter_number": {
+    "message": "Invalid chapter number"
+  },
+  "notify_chapter_marked_read": {
+    "message": "Chapter $ch$ marked as read!",
+    "placeholders": {
+      "ch": {
+        "content": "$1"
+      }
+    }
+  },
+  "notify_mark_read_error": {
+    "message": "Error marking as read"
+  },
+  "content_click_to_mark_read": {
+    "message": "Click to mark as read"
+  },
+  "content_chapter_marked_read": {
+    "message": "Chapter marked as read!"
+  },
+  "content_error_marking_chapter": {
+    "message": "Error marking chapter"
+  },
+  "unknown_manga": {
+    "message": "Unknown manga"
+  },
+  "bg_install_title": {
+    "message": "Manga Tracker installed!"
+  },
+  "bg_install_desc": {
+    "message": "Click the extension icon to start organizing your library."
+  },
+  "bg_update_title": {
+    "message": "Manga Tracker updated!"
+  },
+  "bg_update_desc": {
+    "message": "Updated from v$prev$ to v$curr$. Open the Manager to check the new features.",
+    "placeholders": {
+      "prev": {
+        "content": "$1"
+      },
+      "curr": {
+        "content": "$2"
+      }
+    }
+  },
+  "bg_ask_mark_read": {
+    "message": "$title$ - Do you want to mark chapter $ch$ as read?",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "ch": {
+        "content": "$2"
+      }
+    }
+  },
+  "bg_new_manga_detected": {
+    "message": "New manga detected: $title$. Open the extension to add.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "settings_file_mounted_default": {
+    "message": "Local Database: No Persistent File Mounted"
+  },
+  "popup_chapter_already_read": {
+    "message": "Chapter Already Read"
+  },
+  "popup_site_enabled": {
+    "message": "⚠ Site enabled: $site$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_site_not_enabled": {
+    "message": "🔒 Site not enabled"
+  },
+  "history_period_label": {
+    "message": "Period:"
+  },
+  "date_range_from": {
+    "message": "From:"
+  },
+  "date_range_to": {
+    "message": "To:"
+  },
+  "empty_sites_found": {
+    "message": "No sites added. Add manga sites to start tracking."
+  },
+  "empty_history_found": {
+    "message": "No readings recorded yet."
+  },
+  "settings_paginate_12": {
+    "message": "12 items"
+  },
+  "settings_paginate_24": {
+    "message": "24 items"
+  },
+  "settings_paginate_60": {
+    "message": "60 items"
+  },
+  "settings_paginate_100": {
+    "message": "100 items"
+  },
+  "settings_paginate_show_all": {
+    "message": "Show All"
+  },
+  "settings_storage_manual_desc": {
+    "message": "Or make a manual one-off backup of your data:"
+  },
+  "settings_btn_export_json": {
+    "message": "⬇️ Export JSON"
+  },
+  "settings_btn_export_xml": {
+    "message": "⬇️ Export XML"
+  },
+  "settings_btn_restore_backup": {
+    "message": "⬆️ Restore Backup (.json or .xml)"
+  },
+  "settings_donation_desc": {
+    "message": "If you use MangaTracker, consider donating via PayPal to support improvements and maintenance."
+  },
+  "modal_add_site_title": {
+    "message": "Add Reading Site"
+  },
+  "modal_site_name_label": {
+    "message": "Site Name"
+  },
+  "modal_site_url_label": {
+    "message": "Site URL"
+  },
+  "modal_site_pattern_label": {
+    "message": "Manga URL Pattern (optional)"
+  },
+  "modal_site_pattern_desc": {
+    "message": "Pattern to identify manga pages on this site"
+  },
+  "placeholder_site_name": {
+    "message": "Ex: MangaPlus"
+  },
+  "filter_rating_none": {
+    "message": "No rating"
+  },
+  "modal_help_tab_mangas": {
+    "message": "📚 Manga Tab"
+  },
+  "modal_help_tab_mangas_desc": {
+    "message": "Visualize all your registered manga. Use the 'Add Manga' button to include new titles manually."
+  },
+  "modal_help_tab_sites": {
+    "message": "🌐 Sites Tab"
+  },
+  "modal_help_tab_sites_desc": {
+    "message": "Manage supported reading sites. Add new sites to keep track of where to read your favorite works and have them auto-detected."
+  },
+  "modal_help_tab_history": {
+    "message": "📖 History Tab"
+  },
+  "modal_help_tab_history_desc": {
+    "message": "Track your reading history with filters by period."
+  },
+  "modal_help_tab_settings": {
+    "message": "⚙️ Settings Tab"
+  },
+  "modal_help_tab_settings_desc": {
+    "message": "Configure auto-detection, select data files, and back up your data."
+  },
+  "modal_help_tab_backup": {
+    "message": "💾 Export/Import"
+  },
+  "modal_help_tab_backup_desc": {
+    "message": "Use the buttons at the top to back up your data in JSON format."
+  },
+  "whats_new_title": {
+    "message": "🚀 What's New in v4.4.0"
+  },
+  "whats_new_item1": {
+    "message": "🎮 <strong>Hybrid XP System:</strong> New permanent RPG-style progression. Your XP never resets! Recent chapters decay smoothly, and older chapters yield permanent +3 XP."
+  },
+  "whats_new_item2": {
+    "message": "🎖️ <strong>Fair Level Calibration:</strong> Ranks and XP thresholds reorganized into clean, fair boundaries (Level 0 to Level 18 with 13,000+ XP)."
+  },
+  "whats_new_item3": {
+    "message": "📊 <strong>Minimalist Weekly History:</strong> Premium, streamlined history tab with dates on the left and high-fidelity XP + chapter badges on the right."
+  },
+  "whats_new_item4": {
+    "message": "🎨 <strong>Premium UI Polish:</strong> Smart 'YOU' badge repositioning to the bottom-right of rank cards to avoid overlap, and improved card layout spacing."
+  },
+  "whats_new_item5": {
+    "message": "📅 <strong>New Level Multipliers:</strong> Earn +8 XP per chapter read in the current week, decaying by 1 point weekly down to the stable historical floor."
+  },
+  "whats_new_item6": {
+    "message": "📈 <strong>Perfect Syncing:</strong> Real-time XP and rank synchronization across both the main Manager panel and the extension Popup."
+  },
+  "modal_stats_card_nickname_desc": {
+    "message": "Your name will appear at the top of the Manga Tracker Card!"
+  },
+  "popup_manga_in_library_short": {
+    "message": "Already in library"
+  },
+  "prompt_site_name": {
+    "message": "Site name:"
+  },
+  "prompt_manga_title": {
+    "message": "Enter the manga title:"
+  },
+  "prompt_chapter_number": {
+    "message": "Enter the chapter number you read (e.g., 46 or 46.5):"
+  },
+  "lang_label": {
+    "message": "Language:"
+  },
+  "modal_manga_obs_label": {
+    "message": "Short Note (Max 50 characters)"
+  }
+}

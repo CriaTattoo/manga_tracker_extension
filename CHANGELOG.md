@@ -5,6 +5,28 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [4.4.0] - 2026-05-26
+
+### Adicionado
+- **Sistema Híbrido de XP e Progressão Permanente**: Substituição do antigo reset semanal brusco das patentes por uma pontuação acumulada híbrida de XP (Leitura Recente + Biblioteca + Leitura Histórica).
+  - Janela de leitura recente decaindo suavemente semana a semana (`Semana 0` = +8 XP ➔ `Semana 1` = +7 XP ➔ `Semana 2` = +6 XP ➔ `Semana 3` = +5 XP ➔ `Semana 4` = +4 XP).
+  - Leitura Histórica Permanente: Cada capítulo lido há 5 semanas ou mais garante **+3 XP vitalício** no perfil, assegurando que o progresso total nunca expire.
+  - Pontuação de Biblioteca: **+2 XP** por obra finalizada (`Lido`) e **+1 XP** por obra em fila (`Vou Ler`).
+- **Níveis e Limites Calibrados**: Hierarquia de 18 patentes reorganizada em limites absolutos de XP com números redondos e progressão justa (de Level 0: 0 XP a Level 18: 13.000+ XP).
+- **Refinamento Estético no Histórico**: Unificação do progresso no Histórico Semanal de XP, exibindo a data à esquerda e um badge de XP + capítulos à direita em pílulas degradê premium, eliminando patentes redundantes.
+- **Ajustes de Interface**: Reposicionamento inteligente da etiqueta absoluta `"VOCÊ"` para o canto inferior direito de cada card no modal de patentes, evitando sobreposição visual.
+- **Sincronização Popup-Gerenciador**: Integração em tempo real das novas regras de XP e ranks nas duas visualizações principais da extensão.
+
+## [4.3.0] - 2026-05-26
+
+### Adicionado
+- **Internacionalização Completa (i18n)**: Suporte nativo e dinâmico a Português do Brasil (PT-BR) e Inglês Americano (EN-US) baseado na localidade do navegador.
+- **Hierarquia de Patentes Traduzida**: Mapeamento das 18 patentes cariocas/brasileiras de rua para equivalentes culturais de alta qualidade em inglês (ex: "Sarapão" -> "Absolute Slack", "Relíquia de Madureira" -> "Madureira Relic").
+- **Super Trunfo Stats Card Multilíngue**: Renderização em HTML5 Canvas de métricas, datas, cabeçalhos e carimbos adaptados ao idioma do usuário.
+- **Gráfico de Evolução de Leituras (Canvas XY)**: Novo gráfico responsivo de linha neon com gradiente ciano-violeta-pink, área sombreada translúcida, animações de entrada e tooltips hover glassmorphic, mostrando as últimas 12 semanas de leitura.
+- **Múltiplos Sites de Leitura por Mangá**: Canal unificado que mescla duplicados automaticamente sem perda de dados.
+- **Seleção de Leitor Principal**: Botões de rádio dedicados nos modais para alternar a fonte principal de leitura com destaque neon ativo nos cards e estrela (★).
+
 ## [4.1.0] - 2026-04-27
 
 ### Adicionado
