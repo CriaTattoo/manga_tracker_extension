@@ -1,5 +1,6 @@
 // Manager script - Manga Tracker Personal Library Journal
 document.addEventListener('DOMContentLoaded', async () => {
+  const isEn = window.isEn;
   // Assinatura e versão dinâmicas imediatas
   const appSignatures = document.querySelectorAll('.app-signature');
   appSignatures.forEach(signature => {
