@@ -90,6 +90,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const generateCardBtn = document.getElementById('generateCardBtn');
   const cancelStatsCardBtn = document.getElementById('cancelStatsCardBtn');
   const exportStatsCardBtn = document.getElementById('exportStatsCardBtn');
+  const exportStatsJsonBtn = document.getElementById('exportStatsJsonBtn');
   const patentesListModal = document.getElementById('patentesListModal');
   const patentesListContainer = document.getElementById('patentesListContainer');
   const closePatentesBtn = document.getElementById('closePatentesBtn');
@@ -254,6 +255,245 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.currentSiteFilter = e.target.dataset.filter;
         loadSites();
       });
+    });
+
+    // Exportar Estatísticas em JSON ou CSV
+    exportStatsJsonBtn?.addEventListener('click', () => {
+      try {
+        const formatSelect = document.getElementById('statsExportFormat');
+        const format = formatSelect ? formatSelect.value : 'json';
+
+        const data = StorageManager.getData();
+        const history = data.history || [];
+        const mangas = data.mangas || [];
+        const locale = getLocale();
+        const isEnActive = isEn();
+
+        // 1. Contadores básicos
+        const totalMangasCount = mangas.length;
+        const totalReadsCount = history.length;
+
+        const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        
+        const dayOfWeek = now.getDay();
+        const diffToMonday = now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1);
+        const startOfWeek = new Date(now.getFullYear(), now.getMonth(), diffToMonday);
+
+        let dailyCount = 0;
+        let weeklyCount = 0;
+
+        history.forEach(entry => {
+          if (!entry.readAt) return;
+          const readAtDate = new Date(entry.readAt);
+          if (isNaN(readAtDate)) return;
+
+          if (readAtDate >= startOfToday) dailyCount++;
+          if (readAtDate >= startOfWeek) weeklyCount++;
+        });
+
+        // 2. Histórico de XP Semanais com detalhe por dia
+        const weeksData = {};
+        history.forEach(item => {
+          const date = new Date(item.readAt);
+          const day = date.getDay();
+          const diff = date.getDate() - (day === 0 ? 6 : day - 1);
+          const monday = new Date(date.getFullYear(), date.getMonth(), diff, 0, 0, 0, 0);
+
+          const weekKey = monday.getTime();
+          if (!weeksData[weekKey]) {
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+            sunday.setHours(23, 59, 59, 999);
+
+            weeksData[weekKey] = {
+              start: monday,
+              end: sunday,
+              count: 0,
+              days: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 0: 0 }
+            };
+          }
+          weeksData[weekKey].days[day]++;
+          weeksData[weekKey].count++;
+        });
+
+        const sortedWeeks = Object.values(weeksData).sort((a, b) => b.start - a.start);
+        const formattedWeeks = sortedWeeks.map(w => {
+          const startDate = w.start.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+          const endDate = w.end.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+          return {
+            periodo: `${startDate} — ${endDate}`,
+            xp_obtido: w.count * 8,
+            total_leituras: w.count,
+            detalhe_por_dia: isEnActive ? {
+              Monday: w.days[1] || 0,
+              Tuesday: w.days[2] || 0,
+              Wednesday: w.days[3] || 0,
+              Thursday: w.days[4] || 0,
+              Friday: w.days[5] || 0,
+              Saturday: w.days[6] || 0,
+              Sunday: w.days[0] || 0
+            } : {
+              Segunda: w.days[1] || 0,
+              Terca: w.days[2] || 0,
+              Quarta: w.days[3] || 0,
+              Quinta: w.days[4] || 0,
+              Sexta: w.days[5] || 0,
+              Sabado: w.days[6] || 0,
+              Domingo: w.days[0] || 0
+            }
+          };
+        });
+
+        // 3. Top 10 Mangás Mais Lidos
+        const counts = {};
+        history.forEach(item => { counts[item.title] = (counts[item.title] || 0) + 1; });
+        const top10 = Object.entries(counts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 10)
+          .map(([title, count]) => ({
+            manga: title,
+            leituras: count
+          }));
+
+        // 4. Evolução de Leituras por Semana (todas as semanas cronológicas)
+        const evolutionWeeks = Object.values(weeksData)
+          .sort((a, b) => a.start - b.start)
+          .map(w => {
+            const startDate = w.start.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const endDate = w.end.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+            return {
+              semana: `${startDate} — ${endDate}`,
+              leituras: w.count
+            };
+          });
+
+        // 5. Evolução de Leituras por Mês (ordenados cronologicamente)
+        const monthsData = {};
+        history.forEach(item => {
+          const date = new Date(item.readAt);
+          const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+          if (!monthsData[monthKey]) {
+            monthsData[monthKey] = {
+              mes_rotulo: date.toLocaleDateString(locale, { month: 'long', year: 'numeric' }),
+              leituras: 0
+            };
+          }
+          monthsData[monthKey].leituras++;
+        });
+        const evolutionMonths = Object.keys(monthsData)
+          .sort()
+          .map(k => ({
+            mes: monthsData[k].mes_rotulo,
+            leituras: monthsData[k].leituras
+          }));
+
+        if (format === 'csv') {
+          let csv = 'sep=,\r\n'; // Excel metadata
+          const lineBreak = '\r\n';
+
+          // 1. Resumo Geral
+          csv += `"${isEnActive ? 'SUMMARY' : 'RESUMO GERAL'}"${lineBreak}`;
+          csv += `"${isEnActive ? 'Metric' : 'Métrica'}","${isEnActive ? 'Value' : 'Valor'}"${lineBreak}`;
+          csv += `"${isEnActive ? 'Total Manga in Library' : 'Total de Mangás na Biblioteca'}",${totalMangasCount}${lineBreak}`;
+          csv += `"${isEnActive ? 'Chapters Read Today' : 'Capítulos Lidos Hoje'}",${dailyCount}${lineBreak}`;
+          csv += `"${isEnActive ? 'Chapters Read This Week' : 'Capítulos Lidos Esta Semana'}",${weeklyCount}${lineBreak}`;
+          csv += `"${isEnActive ? 'Total Chapters Read' : 'Total de Capítulos Lidos'}",${totalReadsCount}${lineBreak}`;
+          csv += lineBreak;
+
+          // 2. Top 10 Mangás Mais Lidos
+          csv += `"${isEnActive ? 'TOP 10 MOST READ MANGA' : 'TOP 10 MANGÁS MAIS LIDOS'}"${lineBreak}`;
+          csv += `"${isEnActive ? 'Rank' : 'Posição'}","${isEnActive ? 'Manga' : 'Mangá'}","${isEnActive ? 'Readings' : 'Leituras'}"${lineBreak}`;
+          top10.forEach((item, idx) => {
+            const rankLabel = isEnActive ? `${idx + 1}` : `${idx + 1}º`;
+            const escapedManga = item.manga.replace(/"/g, '""');
+            csv += `"${rankLabel}","${escapedManga}",${item.leituras}${lineBreak}`;
+          });
+          csv += lineBreak;
+
+          // 3. Histórico de XP e Leituras Semanal
+          csv += `"${isEnActive ? 'WEEKLY XP AND READINGS HISTORY' : 'HISTÓRICO SEMANAL DE XP E LEITURAS'}"${lineBreak}`;
+          csv += `"${isEnActive ? 'Period' : 'Período'}","${isEnActive ? 'XP Earned' : 'XP Obtido'}","${isEnActive ? 'Total Readings' : 'Total Leituras'}","${isEnActive ? 'Monday' : 'Segunda'}","${isEnActive ? 'Tuesday' : 'Terça'}","${isEnActive ? 'Wednesday' : 'Quarta'}","${isEnActive ? 'Thursday' : 'Quinta'}","${isEnActive ? 'Friday' : 'Sexta'}","${isEnActive ? 'Saturday' : 'Sábado'}","${isEnActive ? 'Sunday' : 'Domingo'}"${lineBreak}`;
+          sortedWeeks.forEach(w => {
+            const startDate = w.start.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const endDate = w.end.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const periodStr = `${startDate} — ${endDate}`;
+            const xp = w.count * 8;
+            const total = w.count;
+            const mon = w.days[1] || 0;
+            const tue = w.days[2] || 0;
+            const wed = w.days[3] || 0;
+            const thu = w.days[4] || 0;
+            const fri = w.days[5] || 0;
+            const sat = w.days[6] || 0;
+            const sun = w.days[0] || 0;
+            csv += `"${periodStr}",${xp},${total},${mon},${tue},${wed},${thu},${fri},${sat},${sun}${lineBreak}`;
+          });
+          csv += lineBreak;
+
+          // 4. Evolução de Leituras por Semana
+          csv += `"${isEnActive ? 'WEEKLY READINGS EVOLUTION' : 'EVOLUÇÃO DE LEITURAS POR SEMANA'}"${lineBreak}`;
+          csv += `"${isEnActive ? 'Week' : 'Semana'}","${isEnActive ? 'Readings' : 'Leituras'}"${lineBreak}`;
+          evolutionWeeks.forEach(w => {
+            csv += `"${w.semana}",${w.leituras}${lineBreak}`;
+          });
+          csv += lineBreak;
+
+          // 5. Evolução de Leituras por Mês
+          csv += `"${isEnActive ? 'MONTHLY READINGS EVOLUTION' : 'EVOLUÇÃO DE LEITURAS POR MÊS'}"${lineBreak}`;
+          csv += `"${isEnActive ? 'Month' : 'Mês'}","${isEnActive ? 'Readings' : 'Leituras'}"${lineBreak}`;
+          evolutionMonths.forEach(m => {
+            csv += `"${m.mes}",${m.leituras}${lineBreak}`;
+          });
+
+          downloadStringAsFile(
+            csv, 
+            `MangaTracker_Stats_${new Date().toISOString().slice(0, 10)}.csv`, 
+            'text/csv'
+          );
+          showNotification(isEnActive ? '📊 Statistics exported to CSV successfully!' : '📊 Estatísticas exportadas para CSV com sucesso!');
+        } else {
+          // Compilar relatório completo JSON
+          const statsReport = isEnActive ? {
+            report_title: "Manga Tracker - Reading Statistics Report",
+            exported_at: new Date().toLocaleString(locale),
+            summary: {
+              total_manga_in_library: totalMangasCount,
+              chapters_read_today: dailyCount,
+              chapters_read_this_week: weeklyCount,
+              total_chapters_read: totalReadsCount
+            },
+            top_10_most_read_manga: top10,
+            weekly_xp_and_readings_history: formattedWeeks,
+            weekly_readings_evolution: evolutionWeeks,
+            monthly_readings_evolution: evolutionMonths
+          } : {
+            titulo_relatorio: "Manga Tracker - Relatório de Estatísticas de Leitura Pessoal",
+            gerado_em: new Date().toLocaleString(locale),
+            resumo: {
+              total_mangas_na_biblioteca: totalMangasCount,
+              capitulos_lidos_hoje: dailyCount,
+              capitulos_lidos_esta_semana: weeklyCount,
+              total_capitulos_lidos: totalReadsCount
+            },
+            top_10_mangas_mais_lidos: top10,
+            historico_xp_e_leituras_semanal: formattedWeeks,
+            evolucao_leituras_semanal: evolutionWeeks,
+            evolucao_leituras_mensal: evolutionMonths
+          };
+
+          const jsonStr = JSON.stringify(statsReport, null, 2);
+          downloadStringAsFile(
+            jsonStr, 
+            `MangaTracker_Stats_${new Date().toISOString().slice(0, 10)}.json`, 
+            'application/json'
+          );
+          showNotification(isEnActive ? '📊 Statistics exported successfully!' : '📊 Estatísticas exportadas com sucesso!');
+        }
+      } catch (err) {
+        console.error('Erro ao exportar estatísticas:', err);
+        showNotification('Erro ao exportar estatísticas!', true);
+      }
     });
 
     // Exportar Card de Estatísticas

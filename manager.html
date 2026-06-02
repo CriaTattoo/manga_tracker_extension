@@ -257,7 +257,16 @@
       <div id="statsTab" class="tab-content">
         <div class="section-header">
           <h2 data-i18n="stats_title">Estatísticas de Leitura</h2>
-          <button id="exportStatsCardBtn" class="btn btn-premium" data-i18n="btn_export_stats_card">✨ Exportar Manga Tracker Card</button>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <div style="display: flex; align-items: center; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); border-radius: 8px; padding: 2px 8px; gap: 4px;">
+              <select id="statsExportFormat" style="background: transparent; border: none; color: white; outline: none; font-size: 13px; cursor: pointer; padding: 6px 4px; width: auto;">
+                <option value="json" selected>JSON</option>
+                <option value="csv" data-i18n="stats_export_format_csv">Excel / Google Sheets (CSV)</option>
+              </select>
+              <button id="exportStatsJsonBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px; border: none; background: rgba(255, 255, 255, 0.05);" data-i18n="btn_export_stats_action">📊 Exportar</button>
+            </div>
+            <button id="exportStatsCardBtn" class="btn btn-premium" data-i18n="btn_export_stats_card">✨ Exportar Manga Tracker Card</button>
+          </div>
         </div>
 
         <div class="stats-summary-grid">

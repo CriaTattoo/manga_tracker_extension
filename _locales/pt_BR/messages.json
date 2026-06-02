@@ -164,6 +164,12 @@
   "btn_export_stats_card": {
     "message": "✨ Exportar Manga Tracker Card"
   },
+  "btn_export_stats_action": {
+    "message": "📊 Exportar"
+  },
+  "stats_export_format_csv": {
+    "message": "Excel / Google Sheets (CSV)"
+  },
   "stats_card_mangas_total": {
     "message": "Total de Mangás"
   },
@@ -889,5 +895,11 @@
   },
   "modal_manga_obs_label": {
     "message": "Observação Curta (Máx 50 caracteres)"
+  },
+  "stats_export_format_csv": {
+    "message": "Excel / Google Sheets (CSV)"
+  },
+  "btn_export_stats_action": {
+    "message": "📊 Exportar"
   }
 }
