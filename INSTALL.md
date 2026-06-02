@@ -1,38 +1,38 @@
-# 🚀 Instalação Rápida - Manga Tracker
+# 🚀 Instalação Rápida - Manga Tracker (v5.0.0)
 
-## Instalar no Chrome/Chromium
+## 🛒 Método 1: Instalação Oficial via Chrome Web Store (Recomendado)
+
+A forma mais rápida, segura e com atualizações automáticas!
+
+1. Acesse a **[Página Oficial na Chrome Web Store](https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR)**.
+2. Clique no botão **"Usar no Chrome"** (ou "Add to Chrome").
+3. Confirme a instalação clicando em **"Adicionar Extensão"** na janela suspensa.
+4. Clique no ícone de quebra-cabeça (🧩) na barra de ferramentas e clique no alfinete (📌) ao lado do **Manga Tracker** para fixá-lo.
+
+---
+
+## 🛠️ Método 2: Instalação Manual (Desenvolvedor / Código Fonte)
+
+Caso deseje testar a versão diretamente do repositório:
 
 ### Passo 1: Preparar a Extensão
-
 Se você baixou um arquivo ZIP, extraia-o para uma pasta de sua escolha.
 
 ### Passo 2: Abrir Gerência de Extensões
-
-**Opção 1:**
-- Digite `chrome://extensions/` na barra de endereços
-- Pressione Enter
-
-**Opção 2:**
-1. Clique no menu do Chrome (⋮)
-2. Vá em "Mais ferramentas"
-3. Clique em "Extensões"
+- Digite `chrome://extensions/` na barra de endereços do Chrome e pressione Enter.
+- Ou clique no menu (⋮) → "Mais ferramentas" → "Extensões".
 
 ### Passo 3: Ativar Modo de Desenvolvedor
-
-1. No canto superior direito da página de extensões
-2. Ative a chave **"Modo de desenvolvedor"**
+No canto superior direito da página de extensões, ative a chave **"Modo de desenvolvedor"**.
 
 ### Passo 4: Carregar a Extensão
+1. Clique no botão **"Carregar sem compactação"** no canto superior esquerdo.
+2. Selecione a pasta raiz da extensão (`manga_tracker_extension`).
+3. Clique em "Selecionar pasta".
 
-1. Clique no botão **"Carregar sem compactação"**
-2. Navegue até a pasta `manga_tracker_extension`
-3. Selecione a pasta e clique em "Selecionar pasta"
-
-### Passo 5: Fixar a Extensão (Opcional)
-
-1. Clique no ícone de quebra-cabeça (🧩) na barra de ferramentas
-2. Encontre "Manga Tracker"
-3. Clique no alfinete (📌) para fixá-la na barra
+### Passo 5: Fixar a Extensão
+1. Clique no ícone de quebra-cabeça (🧩) na barra de ferramentas do Chrome.
+2. Encontre "Manga Tracker" e clique no alfinete (📌) para fixar.
 
 ## ✅ Pronto!
 

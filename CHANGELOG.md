@@ -5,6 +5,23 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [5.0.0] - 2026-06-02
+
+### Adicionado
+- **Disponibilidade Oficial na Chrome Web Store**: A extensão agora está oficialmente disponível sob o nome **Manga Tracker - Personal Library Journal** na [Chrome Web Store](https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR).
+- **Assinatura e Metadados de Exportação**: Inclusão de carimbos de auditoria, data/hora e links oficiais do ecossistema nos arquivos exportados (JSON, CSV e XML).
+  - Links injetados como assinatura oficial: Chrome Web Store, [GitHub](https://github.com/CriaTattoo/manga_tracker_extension) e o [Google Site Oficial](https://sites.google.com/view/mangatrackerext).
+- **Badge de Destaque no Card de Estatísticas**: Adicionado o selo premium `"Chrome Web Store (oficial) FREE"` diretamente nos Cards de Estatísticas gerados pelo Canvas (Super Trunfo).
+- **Leitura Manual Dinâmica (Sem Link)**: Suporte inteligente para adicionar mangás lidos offline ou que não possuam site cadastrado. O sistema identifica e ignora a validação de link sem quebrar ou gerar loops.
+- **Redesign Premium dos Filtros de Sites**: Nova barra de navegação responsiva e rica em estética glassmorphic com:
+  - Filtro avançado por Idioma (Português 🇧🇷, Inglês 🇺🇸, Espanhol 🇪🇸, Vários 🌍, N/A).
+  - Ícones SVG vetoriais, chevrons animados com rotação de 180° e divisores de gradiente.
+  - Efeitos hover com glow ciano e foco dinâmico.
+
+### Modificado
+- **Cards de Mangá Ultra Compactos**: Otimização radical do layout vertical do card de mangá. A antiga seção de pills "LER EM:" foi substituída por uma linha de texto inline altamente elegante e otimizada (`Ler em: site1 · site2`) localizada diretamente abaixo da última data de leitura.
+- **Sincronização de Inicialização**: Correção de bugs de escopo (Temporal Dead Zone - TDZ) no carregamento de referências de sites importados, garantindo que o seletor de idiomas do Gerenciador funcione perfeitamente desde o milissegundo zero.
+
 ## [4.4.0] - 2026-05-26
 
 ### Adicionado

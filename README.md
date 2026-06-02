@@ -1,8 +1,16 @@
-# 📚 Manga Tracker - Extensão para Chrome (v4.4.0)
+# 📚 Manga Tracker - Extensão para Chrome (v5.0.0)
 
 Uma extensão completa e premium para gerenciamento de leitura de mangás no navegador Chrome (e outros navegadores baseados em Chromium).
 
 ## ✨ Funcionalidades
+
+### 🆕 Novidades da v5.0.0
+- 🛒 **Disponibilidade Oficial na Chrome Web Store**: A extensão está oficialmente publicada! Encontre-a pesquisando por **Manga Tracker - Personal Library Journal** ou acesse o link direto [Chrome Web Store](https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR).
+- 🏷️ **Assinatura e Segurança nas Exportações**: Todos os arquivos exportados (JSON, CSV e XML) agora recebem uma marca d'água profissional com data, hora de exportação e links oficiais da extensão (GitHub, Google Site e Chrome Web Store) garantindo integridade e portabilidade.
+- 🎖️ **Badge Oficial no Card (Super Trunfo)**: O card de estatísticas exportado em Canvas recebeu o selo `"Chrome Web Store (oficial) FREE"` para destacar a confiabilidade do app.
+- 🎌 **Adicionar Leitura Manual (Sem URL)**: Nova opção inteligente de leitura manual offline. O parser agora detecta e ignora adequadamente os placeholders offline sem quebrar o monitoramento ou entrar em loops.
+- 🎨 **Redesign Premium de Filtros de Sites**: Painel de navegação de sites totalmente remodelado com visual glassmorphic, divisor gradiente de alta fidelidade e filtro de sites por idioma (Português 🇧🇷, Inglês 🇺🇸, Espanhol 🇪🇸, Vários 🌍, N/A).
+- 📱 **Cards de Mangá Ultra Compactos**: A antiga seção de Pills "LER EM" foi incorporada de forma minimalista como uma linha de texto inline logo abaixo da última leitura, reduzindo em 30% a altura vertical de cada card e permitindo ver muito mais obras na tela!
 
 ### 🆕 Novidades da v4.4.0
 - 🎮 **Sistema Híbrido de XP e Progressão Permanente**: Nova gamificação estilo RPG onde seu histórico nunca é perdido!
@@ -40,7 +48,14 @@ Uma extensão completa e premium para gerenciamento de leitura de mangás no nav
 
 ## 📦 Instalação
 
-### Método 1: Instalação Manual (Desenvolvimento)
+### Método 1: Instalação Oficial (Recomendado)
+
+1. Acesse a página oficial na **[Chrome Web Store](https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR)**.
+2. Clique em **"Usar no Chrome"** (ou "Add to Chrome").
+3. Confirme a instalação na janela suspensa.
+4. O ícone da extensão aparecerá na sua barra de extensões!
+
+### Método 2: Instalação Manual (Desenvolvimento)
 
 1. **Clone ou baixe este repositório**
    ```bash
