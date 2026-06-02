@@ -897,25 +897,25 @@
     "message": "Use the buttons at the top to back up your data in JSON format."
   },
   "whats_new_title": {
-    "message": "🚀 What's New in v4.4.0"
+    "message": "🚀 What's New in v5.0.0"
   },
   "whats_new_item1": {
-    "message": "🎮 <strong>Hybrid XP System:</strong> New permanent RPG-style progression. Your XP never resets! Recent chapters decay smoothly, and older chapters yield permanent +3 XP."
+    "message": "🛒 <strong>Official Chrome Web Store:</strong> The extension is officially published! Visit and explore our official store page directly."
   },
   "whats_new_item2": {
-    "message": "🎖️ <strong>Fair Level Calibration:</strong> Ranks and XP thresholds reorganized into clean, fair boundaries (Level 0 to Level 18 with 13,000+ XP)."
+    "message": "🏷️ <strong>Export Signatures:</strong> Exported JSON, CSV, and XML files now include comprehensive trust metadata, timestamps, and ecosystem links."
   },
   "whats_new_item3": {
-    "message": "📊 <strong>Minimalist Weekly History:</strong> Premium, streamlined history tab with dates on the left and high-fidelity XP + chapter badges on the right."
+    "message": "🎖️ <strong>Trust Badge on Cards:</strong> The exported Canvas stats card (Super Trunfo) now features a prominent 'Chrome Web Store (official) FREE' badge."
   },
   "whats_new_item4": {
-    "message": "🎨 <strong>Premium UI Polish:</strong> Smart 'YOU' badge repositioning to the bottom-right of rank cards to avoid overlap, and improved card layout spacing."
+    "message": "🎌 <strong>Manual Reading Support:</strong> Seamlessly register offline or linkless manual readings without breaking any monitoring flows or loops."
   },
   "whats_new_item5": {
-    "message": "📅 <strong>New Level Multipliers:</strong> Earn +8 XP per chapter read in the current week, decaying by 1 point weekly down to the stable historical floor."
+    "message": "🎨 <strong>Premium Site Filters:</strong> Fully redesigned navigation bar with glassmorphic style, gradient divider, and high-fidelity filters for site languages."
   },
   "whats_new_item6": {
-    "message": "📈 <strong>Perfect Syncing:</strong> Real-time XP and rank synchronization across both the main Manager panel and the extension Popup."
+    "message": "📱 <strong>Ultra-Compact Manga Cards:</strong> The manga card reading links have been condensed into a neat inline text row, saving 30% vertical space on your dashboard!"
   },
   "modal_stats_card_nickname_desc": {
     "message": "Your name will appear at the top of the Manga Tracker Card!"

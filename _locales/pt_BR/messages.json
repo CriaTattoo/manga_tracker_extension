@@ -897,25 +897,25 @@
     "message": "Use os botões na parte superior para fazer backup dos seus dados em formato JSON."
   },
   "whats_new_title": {
-    "message": "🚀 Novidades da v4.4.0"
+    "message": "🚀 Novidades da v5.0.0"
   },
   "whats_new_item1": {
-    "message": "🎮 <strong>Sistema Híbrido de XP:</strong> Nova mecânica permanente estilo RPG. Seu XP nunca zera! Capítulos recentes decaem suavemente e capítulos antigos dão +3 XP permanentes."
+    "message": "🛒 <strong>Chrome Web Store Oficial:</strong> A extensão agora está oficialmente publicada! Acesse diretamente e confira no link oficial."
   },
   "whats_new_item2": {
-    "message": "🎖️ <strong>Calibração de Patentes:</strong> Níveis e limites calibrados em números redondos e justos (do Level 0 a Level 18 com 13.000+ XP)."
+    "message": "🏷️ <strong>Assinatura nas Exportações:</strong> Todos os arquivos JSON, CSV e XML exportados agora recebem metadados completos de assinatura (CWS, GitHub, site e carimbo de data/hora)."
   },
   "whats_new_item3": {
-    "message": "📊 <strong>Histórico Semanal de XP:</strong> Visualização simplificada e premium com a data à esquerda e um badge de XP + capítulos à direita."
+    "message": "🎖️ <strong>Selo de Confiança no Card:</strong> O card de estatísticas exportado em Canvas (Super Trunfo) recebeu a insígnia premium de destaque 'Chrome Web Store (oficial) FREE'."
   },
   "whats_new_item4": {
-    "message": "🎨 <strong>Ajustes Visuais Premium:</strong> Reposicionamento da etiqueta 'VOCÊ' para o canto inferior direito e espaçamento de cards por Gestalt."
+    "message": "🎌 <strong>Suporte a Leitura Manual:</strong> Agora você pode adicionar leituras manuais de mangás offline ou sem link associado de forma dinâmica, sem quebras no monitoramento."
   },
   "whats_new_item5": {
-    "message": "📅 <strong>Novos Multiplicadores de Nível:</strong> Ganhe +8 XP no capítulo lido na semana atual, decaindo 1 ponto por semana até o piso estável."
+    "message": "🎨 <strong>Filtros Premium de Sites:</strong> Nova barra de navegação com visual glassmorphic, divisor gradiente de alta fidelidade e filtro avançado de sites por idioma de leitura."
   },
   "whats_new_item6": {
-    "message": "📈 <strong>Sincronização Total:</strong> Pontuação de XP e patentes atualizadas em perfeita sintonia no Gerenciador e no Popup da extensão."
+    "message": "📱 <strong>Manga Cards Ultra Compactos:</strong> A seção de links e sites foi reduzida a uma linha de texto inline minimalista, diminuindo a altura do card em 30% e liberando espaço vertical!"
   },
   "modal_stats_card_nickname_desc": {
     "message": "Seu nome aparecerá no topo do Manga Tracker Card!"

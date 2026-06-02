@@ -13,13 +13,12 @@ Uma extensão completa e premium para gerenciamento de leitura de mangás no nav
 - 📱 **Cards de Mangá Ultra Compactos**: A antiga seção de Pills "LER EM" foi incorporada de forma minimalista como uma linha de texto inline logo abaixo da última leitura, reduzindo em 30% a altura vertical de cada card e permitindo ver muito mais obras na tela!
 
 ### 🆕 Novidades da v4.4.0
-- 🎮 **Sistema Híbrido de XP e Progressão Permanente**: Nova gamificação estilo RPG onde seu histórico nunca é perdido!
-  - **Janela de Leitura Recente (Multiplicador Móvel)**: Capítulos lidos recentemente dão bônus temporários e decaem suavemente semana a semana (`Semana 0` = +8 XP ➔ `Semana 1` = +7 XP ➔ `Semana 2` = +6 XP ➔ `Semana 3` = +5 XP ➔ `Semana 4` = +4 XP).
-  - **Leitura Histórica Permanente (Piso Vitalício)**: Todo capítulo lido há 5 semanas ou mais garante **+3 XP vitalício** no seu perfil!
-  - **Pontuação de Biblioteca**: Aumente seu XP permanente completando obras (**+2 XP** por mangá `Lido`) ou planejando leituras (**+1 XP** por mangá `Vou Ler`).
-- 🎖️ **Calibração Justa de Níveis (Ranks)**: Divisão de patentes reorganizada em limites absolutos de XP de números inteiros redondos (de *Sarapão - Level 0: 0 XP* a *Relíquia de Madureira - Level 18: 13.000+ XP*).
-- 📊 **Histórico Semanal Minimalista**: Novo layout limpo no painel de estatísticas, exibindo o período no lado esquerdo e pílulas gradientes de alta fidelidade com total de XP e capítulos no lado direito (eliminando as patentes redundantes da lista).
-- 🎨 **Ajustes Estéticos de Interface**: Reposicionamento inteligente da etiqueta absoluta `"VOCÊ"` para o canto inferior direito de cada card de patente no modal de níveis, eliminando totalmente sobreposições visuais.
+- 🎮 **Sistema Híbrido de XP**: Nova mecânica permanente estilo RPG. Seu XP nunca zera! Capítulos recentes decaem suavemente e capítulos antigos dão +3 XP permanentes.
+- 🎖️ **Calibração de Patentes**: Níveis e limites calibrados em números redondos e justos (do Level 0 a Level 18 com 13.000+ XP).
+- 📊 **Histórico Semanal de XP**: Visualização simplificada e premium com a data à esquerda e um badge de XP + capítulos à direita.
+- 🎨 **Ajustes Visuais Premium**: Reposicionamento da etiqueta 'VOCÊ' para o canto inferior direito e espaçamento de cards por Gestalt.
+- 📅 **Novos Multiplicadores de Nível**: Ganhe +8 XP no capítulo lido na semana atual, decaindo 1 ponto por semana até o piso estável.
+- 📈 **Sincronização Total**: Pontuação de XP e patentes atualizadas em perfeita sintonia no Gerenciador e no Popup da extensão.
 
 ### 🆕 Novidades da v4.3.0
 - 🔗 **Múltiplos Sites por Mangá**: Agora você pode cadastrar e associar diversos sites e links diferentes a um único mangá.
