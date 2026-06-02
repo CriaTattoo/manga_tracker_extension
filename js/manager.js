@@ -44,6 +44,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const siteNameInput = document.getElementById('siteNameInput');
   const siteUrlInput = document.getElementById('siteUrlInput');
   const sitePatternInput = document.getElementById('sitePatternInput');
+  const siteLanguageInput = document.getElementById('siteLanguageInput');
+  const searchSiteInput = document.getElementById('searchSiteInput');
   const saveSiteBtn = document.getElementById('saveSiteBtn');
   const cancelSiteBtn = document.getElementById('cancelSiteBtn');
 
@@ -102,6 +104,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let editingMangaId = null;
   let currentPages = { mangas: 1, sites: 1, history: 1 };
   let currentWeeksData = {};
+  let currentHistoryData = [];
 
   console.log('Manager: Elementos carregados');
 
@@ -255,6 +258,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.currentSiteFilter = e.target.dataset.filter;
         loadSites();
       });
+    });
+
+    searchSiteInput?.addEventListener('input', () => {
+      loadSites();
     });
 
     // Exportar Estatísticas em JSON ou CSV
@@ -446,6 +453,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             csv += `"${m.mes}",${m.leituras}${lineBreak}`;
           });
 
+          // 6. Rodapé / Assinatura
+          csv += lineBreak;
+          csv += `"${isEnActive ? 'OFFICIAL SOURCE' : 'FONTE OFICIAL'}"${lineBreak}`;
+          csv += `"${isEnActive ? 'App Name' : 'Nome da Extensão'}","Manga Tracker - Personal Library Journal"${lineBreak}`;
+          csv += `"${isEnActive ? 'Chrome Web Store' : 'Disponível na Chrome Web Store'}","https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR"${lineBreak}`;
+          csv += `"${isEnActive ? 'GitHub Repository' : 'Repositório GitHub'}","https://github.com/CriaTattoo/manga_tracker_extension"${lineBreak}`;
+          csv += `"${isEnActive ? 'Google Sites' : 'Página do Google Sites'}","https://sites.google.com/view/mangatrackerext"${lineBreak}`;
+          csv += `"${isEnActive ? 'Exported At' : 'Exportado em'}","${new Date().toLocaleString(locale)}"${lineBreak}`;
+
           downloadStringAsFile(
             csv, 
             `MangaTracker_Stats_${new Date().toISOString().slice(0, 10)}.csv`, 
@@ -456,6 +472,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           // Compilar relatório completo JSON
           const statsReport = isEnActive ? {
             report_title: "Manga Tracker - Reading Statistics Report",
+            app_name: "Manga Tracker - Personal Library Journal",
+            official_chrome_web_store_link: "https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR",
+            github_link: "https://github.com/CriaTattoo/manga_tracker_extension",
+            google_sites_link: "https://sites.google.com/view/mangatrackerext",
             exported_at: new Date().toLocaleString(locale),
             summary: {
               total_manga_in_library: totalMangasCount,
@@ -469,6 +489,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             monthly_readings_evolution: evolutionMonths
           } : {
             titulo_relatorio: "Manga Tracker - Relatório de Estatísticas de Leitura Pessoal",
+            nome_extensao: "Manga Tracker - Personal Library Journal",
+            chrome_web_store_oficial: "https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR",
+            repositorio_github: "https://github.com/CriaTattoo/manga_tracker_extension",
+            pagina_google_sites: "https://sites.google.com/view/mangatrackerext",
             gerado_em: new Date().toLocaleString(locale),
             resumo: {
               total_mangas_na_biblioteca: totalMangasCount,
@@ -538,6 +562,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (activeTab && activeTab.dataset.tab === 'stats') {
           renderWeeklyReadsChart(currentWeeksData);
         }
+      });
+
+      // Seletor de período do gráfico
+      const chartPeriodSelect = document.getElementById('chartPeriodSelect');
+      chartPeriodSelect?.addEventListener('change', () => {
+        delete chartCanvas.dataset.animPercent;
+        renderWeeklyReadsChart(currentWeeksData);
       });
     }
 
@@ -1063,6 +1094,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       openBtn.className = 'btn btn-primary btn-view';
       openBtn.dataset.id = manga.id;
       openBtn.textContent = t('card_btn_open') || 'Abrir';
+      if (manga.url && manga.url.includes('manual-reading.invalid')) {
+        openBtn.style.opacity = '0.4';
+        openBtn.style.cursor = 'not-allowed';
+        openBtn.title = t('notify_manual_reading_no_link') || 'Leitura Manual (Sem Link)';
+      }
 
       const editBtn = document.createElement('button');
       editBtn.className = 'btn btn-secondary btn-edit-title';
@@ -1106,6 +1142,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const data = StorageManager.getData();
     const manga = data.mangas.find(m => m.id === mangaId);
     if (manga) {
+      if (manga.url && manga.url.includes('manual-reading.invalid')) {
+        return; // Identifica esse link e não faz nada!
+      }
       if (!isSafeUrl(manga.url)) {
         showNotification('URL inválida ou insegura: ' + manga.url, true);
         return;
@@ -1119,6 +1158,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const manga = data.mangas.find(m => m.id === mangaId);
     if (!manga) {
       showNotification(t('notify_manga_not_found') || 'Mangá não encontrado!', true);
+      return;
+    }
+
+    if (manga.url && manga.url.includes('manual-reading.invalid')) {
+      showNotification(t('notify_manual_reading_no_updates') || 'Leitura manual: não há atualizações automáticas para este mangá.');
       return;
     }
 
@@ -1479,7 +1523,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     const data = StorageManager.getData();
     let sites = data.sites;
 
-
+    // Filtro por texto (Nome ou Idioma)
+    const searchVal = searchSiteInput ? searchSiteInput.value.toLowerCase().trim() : '';
+    if (searchVal) {
+      sites = sites.filter(s =>
+        (s.name && s.name.toLowerCase().includes(searchVal)) ||
+        (s.language && s.language.toLowerCase().includes(searchVal))
+      );
+    }
 
     // Filtros
     if (window.currentSiteFilter === 'native') sites = sites.filter(s => s.isNative);
@@ -1538,6 +1589,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       url.appendChild(link);
       siteInfo.appendChild(url);
+
+      if (site.language) {
+        const langPara = document.createElement('p');
+        const small = document.createElement('small');
+        small.style.color = '#a78bfa';
+        small.style.fontWeight = 'bold';
+        const langLabel = isEn() ? 'Reading Language' : 'Idioma de Leitura';
+        small.textContent = `${langLabel}: ${site.language}`;
+        langPara.appendChild(small);
+        siteInfo.appendChild(langPara);
+      }
 
       if (site.pattern) {
         const pattern = document.createElement('p');
@@ -1608,6 +1670,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const name = siteNameInput.value.trim();
     const url = siteUrlInput.value.trim();
     const pattern = sitePatternInput.value.trim();
+    const language = siteLanguageInput.value.trim();
 
     if (!name || !url) {
       showNotification(t('notify_select_site') || 'Preencha o nome e URL do site!', true);
@@ -1629,7 +1692,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
-      const newSite = await StorageManager.addSite({ name, url, pattern });
+      const newSite = await StorageManager.addSite({ name, url, pattern, language });
 
       try {
         await chrome.scripting.registerContentScripts([{
@@ -1654,6 +1717,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     siteNameInput.value = '';
     siteUrlInput.value = '';
     sitePatternInput.value = '';
+    siteLanguageInput.value = '';
   }
 
   async function removeSite(siteId) {
@@ -1734,16 +1798,20 @@ document.addEventListener('DOMContentLoaded', async () => {
       historyInfo.appendChild(chapter);
 
       const linkP = document.createElement('p');
-      const link = document.createElement('a');
-      if (isSafeUrl(item.url)) {
+      if (isSafeUrl(item.url) && !item.url.includes('manual-reading.invalid')) {
+        const link = document.createElement('a');
         link.href = item.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = isEn() ? 'Open chapter' : 'Abrir capítulo';
+        linkP.appendChild(link);
       } else {
-        link.href = '#';
+        const span = document.createElement('span');
+        span.style.color = 'rgba(255, 255, 255, 0.35)';
+        span.style.fontSize = '12px';
+        span.textContent = isEn() ? 'Manual Reading (No link)' : 'Leitura Manual (Sem link)';
+        linkP.appendChild(span);
       }
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = isEn() ? 'Open chapter' : 'Abrir capítulo';
-      linkP.appendChild(link);
       historyInfo.appendChild(linkP);
 
       historyItem.appendChild(historyInfo);
@@ -1934,8 +2002,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       weeksData[weekKey].count++;
     });
 
-    // Salvar cache para uso no hover do gráfico
+    // Salvar cache para uso no hover do gráfico e multi-período
     currentWeeksData = weeksData;
+    currentHistoryData = history;
 
     if (weeklyHistoryList) {
       weeklyHistoryList.innerHTML = '';
@@ -1943,13 +2012,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Ordenar semanas (mais recente primeiro)
       const sortedWeeks = Object.values(weeksData).sort((a, b) => b.start - a.start);
 
+      // Atualizar o título do histórico semanal com o total de semanas
+      const historyTitleEl = document.querySelector('.stats-box h3[data-i18n="stats_patentes_history"]');
+      if (historyTitleEl) {
+        historyTitleEl.textContent = isEn() 
+          ? `Weekly XP History (Total: ${sortedWeeks.length} weeks)` 
+          : `Histórico de XP Semanais (Total: ${sortedWeeks.length} semanas)`;
+      }
+
       if (sortedWeeks.length === 0) {
         weeklyHistoryList.innerHTML = `<p class="empty-state">${isEn() ? 'No weekly reading history.' : 'Sem histórico de leitura semanal.'}</p>`;
       } else {
         const locale = getLocale();
         const chaptersLabel = isEn() ? 'chapters' : 'capítulos';
         const isEnLang = isEn();
-        sortedWeeks.forEach(week => {
+        const totalWeeks = sortedWeeks.length;
+        sortedWeeks.forEach((week, idx) => {
           const weekCard = document.createElement('div');
           weekCard.className = 'weekly-history-card';
 
@@ -1974,11 +2052,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             return `<span style="${colorStyle}">${dayLabels[i]}: <strong>${count}</strong></span>`;
           }).join('<span style="opacity: 0.25; margin: 0 4px;"> | </span>');
 
+          const weekNumber = totalWeeks - idx;
+          const weekNumLabel = isEnLang ? `Week ${weekNumber}` : `Semana ${weekNumber}`;
+
           weekCard.innerHTML = `
             <div class="weekly-history-item" style="cursor: pointer; user-select: none;">
               <div class="weekly-info" style="flex-direction: row; align-items: center; gap: 8px;">
                 <span class="arrow-icon" style="display: inline-block; font-size: 9px; color: var(--primary-teal); transition: transform 0.25s ease;">▶</span>
-                <span class="weekly-date-range">${startDate} — ${endDate}</span>
+                <span class="weekly-date-range"><strong>${weekNumLabel}:</strong> ${startDate} — ${endDate}</span>
               </div>
               <div class="rank-badge-small">
                 <span class="rank-name-small">+${xpEarned} XP (${week.count} ${chaptersLabel})</span>
@@ -2091,10 +2172,178 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!canvas) return;
 
     const locale = getLocale();
+    const isEnLang = isEn();
 
-    // Obter dados em ordem cronológica (mais antiga para mais recente) e pegar no máximo as últimas 12 semanas
-    const sortedWeeks = Object.values(weeksData).sort((a, b) => a.start - b.start);
-    const chartWeeks = sortedWeeks.slice(-12);
+    // 1. Obter período selecionado
+    const periodSelect = document.getElementById('chartPeriodSelect');
+    const period = periodSelect ? periodSelect.value : '12weeks';
+
+    // 2. Agrupar dados com base no período selecionado
+    let chartPoints = [];
+    const now = new Date();
+
+    if (period === '7days') {
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        const startOfDay = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+        const endOfDay = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+        
+        let count = 0;
+        currentHistoryData.forEach(item => {
+          const t = new Date(item.readAt).getTime();
+          if (t >= startOfDay.getTime() && t <= endOfDay.getTime()) {
+            count++;
+          }
+        });
+        
+        const label = d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
+        const tooltipTitle = d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const tooltipValue = isEnLang ? `${count} chapters read` : `${count} capítulos lidos`;
+        
+        chartPoints.push({
+          start: startOfDay,
+          end: endOfDay,
+          count,
+          label,
+          tooltipTitle,
+          tooltipValue
+        });
+      }
+    } else if (period === '14days') {
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        const startOfDay = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+        const endOfDay = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+        
+        let count = 0;
+        currentHistoryData.forEach(item => {
+          const t = new Date(item.readAt).getTime();
+          if (t >= startOfDay.getTime() && t <= endOfDay.getTime()) {
+            count++;
+          }
+        });
+        
+        const label = d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
+        const tooltipTitle = d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const tooltipValue = isEnLang ? `${count} chapters read` : `${count} capítulos lidos`;
+        
+        chartPoints.push({
+          start: startOfDay,
+          end: endOfDay,
+          count,
+          label,
+          tooltipTitle,
+          tooltipValue
+        });
+      }
+    } else if (period === '6months') {
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const startOfMonth = new Date(d.getFullYear(), d.getMonth(), 1, 0, 0, 0, 0);
+        const endOfMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59, 999);
+        
+        let count = 0;
+        currentHistoryData.forEach(item => {
+          const t = new Date(item.readAt).getTime();
+          if (t >= startOfMonth.getTime() && t <= endOfMonth.getTime()) {
+            count++;
+          }
+        });
+        
+        const label = d.toLocaleDateString(locale, { month: 'short', year: '2-digit' }).replace('.', '');
+        const tooltipTitle = d.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+        const tooltipValue = isEnLang ? `${count} chapters read` : `${count} capítulos lidos`;
+        
+        chartPoints.push({
+          start: startOfMonth,
+          end: endOfMonth,
+          count,
+          label,
+          tooltipTitle,
+          tooltipValue
+        });
+      }
+    } else if (period === '12months') {
+      for (let i = 11; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const startOfMonth = new Date(d.getFullYear(), d.getMonth(), 1, 0, 0, 0, 0);
+        const endOfMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59, 999);
+        
+        let count = 0;
+        currentHistoryData.forEach(item => {
+          const t = new Date(item.readAt).getTime();
+          if (t >= startOfMonth.getTime() && t <= endOfMonth.getTime()) {
+            count++;
+          }
+        });
+        
+        const label = d.toLocaleDateString(locale, { month: 'short', year: '2-digit' }).replace('.', '');
+        const tooltipTitle = d.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+        const tooltipValue = isEnLang ? `${count} chapters read` : `${count} capítulos lidos`;
+        
+        chartPoints.push({
+          start: startOfMonth,
+          end: endOfMonth,
+          count,
+          label,
+          tooltipTitle,
+          tooltipValue
+        });
+      }
+    } else {
+      // Padrão: 12weeks (calendário de segunda a domingo)
+      const sortedWeeks = Object.values(weeksData).sort((a, b) => a.start - b.start);
+      const slicedWeeks = sortedWeeks.slice(-12);
+      
+      chartPoints = slicedWeeks.map(w => {
+        const startDateStr = w.start.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
+        const tooltipTitle = `${w.start.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })} — ${w.end.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
+        const tooltipValue = isEnLang ? `${w.count} chapters read` : `${w.count} capítulos lidos`;
+        
+        return {
+          start: w.start,
+          end: w.end,
+          count: w.count,
+          label: startDateStr,
+          tooltipTitle,
+          tooltipValue
+        };
+      });
+    }
+
+    // 2.5 Filtragem dinâmica: ocultar intervalos vazios que fiquem estritamente anteriores à primeira leitura na história
+    if (currentHistoryData.length > 0) {
+      const validHistoryTimes = currentHistoryData
+        .map(item => new Date(item.readAt).getTime())
+        .filter(t => !isNaN(t));
+
+      if (validHistoryTimes.length > 0) {
+        const firstReadingTime = Math.min(...validHistoryTimes);
+        const firstDate = new Date(firstReadingTime);
+        const firstYear = firstDate.getFullYear();
+        const firstMonth = firstDate.getMonth();
+
+        // Determinar a segunda-feira da primeira leitura para o filtro semanal
+        const firstDay = firstDate.getDay();
+        const diff = firstDate.getDate() - (firstDay === 0 ? 6 : firstDay - 1);
+        const firstMonday = new Date(firstDate.getFullYear(), firstDate.getMonth(), diff, 0, 0, 0, 0);
+
+        chartPoints = chartPoints.filter(pt => {
+          if (period === '12months' || period === '6months') {
+            const ptYear = pt.start.getFullYear();
+            const ptMonth = pt.start.getMonth();
+            if (ptYear < firstYear) return false;
+            if (ptYear === firstYear && ptMonth < firstMonth) return false;
+            return true;
+          }
+          if (period === '12weeks') {
+            return pt.start.getTime() >= firstMonday.getTime();
+          }
+          // Para visualizações diárias (7 dias, 14 dias), mantemos todos para mostrar a atividade recente completa
+          return true;
+        });
+      }
+    }
 
     const ctx = canvas.getContext('2d');
 
@@ -2108,27 +2357,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     const width = rect.width;
     const height = rect.height;
 
-    // Configurações do layout do gráfico (ajustado padding direito para dar mais espaço)
+    // Configurações do layout do gráfico
     const padding = { top: 45, right: 30, bottom: 40, left: 45 };
     const chartWidth = width - padding.left - padding.right;
     const chartHeight = height - padding.top - padding.bottom;
 
-    // Desenhar estado vazio se houver menos de 2 semanas de dados
-    if (chartWeeks.length < 2) {
+    // Desenhar estado vazio se houver menos de 2 pontos de dados
+    if (chartPoints.length < 2) {
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = '#9ca3af';
       ctx.font = '13px Outfit, Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const emptyMsg = t('stats_empty_graph') || 'Dados de leitura insuficientes para gerar o gráfico (mínimo de 2 semanas de atividade).';
+      const emptyMsg = t('stats_empty_graph') || 'Dados de leitura insuficientes para gerar o gráfico.';
       ctx.fillText(emptyMsg, width / 2, height / 2);
       return;
     }
 
     // Calcular valores Y máximos e degraus dinamicamente (10 em 10 por padrão)
-    const maxVal = Math.max(...chartWeeks.map(w => w.count));
+    const maxVal = Math.max(...chartPoints.map(p => p.count));
 
-    // Escolher o tamanho do degrau (passo) de forma dinâmica para evitar poluição visual se os números crescerem muito
+    // Escolher o tamanho do degrau dinamicamente
     let stepSize = 10;
     if (maxVal > 60) stepSize = 20;
     if (maxVal > 150) stepSize = 50;
@@ -2136,7 +2385,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const yMax = Math.max(stepSize, Math.ceil(maxVal / stepSize) * stepSize);
     const yTicks = yMax / stepSize;
 
-    // Animação de entrada: usar um multiplicador que cresce de 0 a 1
+    // Animação de entrada
     if (!canvas.dataset.animPercent) {
       canvas.dataset.animPercent = '0';
       animateChart(canvas, weeksData);
@@ -2147,7 +2396,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Limpar o canvas
     ctx.clearRect(0, 0, width, height);
 
-    // Desenhar linhas de grade horizontais e rótulos do eixo Y
+    // Grade Y
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
     ctx.lineWidth = 1;
     ctx.fillStyle = '#9ca3af';
@@ -2159,35 +2408,36 @@ document.addEventListener('DOMContentLoaded', async () => {
       const yVal = stepSize * i;
       const yPos = padding.top + chartHeight - (chartHeight * (yVal / yMax));
 
-      // Linha de grade
       ctx.beginPath();
       ctx.moveTo(padding.left, yPos);
       ctx.lineTo(padding.left + chartWidth, yPos);
       ctx.stroke();
 
-      // Rótulo Y
       ctx.fillText(Math.round(yVal), padding.left - 12, yPos);
     }
 
-    // Calcular posições X e Y de todos os pontos do gráfico
+    // Calcular pontos
     const points = [];
-    const stepX = chartWeeks.length > 1 ? chartWidth / (chartWeeks.length - 1) : chartWidth;
+    const stepX = chartPoints.length > 1 ? chartWidth / (chartPoints.length - 1) : chartWidth;
 
-    chartWeeks.forEach((week, idx) => {
-      const x = padding.left + (chartWeeks.length > 1 ? idx * stepX : chartWidth / 2);
-      const bHeight = chartHeight * (week.count / yMax) * animPercent;
+    chartPoints.forEach((pt, idx) => {
+      const x = padding.left + (chartPoints.length > 1 ? idx * stepX : chartWidth / 2);
+      const bHeight = chartHeight * (pt.count / yMax) * animPercent;
       const y = padding.top + chartHeight - bHeight;
-      points.push({ x, y, week });
+      points.push({ x, y, data: pt });
     });
 
-    // Detectar ponto ativo por proximidade horizontal do mouse
+    // Detectar ponto ativo
     const mouseX = parseFloat(canvas.dataset.mouseX || '-1');
     const mouseY = parseFloat(canvas.dataset.mouseY || '-1');
     let activeIndex = -1;
 
+    // Acomodar alcance horizontal se tivermos muitos pontos (como 14 dias)
+    const hoverReach = period === '14days' ? 20 : 40;
+
     if (mouseX >= padding.left - 10 && mouseX <= padding.left + chartWidth + 10 &&
       mouseY >= padding.top && mouseY <= padding.top + chartHeight) {
-      let minDistance = 40; // Alcance horizontal de proximidade
+      let minDistance = hoverReach;
       points.forEach((pt, idx) => {
         const dist = Math.abs(mouseX - pt.x);
         if (dist < minDistance) {
@@ -2197,13 +2447,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     }
 
-    // 1. Desenhar a Área Sombreada/Gradiente Translúcida abaixo da linha
+    // 1. Área sombreada
     if (points.length > 0) {
       ctx.save();
       const fillGrad = ctx.createLinearGradient(0, padding.top, 0, padding.top + chartHeight);
-      fillGrad.addColorStop(0, 'rgba(0, 210, 255, 0.25)'); // Azul / Ciano neon translúcido
-      fillGrad.addColorStop(0.5, 'rgba(167, 139, 250, 0.12)'); // Roxo / Violeta translúcido
-      fillGrad.addColorStop(1, 'rgba(244, 114, 182, 0)'); // Rosa / Pink fading out
+      fillGrad.addColorStop(0, 'rgba(0, 210, 255, 0.25)');
+      fillGrad.addColorStop(0.5, 'rgba(167, 139, 250, 0.12)');
+      fillGrad.addColorStop(1, 'rgba(244, 114, 182, 0)');
 
       ctx.fillStyle = fillGrad;
       ctx.beginPath();
@@ -2217,20 +2467,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       ctx.restore();
     }
 
-    // 2. Desenhar a Linha do Gráfico (Stroke com Gradiente Azul e Rosa)
+    // 2. Linha
     if (points.length > 0) {
       ctx.save();
       const lineGrad = ctx.createLinearGradient(padding.left, 0, padding.left + chartWidth, 0);
-      lineGrad.addColorStop(0, '#00d2ff');  // Azul Ciano Neon
-      lineGrad.addColorStop(0.5, '#a78bfa'); // Roxo / Lavanda
-      lineGrad.addColorStop(1, '#f472b6');   // Rosa Neon / Hot Pink
+      lineGrad.addColorStop(0, '#00d2ff');
+      lineGrad.addColorStop(0.5, '#a78bfa');
+      lineGrad.addColorStop(1, '#f472b6');
 
       ctx.strokeStyle = lineGrad;
       ctx.lineWidth = 3.5;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // Efeito de sombra sutil na própria linha (glow)
       ctx.shadowColor = 'rgba(167, 139, 250, 0.3)';
       ctx.shadowBlur = 6;
       ctx.shadowOffsetY = 2;
@@ -2244,19 +2493,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       ctx.restore();
     }
 
-    // 3. Desenhar círculos dos pontos e rótulos de texto no eixo X
+    // 3. Pontos e rótulos
     points.forEach((pt, idx) => {
       const isHovered = (activeIndex === idx);
 
-      // Desenhar círculo do ponto
       ctx.save();
-
-      // Gradiente de preenchimento para as bolinhas de dados
       const ptGrad = ctx.createLinearGradient(pt.x, pt.y - 6, pt.x, pt.y + 6);
       ptGrad.addColorStop(0, '#00d2ff');
       ptGrad.addColorStop(1, '#f472b6');
 
-      ctx.fillStyle = '#111827'; // Fundo do pontinho escuro para destacar
+      ctx.fillStyle = '#111827';
       ctx.strokeStyle = isHovered ? '#ffffff' : ptGrad;
       ctx.lineWidth = isHovered ? 3.5 : 2.5;
 
@@ -2271,24 +2517,21 @@ document.addEventListener('DOMContentLoaded', async () => {
       ctx.stroke();
       ctx.restore();
 
-      // Desenhar rótulo X (Data compacta da semana)
-      const startDateStr = pt.week.start.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
-      ctx.fillStyle = isHovered ? '#00d2ff' : '#9ca3af';
-      ctx.font = isHovered ? 'bold 11px Outfit, Inter, sans-serif' : '11px Outfit, Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(startDateStr, pt.x, padding.top + chartHeight + 20);
+      // Rótulo X (se tivermos muitos pontos como 14 dias, mostrar de 2 em 2 para não encavalar, exceto se estiver em hover)
+      const shouldShowLabel = period !== '14days' || idx % 2 === 0 || isHovered;
+      if (shouldShowLabel) {
+        ctx.fillStyle = isHovered ? '#00d2ff' : '#9ca3af';
+        ctx.font = isHovered ? 'bold 11px Outfit, Inter, sans-serif' : '11px Outfit, Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(pt.data.label, pt.x, padding.top + chartHeight + 20);
+      }
     });
 
-    // Se houver uma barra/ponto em hover, desenhar tooltip customizado
+    // Tooltip
     if (activeIndex !== -1) {
       const pt = points[activeIndex];
-      const startDateStr = pt.week.start.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
-      const endDateStr = pt.week.end.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
-
-      // Configuração do tooltip text
-      const titleText = `${startDateStr} — ${endDateStr}`;
-      const isEnLang = isEn();
-      const valueText = isEnLang ? `${pt.week.count} chapters read` : `${pt.week.count} capítulos lidos`;
+      const titleText = pt.data.tooltipTitle;
+      const valueText = pt.data.tooltipValue;
 
       ctx.font = 'bold 12px Outfit, Inter, sans-serif';
       const textWidth = Math.max(ctx.measureText(titleText).width, ctx.measureText(valueText).width);
@@ -2296,16 +2539,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       const ttWidth = textWidth + 24;
       const ttHeight = 54;
 
-      // Posição ideal do tooltip (acima do ponto)
       let ttX = pt.x - ttWidth / 2;
       let ttY = pt.y - ttHeight - 12;
 
-      // Garantir que o tooltip permaneça dentro dos limites horizontais do canvas
       if (ttX < 10) ttX = 10;
       if (ttX + ttWidth > width - 10) ttX = width - ttWidth - 10;
-      if (ttY < 10) ttY = pt.y + 15; // Mostrar abaixo do ponto se não houver espaço acima
+      if (ttY < 10) ttY = pt.y + 15;
 
-      // Desenhar caixa de tooltip glassmorphic
       ctx.save();
       ctx.fillStyle = 'rgba(23, 28, 41, 0.96)';
       ctx.strokeStyle = 'rgba(0, 210, 255, 0.4)';
@@ -2318,7 +2558,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       ctx.stroke();
       ctx.restore();
 
-      // Desenhar textos do tooltip
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
@@ -2960,13 +3199,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     const footerStartY = 645;
 
     ctx.fillStyle = '#00d2ff';
-    ctx.font = 'bold 22px Outfit, sans-serif'; // Aumentado para 22px (Tamanho Premium)
-    ctx.fillText(isEnActive ? 'DOWNLOAD THE EXTENSION:' : 'BAIXE A EXTENSÃO:', 250, footerStartY);
+    ctx.font = 'bold 18px Outfit, sans-serif'; 
+    ctx.fillText(isEnActive ? '🛍️ CHROME WEB STORE (OFFICIAL) FREE' : '🛍️ CHROME WEB STORE (OFICIAL) FREE', 250, footerStartY);
 
-    ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.font = '16px Outfit, sans-serif';
-    ctx.fillText('github.com/CriaTattoo/manga_tracker_extension', 250, footerStartY + 25);
-    ctx.fillText('sites.google.com/view/mangatrackerext', 250, footerStartY + 42);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 14px Outfit, sans-serif';
+    ctx.fillText('Search: Manga Tracker - Personal Library Journal', 250, footerStartY + 21);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.font = '12px Outfit, sans-serif';
+    ctx.fillText('github.com/CriaTattoo/manga_tracker_extension', 250, footerStartY + 42);
 
     // Rodapé / Assinatura do app
     ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';

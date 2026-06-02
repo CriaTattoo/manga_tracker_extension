@@ -1,5 +1,6 @@
 // Popup script - Manga Tracker Personal Library Journal
 document.addEventListener('DOMContentLoaded', async () => {
+  const t = window.t;
   // Elementos
   const selectFileBtn = document.getElementById('selectFileBtn');
   const fileName = document.getElementById('fileName');
@@ -232,8 +233,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       currentUrl.textContent = tab.url;
 
       // Verificar se é uma página de mangá
-      const data = StorageManager.getData();
-      const site = data.sites.find(s => tab.url.includes(s.url));
+      const data = StorageManager.getData() || {};
+      const sites = Array.isArray(data.sites) ? data.sites : [];
+      const site = sites.find(s => s && s.url && tab.url.includes(s.url));
 
       hideMangaDetails();
       addManuallyBtn.style.display = 'none';
@@ -242,20 +244,22 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       if (site) {
         // 1. Tentar por URL/Slug
-        let manga = data.mangas.find(m => {
-          if (tab.url.includes(m.url) || m.lastChapterUrl === tab.url) return true;
-          if (m.sites && Array.isArray(m.sites)) {
-            if (m.sites.some(s => s.url && tab.url.includes(s.url))) return true;
+        const mangas = Array.isArray(data.mangas) ? data.mangas : [];
+        let manga = mangas.find(m => {
+          if (m && m.url && (tab.url.includes(m.url) || m.lastChapterUrl === tab.url)) return true;
+          if (m && m.sites && Array.isArray(m.sites)) {
+            if (m.sites.some(s => s && s.url && tab.url.includes(s.url))) return true;
           }
 
           try {
             const urlsToCheck = [m.url];
             if (m.sites && Array.isArray(m.sites)) {
-              m.sites.forEach(s => { if (s.url && !urlsToCheck.includes(s.url)) urlsToCheck.push(s.url); });
+              m.sites.forEach(s => { if (s && s.url && !urlsToCheck.includes(s.url)) urlsToCheck.push(s.url); });
             }
 
             return urlsToCheck.some(u => {
               try {
+                if (!u) return false;
                 const mParts = new URL(u).pathname.split('/').filter(s => s.length > 3);
                 return mParts.some(seg => {
                   if (seg.match(/^(?:mangas?|obras?|titles?|series|comics?|read|ler|chapters?|caps?|capitulos?|episode)$/i)) return false;
@@ -271,17 +275,17 @@ document.addEventListener('DOMContentLoaded', async () => {
           const cleanTabTitle = cleanTitle(tab.title);
           const currentHost = new URL(tab.url).hostname;
 
-          manga = data.mangas.find(m => {
+          manga = mangas.find(m => {
             try {
-              if (m.url) {
+              if (m && m.url) {
                 const mHost = new URL(m.url).hostname;
-                if (mHost === currentHost && m.title.toLowerCase().trim() === cleanTabTitle.toLowerCase().trim()) return true;
+                if (mHost === currentHost && m.title && m.title.toLowerCase().trim() === cleanTabTitle.toLowerCase().trim()) return true;
               }
-              if (m.sites && Array.isArray(m.sites)) {
+              if (m && m.sites && Array.isArray(m.sites)) {
                 return m.sites.some(s => {
-                  if (!s.url) return false;
+                  if (!s || !s.url) return false;
                   const sHost = new URL(s.url).hostname;
-                  return sHost === currentHost && m.title.toLowerCase().trim() === cleanTabTitle.toLowerCase().trim();
+                  return sHost === currentHost && m.title && m.title.toLowerCase().trim() === cleanTabTitle.toLowerCase().trim();
                 });
               }
               return false;

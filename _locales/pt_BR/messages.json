@@ -195,13 +195,28 @@
     "message": "Top 10 Mangás Mais Lidos"
   },
   "stats_reads_evolution": {
-    "message": "Evolução de Leituras por Semana"
+    "message": "Evolução de Leituras"
   },
   "stats_reads_evolution_desc": {
-    "message": "Acompanhe o seu progresso de leitura ao longo das últimas 12 semanas."
+    "message": "Acompanhe o seu progresso de leitura ao longo do tempo."
+  },
+  "chart_period_7days": {
+    "message": "Últimos 7 dias"
+  },
+  "chart_period_14days": {
+    "message": "Últimos 14 dias"
+  },
+  "chart_period_12weeks": {
+    "message": "Últimas 12 semanas"
+  },
+  "chart_period_6months": {
+    "message": "Últimos 6 meses"
+  },
+  "chart_period_12months": {
+    "message": "Últimos 12 meses"
   },
   "stats_empty_graph": {
-    "message": "Dados de leitura insuficientes para gerar o gráfico (mínimo de 2 semanas de atividade)."
+    "message": "Dados de leitura insuficientes para gerar o gráfico."
   },
   "settings_title": {
     "message": "Configurações"
@@ -901,5 +916,20 @@
   },
   "btn_export_stats_action": {
     "message": "📊 Exportar"
+  },
+  "notify_manual_reading_no_updates": {
+    "message": "Leitura manual: não há atualizações automáticas para este mangá."
+  },
+  "notify_manual_reading_no_link": {
+    "message": "Leitura Manual (Sem Link)"
+  },
+  "modal_site_language_label": {
+    "message": "Idioma de Leitura"
+  },
+  "placeholder_site_language": {
+    "message": "Ex: Português, Inglês..."
+  },
+  "placeholder_search_site": {
+    "message": "Pesquisar sites por nome ou idioma..."
   }
 }

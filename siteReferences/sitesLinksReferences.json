@@ -14,5 +14,13 @@
         "home": "https://www.viz.com/",
         "manga_exemplo": "https://www.viz.com/shonenjump/chapters/dragon-ball-super",
         "capitulo_exemplo": "https://www.viz.com/shonenjump/dragon-ball-super-chapter-1/chapter/1"
+    },
+    {
+        "id": 3,
+        "nome": "SEM SITE",
+        "idioma": "N/A",
+        "home": "https://manual-reading.invalid",
+        "manga_exemplo": "https://manual-reading.invalid/manga",
+        "capitulo_exemplo": "https://manual-reading.invalid/chapter"
     }
 ]

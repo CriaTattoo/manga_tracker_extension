@@ -192,7 +192,8 @@ const StorageManager = {
           url: 'https://mangaplus.shueisha.co.jp',
           isNative: true,
           isActive: true,
-          isFavorite: false
+          isFavorite: false,
+          language: 'Inglês/Português'
         },
         {
           id: 'official_viz',
@@ -200,7 +201,17 @@ const StorageManager = {
           url: 'https://www.viz.com',
           isNative: true,
           isActive: true,
-          isFavorite: false
+          isFavorite: false,
+          language: 'Inglês'
+        },
+        {
+          id: 'official_manual',
+          name: 'SEM SITE',
+          url: 'https://manual-reading.invalid',
+          isNative: true,
+          isActive: true,
+          isFavorite: false,
+          language: 'N/A'
         }
       ];
 
@@ -239,6 +250,7 @@ const StorageManager = {
       name: site.name,
       url: site.url,
       pattern: site.pattern || '',
+      language: site.language || 'Português',
       addedAt: new Date().toISOString()
     };
     this.data.sites.push(newSite);
@@ -416,6 +428,15 @@ const StorageManager = {
       return !site.isNative || site.isActive;
     });
 
+    // Assinatura e links oficiais para ficar de padrão nas exportações/importações
+    dataToExport._metadata = {
+      app_name: "Manga Tracker - Personal Library Journal",
+      official_chrome_web_store_link: "https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR",
+      github_link: "https://github.com/CriaTattoo/manga_tracker_extension",
+      google_sites_link: "https://sites.google.com/view/mangatrackerext",
+      exported_at: new Date().toISOString()
+    };
+
     return JSON.stringify(dataToExport, null, 2);
   },
 
@@ -501,7 +522,10 @@ const StorageManager = {
     dataToExport.sites = dataToExport.sites.filter(site => {
       return !site.isNative || site.isActive;
     });
-    return `<?xml version="1.0" encoding="UTF-8"?>\n` + this.objToXml(dataToExport, 'MangaTrackerData');
+
+    const xmlComment = `<!--\n  Manga Tracker - Personal Library Journal\n  Officially available on the Chrome Web Store: https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR\n  GitHub: https://github.com/CriaTattoo/manga_tracker_extension\n  Google Sites: https://sites.google.com/view/mangatrackerext\n  Exported on: ${new Date().toLocaleString()}\n-->\n`;
+
+    return xmlComment + `<?xml version="1.0" encoding="UTF-8"?>\n` + this.objToXml(dataToExport, 'MangaTrackerData');
   },
 
   async importFromXML(xmlString) {

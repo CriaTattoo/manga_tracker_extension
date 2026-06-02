@@ -177,6 +177,9 @@
           <h2 data-i18n="sites_title">Sites de Leitura</h2>
           <button id="addSiteBtn" class="btn btn-primary" data-i18n="btn_add_site">➕ Adicionar Site</button>
         </div>
+        <div class="search-bar" style="margin-bottom: 20px;">
+          <input type="text" id="searchSiteInput" placeholder="Pesquisar sites por nome ou idioma..." data-i18n="placeholder_search_site" style="width: 100%; padding: 10px 15px; border-radius: 8px; border: 1px solid #4a5568; background-color: #2d3748; color: white; outline: none; font-size: 14px;">
+        </div>
         <div class="filters-section sites-filters">
           <button class="site-filter-btn btn btn-secondary active" data-filter="all" data-i18n="sites_filter_all">🌐 Todos</button>
           <button class="site-filter-btn btn btn-secondary" data-filter="native" data-i18n="sites_filter_native">🎌 Nativos</button>
@@ -308,8 +311,17 @@
 
         <!-- Container do Gráfico de Evolução de Leituras -->
         <div class="stats-box" style="margin-top: 30px; width: 100%;">
-          <h3 data-i18n="stats_reads_evolution">Evolução de Leituras por Semana</h3>
-          <p class="comparison-note" style="margin-bottom: 20px;" data-i18n="stats_reads_evolution_desc">Acompanhe o seu progresso de leitura ao longo das últimas 12 semanas.</p>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
+            <h3 id="chartTitle" data-i18n="stats_reads_evolution">Evolução de Leituras</h3>
+            <select id="chartPeriodSelect" style="background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); color: white; border-radius: 8px; padding: 6px 12px; font-size: 13px; outline: none; cursor: pointer; font-family: 'Outfit', sans-serif;">
+              <option value="7days" data-i18n="chart_period_7days">Últimos 7 dias</option>
+              <option value="14days" data-i18n="chart_period_14days">Últimos 14 dias</option>
+              <option value="12weeks" selected data-i18n="chart_period_12weeks">Últimas 12 semanas</option>
+              <option value="6months" data-i18n="chart_period_6months">Últimos 6 meses</option>
+              <option value="12months" data-i18n="chart_period_12months">Últimos 12 meses</option>
+            </select>
+          </div>
+          <p class="comparison-note" style="margin-bottom: 20px;" id="chartDesc" data-i18n="stats_reads_evolution_desc">Acompanhe o seu progresso de leitura ao longo do tempo.</p>
           <div style="width: 100%; height: 350px; position: relative;">
             <canvas id="weeklyReadsChart" style="width: 100%; height: 100%; cursor: pointer;"></canvas>
           </div>
@@ -386,6 +398,7 @@
       <p>Nunca mais perca tempo organizando seus mangas favoritos!</p>
       <div style="font-size: 0.75em; margin-top: 8px; line-height: 1.4;">
         <p data-i18n="popup_check_updates_at">confira atualizações em:</p>
+        <p><a href="https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR" target="_blank" style="color: #63b3ed; text-decoration: none; word-break: break-all; font-weight: bold;">🛍️ Chrome Web Store (Oficial)</a></p>
         <p><a href="https://github.com/CriaTattoo/manga_tracker_extension" target="_blank" style="color: #63b3ed; text-decoration: none; word-break: break-all;">https://github.com/CriaTattoo/manga_tracker_extension</a></p>
         <p><a href="https://sites.google.com/view/mangatrackerext" target="_blank" style="color: #63b3ed; text-decoration: none; word-break: break-all;">https://sites.google.com/view/mangatrackerext</a></p>
       </div>
@@ -412,6 +425,10 @@
           <label data-i18n="modal_site_pattern_label">Padrão de URL de Mangá (opcional)</label>
           <input type="text" id="sitePatternInput" placeholder="Ex: /manga/">
           <p class="help-text" data-i18n="modal_site_pattern_desc">Padrão para identificar páginas de mangá neste site</p>
+        </div>
+        <div class="form-group">
+          <label data-i18n="modal_site_language_label">Idioma de Leitura</label>
+          <input type="text" id="siteLanguageInput" placeholder="Ex: Português, Inglês..." data-i18n="placeholder_site_language">
         </div>
       </div>
       <div class="modal-footer">

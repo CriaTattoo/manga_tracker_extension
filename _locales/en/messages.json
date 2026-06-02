@@ -195,13 +195,28 @@
     "message": "Top 10 Most Read Manga"
   },
   "stats_reads_evolution": {
-    "message": "Reading Evolution by Week"
+    "message": "Readings Evolution"
   },
   "stats_reads_evolution_desc": {
-    "message": "Track your reading progress over the last 12 weeks."
+    "message": "Track your reading progress over time."
+  },
+  "chart_period_7days": {
+    "message": "Last 7 days"
+  },
+  "chart_period_14days": {
+    "message": "Last 14 days"
+  },
+  "chart_period_12weeks": {
+    "message": "Last 12 weeks"
+  },
+  "chart_period_6months": {
+    "message": "Last 6 months"
+  },
+  "chart_period_12months": {
+    "message": "Last 12 months"
   },
   "stats_empty_graph": {
-    "message": "Insufficient reading data to generate the graph (minimum of 2 weeks of activity)."
+    "message": "Insufficient reading data to generate the graph."
   },
   "settings_title": {
     "message": "Settings"
@@ -901,5 +916,20 @@
   },
   "btn_export_stats_action": {
     "message": "📊 Export"
+  },
+  "notify_manual_reading_no_updates": {
+    "message": "Manual reading: there are no automatic updates for this manga."
+  },
+  "notify_manual_reading_no_link": {
+    "message": "Manual Reading (No Link)"
+  },
+  "modal_site_language_label": {
+    "message": "Reading Language"
+  },
+  "placeholder_site_language": {
+    "message": "Ex: English, Portuguese..."
+  },
+  "placeholder_search_site": {
+    "message": "Search sites by name or language..."
   }
 }
