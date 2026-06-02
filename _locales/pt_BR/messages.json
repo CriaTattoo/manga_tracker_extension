@@ -137,6 +137,33 @@
   "sites_filter_favorites": {
     "message": "Favoritos"
   },
+  "sites_filter_category_label": {
+    "message": "Categoria"
+  },
+  "filter_lang_label": {
+    "message": "Idioma"
+  },
+  "filter_lang_all": {
+    "message": "Todos os Idiomas"
+  },
+  "filter_lang_pt": {
+    "message": "Português"
+  },
+  "filter_lang_en": {
+    "message": "Inglês"
+  },
+  "filter_lang_en_pt": {
+    "message": "Inglês/Português"
+  },
+  "filter_lang_es": {
+    "message": "Espanhol"
+  },
+  "filter_lang_various": {
+    "message": "Vários"
+  },
+  "filter_lang_na": {
+    "message": "N/A"
+  },
   "history_title": {
     "message": "Histórico de Leitura"
   },
@@ -931,5 +958,26 @@
   },
   "placeholder_search_site": {
     "message": "Pesquisar sites por nome ou idioma..."
+  },
+  "filter_lang_all": {
+    "message": "Todos os Idiomas"
+  },
+  "filter_lang_pt": {
+    "message": "Português"
+  },
+  "filter_lang_en": {
+    "message": "Inglês"
+  },
+  "filter_lang_en_pt": {
+    "message": "Inglês/Português"
+  },
+  "filter_lang_es": {
+    "message": "Espanhol"
+  },
+  "filter_lang_various": {
+    "message": "Vários"
+  },
+  "filter_lang_na": {
+    "message": "N/A"
   }
 }

@@ -45,7 +45,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const siteUrlInput = document.getElementById('siteUrlInput');
   const sitePatternInput = document.getElementById('sitePatternInput');
   const siteLanguageInput = document.getElementById('siteLanguageInput');
-  const searchSiteInput = document.getElementById('searchSiteInput');
+  const siteLanguageFilter = document.getElementById('siteLanguageFilter');
+  const siteCategoryFilter = document.getElementById('siteCategoryFilter');
   const saveSiteBtn = document.getElementById('saveSiteBtn');
   const cancelSiteBtn = document.getElementById('cancelSiteBtn');
 
@@ -105,6 +106,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let currentPages = { mangas: 1, sites: 1, history: 1 };
   let currentWeeksData = {};
   let currentHistoryData = [];
+  let importedSitesReferences = [];
 
   console.log('Manager: Elementos carregados');
 
@@ -112,6 +114,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await init();
 
   async function init() {
+    await loadSitesReferences();
     // Initialize the custom i18n module
     await I18n.init();
     I18n.setupSwitcher();
@@ -251,16 +254,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Filtros de Sites
     window.currentSiteFilter = 'all';
-    document.querySelectorAll('.site-filter-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        document.querySelectorAll('.site-filter-btn').forEach(b => b.classList.remove('active'));
-        e.target.classList.add('active');
-        window.currentSiteFilter = e.target.dataset.filter;
-        loadSites();
-      });
+    siteCategoryFilter?.addEventListener('change', (e) => {
+      window.currentSiteFilter = e.target.value;
+      loadSites();
     });
 
-    searchSiteInput?.addEventListener('input', () => {
+    siteLanguageFilter?.addEventListener('change', () => {
       loadSites();
     });
 
@@ -1018,74 +1017,61 @@ document.addEventListener('DOMContentLoaded', async () => {
         mangaInfo.appendChild(lastRead);
       }
 
-      // Múltiplos sites (Canais de Leitura)
+      // Leitura em: inline compacto
       const mangaSites = manga.sites || [{ siteId: manga.siteId, url: manga.url }];
-      const sitesSection = document.createElement('div');
-      sitesSection.className = 'manga-sites-section';
+      const readInRow = document.createElement('p');
+      readInRow.className = 'manga-read-in-row';
 
-      const sitesLabel = document.createElement('strong');
-      sitesLabel.className = 'manga-sites-label';
-      sitesLabel.textContent = t('card_read_in') || 'Ler em:';
-      sitesSection.appendChild(sitesLabel);
-
-      const pillsContainer = document.createElement('div');
-      pillsContainer.className = 'manga-sites-pills';
+      const readInLabel = document.createElement('strong');
+      readInLabel.textContent = (t('card_read_in') || 'Ler em') + ': ';
+      readInLabel.style.cssText = 'color: var(--text-dim); font-weight: 600; font-size: 12px;';
+      readInRow.appendChild(readInLabel);
 
       const otherSiteLabel = isEn() ? 'Other Site' : 'Outro Site';
+      const siteLinks = [];
 
       mangaSites.forEach(s => {
         if (!s.siteId || !s.url) return;
         const siteObj = data.sites.find(site => site.id === s.siteId);
         const siteName = siteObj ? siteObj.name : otherSiteLabel;
-
         const isPrimary = s.isPrimary || (s.siteId === manga.siteId && s.url === manga.url);
+        const isManual = s.url && s.url.includes('manual-reading.invalid');
 
-        const pill = document.createElement('a');
-        pill.href = s.url;
-        pill.target = '_blank';
-        pill.rel = 'noopener noreferrer';
-        pill.className = 'manga-site-pill' + (isPrimary ? ' primary-site' : '');
-
-        const bgNormal = isPrimary ? 'rgba(0, 210, 255, 0.12)' : 'rgba(255, 255, 255, 0.03)';
-        const borderNormal = isPrimary ? 'rgba(0, 210, 255, 0.8)' : 'var(--glass-border)';
-        const textNormal = isPrimary ? 'var(--primary-teal)' : 'var(--text-dim)';
-
-        pill.style.cssText = `
-          display: inline-flex;
-          align-items: center;
-          padding: 4px 10px;
-          background: ${bgNormal};
-          border: 1px solid ${borderNormal};
-          border-radius: 6px;
-          font-size: 11px;
-          font-weight: 600;
-          color: ${textNormal};
-          text-decoration: none;
-          transition: all 0.2s;
-          box-shadow: ${isPrimary ? '0 0 8px rgba(0, 210, 255, 0.2)' : 'none'};
-        `;
-        pill.textContent = isPrimary ? `${siteName} ★` : siteName;
-
-        pill.addEventListener('mouseover', () => {
-          pill.style.background = isPrimary ? 'rgba(0, 210, 255, 0.2)' : 'rgba(0, 210, 255, 0.08)';
-          pill.style.borderColor = 'var(--primary-teal)';
-          pill.style.transform = 'translateY(-1px)';
-          pill.style.color = 'var(--primary-teal)';
-          pill.style.boxShadow = '0 2px 8px rgba(0, 210, 255, 0.3)';
-        });
-        pill.addEventListener('mouseout', () => {
-          pill.style.background = bgNormal;
-          pill.style.borderColor = borderNormal;
-          pill.style.transform = 'translateY(0)';
-          pill.style.color = textNormal;
-          pill.style.boxShadow = isPrimary ? '0 0 8px rgba(0, 210, 255, 0.2)' : 'none';
-        });
-
-        pillsContainer.appendChild(pill);
+        if (isManual) {
+          const span = document.createElement('span');
+          span.textContent = siteName;
+          span.style.cssText = 'color: var(--text-dim); font-size: 12px; opacity:0.55;';
+          siteLinks.push(span);
+        } else {
+          const link = document.createElement('a');
+          link.href = s.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = isPrimary ? `${siteName} ★` : siteName;
+          link.style.cssText = `
+            color: ${isPrimary ? 'var(--primary-teal)' : 'var(--text-dim)'};
+            font-size: 12px;
+            font-weight: ${isPrimary ? '600' : '400'};
+            text-decoration: none;
+            transition: color 0.18s;
+          `;
+          link.addEventListener('mouseover', () => { link.style.color = 'var(--primary-teal)'; link.style.textDecoration = 'underline'; });
+          link.addEventListener('mouseout', () => { link.style.color = isPrimary ? 'var(--primary-teal)' : 'var(--text-dim)'; link.style.textDecoration = 'none'; });
+          siteLinks.push(link);
+        }
       });
 
-      sitesSection.appendChild(pillsContainer);
-      mangaInfo.appendChild(sitesSection);
+      siteLinks.forEach((el, i) => {
+        readInRow.appendChild(el);
+        if (i < siteLinks.length - 1) {
+          const sep = document.createElement('span');
+          sep.textContent = ' · ';
+          sep.style.cssText = 'color: var(--text-dim); opacity: 0.4; font-size: 11px;';
+          readInRow.appendChild(sep);
+        }
+      });
+
+      mangaInfo.appendChild(readInRow);
 
       const mangaActions = document.createElement('div');
       mangaActions.className = 'manga-actions';
@@ -1523,12 +1509,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     const data = StorageManager.getData();
     let sites = data.sites;
 
-    // Filtro por texto (Nome ou Idioma)
-    const searchVal = searchSiteInput ? searchSiteInput.value.toLowerCase().trim() : '';
-    if (searchVal) {
+    // Resolver idioma dinamicamente para todos os sites na memória
+    sites.forEach(s => {
+      s.language = resolveSiteLanguage(s);
+    });
+
+    // Filtro por Idioma (Drop-down)
+    const selectedLang = siteLanguageFilter ? siteLanguageFilter.value : 'all';
+    if (selectedLang !== 'all') {
       sites = sites.filter(s =>
-        (s.name && s.name.toLowerCase().includes(searchVal)) ||
-        (s.language && s.language.toLowerCase().includes(searchVal))
+        s.language && s.language.toLowerCase().includes(selectedLang.toLowerCase())
       );
     }
 
@@ -1592,12 +1582,55 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       if (site.language) {
         const langPara = document.createElement('p');
-        const small = document.createElement('small');
-        small.style.color = '#a78bfa';
-        small.style.fontWeight = 'bold';
-        const langLabel = isEn() ? 'Reading Language' : 'Idioma de Leitura';
-        small.textContent = `${langLabel}: ${site.language}`;
-        langPara.appendChild(small);
+        langPara.style.margin = '6px 0 0 0';
+        langPara.style.display = 'flex';
+        langPara.style.alignItems = 'center';
+        
+        const badge = document.createElement('span');
+        badge.textContent = site.language;
+        
+        // Cores premium personalizadas por idioma (Neon Glow style)
+        let bg = 'rgba(167, 139, 250, 0.15)'; // Roxo padrão
+        let border = 'rgba(167, 139, 250, 0.4)';
+        let text = '#a78bfa';
+        
+        const langLower = site.language.toLowerCase();
+        if (langLower.includes('português') || langLower.includes('portugues')) {
+          bg = 'rgba(74, 222, 128, 0.15)'; // Verde
+          border = 'rgba(74, 222, 128, 0.4)';
+          text = '#4ade80';
+        } else if (langLower.includes('inglês') || langLower.includes('ingles')) {
+          bg = 'rgba(0, 210, 255, 0.15)'; // Ciano
+          border = 'rgba(0, 210, 255, 0.4)';
+          text = '#00d2ff';
+        } else if (langLower.includes('espanhol')) {
+          bg = 'rgba(251, 191, 36, 0.15)'; // Laranja / Amarelo
+          border = 'rgba(251, 191, 36, 0.4)';
+          text = '#fbbf24';
+        } else if (langLower.includes('vários') || langLower.includes('varios') || langLower.includes('várias')) {
+          bg = 'rgba(240, 98, 146, 0.15)'; // Rosa
+          border = 'rgba(240, 98, 146, 0.4)';
+          text = '#f06292';
+        }
+        
+        badge.style.cssText = `
+          display: inline-flex;
+          align-items: center;
+          padding: 3px 8px;
+          background: ${bg};
+          border: 1px solid ${border};
+          border-radius: 4px;
+          font-size: 11px;
+          font-weight: bold;
+          color: ${text};
+          box-shadow: 0 0 6px ${bg};
+        `;
+        
+        const labelSpan = document.createElement('span');
+        labelSpan.style.cssText = 'font-size: 11px; color: rgba(255,255,255,0.4); margin-right: 6px; font-weight: bold;';
+        labelSpan.textContent = (isEn() ? 'Language' : 'Idioma') + ':';
+        
+        langPara.append(labelSpan, badge);
         siteInfo.appendChild(langPara);
       }
 
@@ -3254,5 +3287,38 @@ document.addEventListener('DOMContentLoaded', async () => {
   function truncateString(str, num) {
     if (str.length <= num) return str;
     return str.slice(0, num) + '...';
+  }
+
+  async function loadSitesReferences() {
+    try {
+      const url = chrome.runtime.getURL('siteReferences/importar_lista_sites.json');
+      const resp = await fetch(url);
+      importedSitesReferences = await resp.json();
+      console.log('Manager: sites references loaded, count:', importedSitesReferences.length);
+    } catch (e) {
+      console.error('Error loading site references:', e);
+    }
+  }
+
+  function resolveSiteLanguage(site) {
+    // Tenta encontrar em importar_lista_sites.json por home ou URL com prioridade máxima
+    if (importedSitesReferences && importedSitesReferences.length > 0 && site.url) {
+      try {
+        const siteHost = new URL(site.url).hostname.replace(/^www\./, '').toLowerCase();
+        const match = importedSitesReferences.find(ref => {
+          try {
+            if (!ref.home) return false;
+            const refHost = new URL(ref.home).hostname.replace(/^www\./, '').toLowerCase();
+            return siteHost === refHost || siteHost.includes(refHost) || refHost.includes(siteHost);
+          } catch(e) { return false; }
+        });
+        if (match) {
+          // Cacheia o idioma no objeto em memória
+          site.language = match.idioma;
+          return match.idioma;
+        }
+      } catch(e) {}
+    }
+    return site.language || 'Português'; // fallback padrão
   }
 });

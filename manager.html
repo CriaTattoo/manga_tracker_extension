@@ -177,14 +177,45 @@
           <h2 data-i18n="sites_title">Sites de Leitura</h2>
           <button id="addSiteBtn" class="btn btn-primary" data-i18n="btn_add_site">➕ Adicionar Site</button>
         </div>
-        <div class="search-bar" style="margin-bottom: 20px;">
-          <input type="text" id="searchSiteInput" placeholder="Pesquisar sites por nome ou idioma..." data-i18n="placeholder_search_site" style="width: 100%; padding: 10px 15px; border-radius: 8px; border: 1px solid #4a5568; background-color: #2d3748; color: white; outline: none; font-size: 14px;">
-        </div>
-        <div class="filters-section sites-filters">
-          <button class="site-filter-btn btn btn-secondary active" data-filter="all" data-i18n="sites_filter_all">🌐 Todos</button>
-          <button class="site-filter-btn btn btn-secondary" data-filter="native" data-i18n="sites_filter_native">🎌 Nativos</button>
-          <button class="site-filter-btn btn btn-secondary" data-filter="custom" data-i18n="sites_filter_custom">🏠 Meus Sites</button>
-          <button class="site-filter-btn btn btn-secondary" data-filter="favorites" data-i18n="sites_filter_favorites">⭐ Favoritos</button>
+        <div class="sites-filter-bar">
+          <!-- Filtro: Categoria -->
+          <div class="filter-group">
+            <span class="filter-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              <span data-i18n="sites_filter_category_label">Categoria</span>
+            </span>
+            <div class="filter-select-wrapper">
+              <select id="siteCategoryFilter" class="filter-select-premium">
+                <option value="all" data-i18n="sites_filter_all">🌐 Todos</option>
+                <option value="native" data-i18n="sites_filter_native">🎌 Nativos/Oficiais</option>
+                <option value="custom" data-i18n="sites_filter_custom">🏠 Customizados</option>
+                <option value="favorites" data-i18n="sites_filter_favorites">⭐ Favoritos</option>
+              </select>
+              <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+
+          <div class="filter-divider"></div>
+
+          <!-- Filtro: Idioma -->
+          <div class="filter-group">
+            <span class="filter-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span data-i18n="filter_lang_label">Idioma</span>
+            </span>
+            <div class="filter-select-wrapper">
+              <select id="siteLanguageFilter" class="filter-select-premium">
+                <option value="all" data-i18n="filter_lang_all">Todos os Idiomas</option>
+                <option value="Português" data-i18n="filter_lang_pt">🇧🇷 Português</option>
+                <option value="Inglês" data-i18n="filter_lang_en">🇺🇸 Inglês</option>
+                <option value="Inglês/Português" data-i18n="filter_lang_en_pt">🇺🇸🇧🇷 Inglês/Português</option>
+                <option value="Espanhol" data-i18n="filter_lang_es">🇪🇸 Espanhol</option>
+                <option value="Vários" data-i18n="filter_lang_various">🌍 Vários</option>
+                <option value="N/A" data-i18n="filter_lang_na">N/A</option>
+              </select>
+              <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
         </div>
         
         <div id="sitesSummary" class="items-summary" style="display: flex; gap: 15px; margin-bottom: 20px; font-size: 14px; font-weight: bold; background: rgba(0,0,0,0.2); padding: 10px 15px; border-radius: 8px;">

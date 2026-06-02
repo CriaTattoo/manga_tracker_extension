@@ -137,6 +137,33 @@
   "sites_filter_favorites": {
     "message": "Favorites"
   },
+  "sites_filter_category_label": {
+    "message": "Category"
+  },
+  "filter_lang_label": {
+    "message": "Language"
+  },
+  "filter_lang_all": {
+    "message": "All Languages"
+  },
+  "filter_lang_pt": {
+    "message": "Portuguese"
+  },
+  "filter_lang_en": {
+    "message": "English"
+  },
+  "filter_lang_en_pt": {
+    "message": "English/Portuguese"
+  },
+  "filter_lang_es": {
+    "message": "Spanish"
+  },
+  "filter_lang_various": {
+    "message": "Various"
+  },
+  "filter_lang_na": {
+    "message": "N/A"
+  },
   "history_title": {
     "message": "Reading History"
   },
@@ -931,5 +958,26 @@
   },
   "placeholder_search_site": {
     "message": "Search sites by name or language..."
+  },
+  "filter_lang_all": {
+    "message": "All Languages"
+  },
+  "filter_lang_pt": {
+    "message": "Portuguese"
+  },
+  "filter_lang_en": {
+    "message": "English"
+  },
+  "filter_lang_en_pt": {
+    "message": "English/Portuguese"
+  },
+  "filter_lang_es": {
+    "message": "Spanish"
+  },
+  "filter_lang_various": {
+    "message": "Various"
+  },
+  "filter_lang_na": {
+    "message": "N/A"
   }
 }

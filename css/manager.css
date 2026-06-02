@@ -1007,3 +1007,136 @@ input:focus, select:focus { border-color: var(--primary-teal); }
   transform: scale(1.05);
   box-shadow: 0 6px 20px rgba(0, 210, 255, 0.4);
 }
+
+/* ── Sites Filter Bar Premium ─────────────────────────── */
+.sites-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  margin-bottom: 18px;
+  background: rgba(0, 210, 255, 0.04);
+  border: 1px solid rgba(0, 210, 255, 0.12);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.04);
+  flex-wrap: wrap;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 180px;
+}
+
+.filter-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary-teal);
+  white-space: nowrap;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.filter-label svg {
+  color: var(--primary-teal);
+  flex-shrink: 0;
+}
+
+.filter-select-wrapper {
+  position: relative;
+  flex: 1;
+}
+
+.filter-select-premium {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(0, 210, 255, 0.18);
+  border-radius: 9px;
+  color: #e2e8f0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 8px 36px 8px 12px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.filter-select-premium:hover {
+  border-color: rgba(0, 210, 255, 0.45);
+  background: rgba(0, 210, 255, 0.06);
+}
+
+.filter-select-premium:focus {
+  border-color: var(--primary-teal);
+  box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.12), 0 0 12px rgba(0, 210, 255, 0.08);
+  background: rgba(0, 210, 255, 0.05);
+}
+
+.filter-select-premium option {
+  background: #1a1f2e;
+  color: #e2e8f0;
+  font-size: 13px;
+  padding: 6px;
+}
+
+.select-chevron {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--primary-teal);
+  opacity: 0.7;
+  transition: transform 0.2s ease;
+}
+
+.filter-select-wrapper:focus-within .select-chevron {
+  transform: translateY(-50%) rotate(180deg);
+  opacity: 1;
+}
+
+.filter-divider {
+  width: 1px;
+  height: 32px;
+  background: linear-gradient(to bottom, transparent, rgba(0, 210, 255, 0.25), transparent);
+  flex-shrink: 0;
+  margin: 0 4px;
+}
+
+@media (max-width: 600px) {
+  .sites-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filter-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(0, 210, 255, 0.25), transparent);
+    margin: 2px 0;
+  }
+  .filter-group {
+    min-width: unset;
+  }
+}
+
+/* ── Manga Card: Ler em inline ───────────────────────── */
+.manga-read-in-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 2px;
+  line-height: 1.5;
+  font-size: 12px;
+}
