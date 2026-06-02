@@ -235,6 +235,11 @@ body {
   gap: 10px;
 }
 
+.weekly-history-card {
+  display: flex;
+  flex-direction: column;
+}
+
 .weekly-history-item {
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid var(--glass-border);
@@ -243,12 +248,38 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  transition: all 0.2s;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .weekly-history-item:hover {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(0, 210, 255, 0.2);
+}
+
+.weekly-history-card.expanded .weekly-history-item {
+  border-radius: 10px 10px 0 0;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(0, 210, 255, 0.2);
+}
+
+.weekly-days-details {
+  display: none;
+  gap: 12px;
+  justify-content: space-around;
+  padding: 14px 16px;
+  background: rgba(0, 210, 255, 0.02);
+  border: 1px solid var(--glass-border);
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  font-size: 13px;
+  color: var(--text-dim);
+  flex-wrap: wrap;
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .weekly-info {

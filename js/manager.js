@@ -1667,7 +1667,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // --- Cálculo de Histórico Semanal ---
     const weeklyHistoryList = document.getElementById('weeklyHistoryList');
 
-    // Agrupar histórico por semanas (Segunda a Domingo)
+    // Agrupar histórico por semanas (Segunda a Domingo) e contar leituras por dia
     const weeksData = {};
 
     history.forEach(item => {
@@ -1686,9 +1686,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         weeksData[weekKey] = {
           start: monday,
           end: sunday,
-          count: 0
+          count: 0,
+          days: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 0: 0 } // 1=Seg, 2=Ter, ..., 0=Dom
         };
       }
+      weeksData[weekKey].days[day]++;
       weeksData[weekKey].count++;
     });
 
@@ -1706,9 +1708,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       } else {
         const locale = getLocale();
         const chaptersLabel = isEn() ? 'chapters' : 'capítulos';
+        const isEnLang = isEn();
         sortedWeeks.forEach(week => {
-          const weekItem = document.createElement('div');
-          weekItem.className = 'weekly-history-item';
+          const weekCard = document.createElement('div');
+          weekCard.className = 'weekly-history-card';
 
           const startDate = week.start.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
           const endDate = week.end.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
@@ -1716,15 +1719,54 @@ document.addEventListener('DOMContentLoaded', async () => {
           // XP obtida na semana (caps lidos na semana * 8)
           const xpEarned = week.count * 8;
 
-          weekItem.innerHTML = `
-            <div class="weekly-info">
-              <span class="weekly-date-range">${startDate} — ${endDate}</span>
+          // Mapeamento dos dias da semana (Segunda a Domingo)
+          const dayIndices = [1, 2, 3, 4, 5, 6, 0];
+          const dayLabels = isEnLang
+            ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+            : ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+          const daysHtml = dayIndices.map(i => {
+            const count = week.days[i] || 0;
+            const hasReadings = count > 0;
+            const colorStyle = hasReadings
+              ? 'color: var(--primary-teal); font-weight: 700;'
+              : 'opacity: 0.45;';
+            return `<span style="${colorStyle}">${dayLabels[i]}: <strong>${count}</strong></span>`;
+          }).join('<span style="opacity: 0.25; margin: 0 4px;"> | </span>');
+
+          weekCard.innerHTML = `
+            <div class="weekly-history-item" style="cursor: pointer; user-select: none;">
+              <div class="weekly-info" style="flex-direction: row; align-items: center; gap: 8px;">
+                <span class="arrow-icon" style="display: inline-block; font-size: 9px; color: var(--primary-teal); transition: transform 0.25s ease;">▶</span>
+                <span class="weekly-date-range">${startDate} — ${endDate}</span>
+              </div>
+              <div class="rank-badge-small">
+                <span class="rank-name-small">+${xpEarned} XP (${week.count} ${chaptersLabel})</span>
+              </div>
             </div>
-            <div class="rank-badge-small">
-              <span class="rank-name-small">+${xpEarned} XP (${week.count} ${chaptersLabel})</span>
+            <div class="weekly-days-details">
+              ${daysHtml}
             </div>
           `;
-          weeklyHistoryList.appendChild(weekItem);
+
+          // Evento de clique para expandir/recolher
+          weekCard.querySelector('.weekly-history-item').addEventListener('click', () => {
+            const details = weekCard.querySelector('.weekly-days-details');
+            const arrow = weekCard.querySelector('.arrow-icon');
+            const isExpanded = weekCard.classList.contains('expanded');
+
+            if (isExpanded) {
+              details.style.display = 'none';
+              arrow.style.transform = 'rotate(0deg)';
+              weekCard.classList.remove('expanded');
+            } else {
+              details.style.display = 'flex';
+              arrow.style.transform = 'rotate(90deg)';
+              weekCard.classList.add('expanded');
+            }
+          });
+
+          weeklyHistoryList.appendChild(weekCard);
         });
       }
     }
