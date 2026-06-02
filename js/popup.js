@@ -575,7 +575,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Event listeners para modal de ajuda
   helpBtn.addEventListener('click', () => {
-    helpModal.style.display = 'block';
+    helpModal.style.display = 'flex';
   });
 
   closeHelpBtn.addEventListener('click', () => {

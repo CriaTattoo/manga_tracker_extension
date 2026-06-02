@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.log('Manager: Iniciando...');
     await StorageManager.init();
     console.log('Manager: Storage inicializado');
-    
+
     // Load config de default pagination antes do data loading
     const data = StorageManager.getData();
     if (data.settings && data.settings.defaultItemsPerPage) {
@@ -141,7 +141,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function getPaginatedSlice(tabId, filteredArray) {
     const defaultSelect = document.getElementById('defaultItemsPerPage');
     const localSelect = document.getElementById(`${tabId}ItemsPerPage`);
-    
+
     // Sincroniza selects se recém renderizados
     if (localSelect && !localSelect.dataset.initialized) {
       localSelect.value = defaultSelect ? defaultSelect.value : '24';
@@ -416,12 +416,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     donatePixManagerBtn?.addEventListener('mouseenter', () => {
       if (donationManagerHoverShown) return;
       donationManagerHoverShown = true;
-      const alertMsg = t('notify_donation_alert') || 
+      const alertMsg = t('notify_donation_alert') ||
         ('Para proteger sua leitura de sites que caem e links que somem, eu trago ate você o MangaTracker. 📖\n\n' +
-        'E para que o projeto continue existindo, ele precisa de energia — e essa energia vem de você!  o que \n' +
-        'É o que chamamos de troca equivalente! \n\n' +
-        'Uma doação simbólica via PayPal é o sacrifício ideal para mantermos essa ferramenta viva e livre e sem anúncios para todos. ⚙️🔥\n\n' +
-        'Vamos manter esse projeto de pé juntos? 🙏');
+          'E para que o projeto continue existindo, ele precisa de energia — e essa energia vem de você!  o que \n' +
+          'É o que chamamos de troca equivalente! \n\n' +
+          'Uma doação simbólica via PayPal é o sacrifício ideal para mantermos essa ferramenta viva e livre e sem anúncios para todos. ⚙️🔥\n\n' +
+          'Vamos manter esse projeto de pé juntos? 🙏');
       alert(alertMsg);
       openDonationFlow();
     });
@@ -774,7 +774,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         pill.target = '_blank';
         pill.rel = 'noopener noreferrer';
         pill.className = 'manga-site-pill' + (isPrimary ? ' primary-site' : '');
-        
+
         const bgNormal = isPrimary ? 'rgba(0, 210, 255, 0.12)' : 'rgba(255, 255, 255, 0.03)';
         const borderNormal = isPrimary ? 'rgba(0, 210, 255, 0.8)' : 'var(--glass-border)';
         const textNormal = isPrimary ? 'var(--primary-teal)' : 'var(--text-dim)';
@@ -1026,7 +1026,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     radioLabel.appendChild(radio);
 
     const select = createSiteSelectElement(selectedSiteId);
-    
+
     const input = document.createElement('input');
     input.type = 'url';
     input.placeholder = 'https://...';
@@ -1068,7 +1068,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Carregar múltiplos sites do mangá
     editMangaSitesContainer.innerHTML = '';
     const mangaSites = manga.sites || [{ siteId: manga.siteId, url: manga.url }];
-    
+
     // Garantir que haja pelo menos um site primário
     const hasPrimary = mangaSites.some(s => s.isPrimary);
 
@@ -1124,9 +1124,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       sites[0].isPrimary = true;
     }
 
-    await StorageManager.updateManga(editingMangaId, { 
-      title: newTitle, 
-      status: newStatus, 
+    await StorageManager.updateManga(editingMangaId, {
+      title: newTitle,
+      status: newStatus,
       rating: newRating,
       obs: editObsInput.value.trim().substring(0, 50),
       sites: sites
@@ -1523,25 +1523,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function calculateReaderScore(history, mangas) {
     const now = new Date();
-    
+
     // Segunda-feira da semana atual (Semana 0)
     const dayOfWeek = now.getDay();
     const diffToMonday = now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1);
     const monday0 = new Date(now.getFullYear(), now.getMonth(), diffToMonday, 0, 0, 0, 0);
-    
+
     // Segundas-feiras das semanas passadas
     const monday1 = new Date(monday0.getTime() - 7 * 24 * 60 * 60 * 1000);
     const monday2 = new Date(monday0.getTime() - 14 * 24 * 60 * 60 * 1000);
     const monday3 = new Date(monday0.getTime() - 21 * 24 * 60 * 60 * 1000);
     const monday4 = new Date(monday0.getTime() - 28 * 24 * 60 * 60 * 1000);
-    
+
     let c0 = 0, c1 = 0, c2 = 0, c3 = 0, c4 = 0, cOther = 0;
-    
+
     (history || []).forEach(item => {
       if (!item.readAt) return;
       const readTime = new Date(item.readAt).getTime();
       if (isNaN(readTime)) return;
-      
+
       if (readTime >= monday0.getTime()) {
         c0++;
       } else if (readTime >= monday1.getTime()) {
@@ -1556,9 +1556,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         cOther++;
       }
     });
-    
+
     const readXP = (c0 * 8) + (c1 * 7) + (c2 * 6) + (c3 * 5) + (c4 * 4) + (cOther * 3);
-    
+
     let lidoCount = 0;
     let vouLerCount = 0;
     (mangas || []).forEach(m => {
@@ -1566,7 +1566,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (m.status === 'vou ler') vouLerCount++;
     });
     const libraryXP = (lidoCount * 2) + (vouLerCount * 1);
-    
+
     return {
       totalXP: readXP + libraryXP,
       weeklyXP: c0 * 8,
@@ -1584,13 +1584,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const w3 = w0 - 21 * 24 * 60 * 60 * 1000;
     const w4 = w0 - 28 * 24 * 60 * 60 * 1000;
     const wEnd = w0 + 7 * 24 * 60 * 60 * 1000; // Final de Domingo da semana W
-    
+
     let c0 = 0, c1 = 0, c2 = 0, c3 = 0, c4 = 0, cOther = 0;
     (history || []).forEach(item => {
       if (!item.readAt) return;
       const readTime = new Date(item.readAt).getTime();
       if (isNaN(readTime)) return;
-      
+
       // Apenas leituras feitas até o final daquela semana histórica contam
       if (readTime < wEnd) {
         if (readTime >= w0) {
@@ -1608,7 +1608,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
       }
     });
-    
+
     const readXP = (c0 * 8) + (c1 * 7) + (c2 * 6) + (c3 * 5) + (c4 * 4) + (cOther * 3);
     const libraryXP = (lidoCount * 2) + (vouLerCount * 1);
     return readXP + libraryXP;
@@ -1666,23 +1666,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // --- Cálculo de Histórico Semanal ---
     const weeklyHistoryList = document.getElementById('weeklyHistoryList');
-    
+
     // Agrupar histórico por semanas (Segunda a Domingo)
     const weeksData = {};
-    
+
     history.forEach(item => {
       const date = new Date(item.readAt);
       const day = date.getDay();
       // Ajuste para encontrar a segunda-feira daquela data
       const diff = date.getDate() - (day === 0 ? 6 : day - 1);
       const monday = new Date(date.getFullYear(), date.getMonth(), diff, 0, 0, 0, 0);
-      
+
       const weekKey = monday.getTime();
       if (!weeksData[weekKey]) {
         const sunday = new Date(monday);
         sunday.setDate(monday.getDate() + 6);
         sunday.setHours(23, 59, 59, 999);
-        
+
         weeksData[weekKey] = {
           start: monday,
           end: sunday,
@@ -1697,10 +1697,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (weeklyHistoryList) {
       weeklyHistoryList.innerHTML = '';
-      
+
       // Ordenar semanas (mais recente primeiro)
       const sortedWeeks = Object.values(weeksData).sort((a, b) => b.start - a.start);
-      
+
       if (sortedWeeks.length === 0) {
         weeklyHistoryList.innerHTML = `<p class="empty-state">${isEn() ? 'No weekly reading history.' : 'Sem histórico de leitura semanal.'}</p>`;
       } else {
@@ -1709,13 +1709,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         sortedWeeks.forEach(week => {
           const weekItem = document.createElement('div');
           weekItem.className = 'weekly-history-item';
-          
+
           const startDate = week.start.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
           const endDate = week.end.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
-          
+
           // XP obtida na semana (caps lidos na semana * 8)
           const xpEarned = week.count * 8;
-          
+
           weekItem.innerHTML = `
             <div class="weekly-info">
               <span class="weekly-date-range">${startDate} — ${endDate}</span>
@@ -1747,8 +1747,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (headerRankDesc) headerRankDesc.textContent = rank.descricao;
       if (headerRankWeekly) {
         const isEnLang = isEn();
-        headerRankWeekly.textContent = isEnLang ? 
-          `${totalXP} XP ( +${weeklyXP} XP this week )` : 
+        headerRankWeekly.textContent = isEnLang ?
+          `${totalXP} XP ( +${weeklyXP} XP this week )` :
           `${totalXP} XP ( +${weeklyXP} XP esta semana )`;
       }
       userRankHeader.style.display = 'flex';
@@ -1815,7 +1815,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const chartWeeks = sortedWeeks.slice(-12);
 
     const ctx = canvas.getContext('2d');
-    
+
     // Configurar o tamanho correto para telas de alta densidade (DPI)
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
@@ -1845,7 +1845,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Calcular valores Y máximos e degraus dinamicamente (10 em 10 por padrão)
     const maxVal = Math.max(...chartWeeks.map(w => w.count));
-    
+
     // Escolher o tamanho do degrau (passo) de forma dinâmica para evitar poluição visual se os números crescerem muito
     let stepSize = 10;
     if (maxVal > 60) stepSize = 20;
@@ -1853,7 +1853,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const yMax = Math.max(stepSize, Math.ceil(maxVal / stepSize) * stepSize);
     const yTicks = yMax / stepSize;
-    
+
     // Animação de entrada: usar um multiplicador que cresce de 0 a 1
     if (!canvas.dataset.animPercent) {
       canvas.dataset.animPercent = '0';
@@ -1876,7 +1876,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     for (let i = 0; i <= yTicks; i++) {
       const yVal = stepSize * i;
       const yPos = padding.top + chartHeight - (chartHeight * (yVal / yMax));
-      
+
       // Linha de grade
       ctx.beginPath();
       ctx.moveTo(padding.left, yPos);
@@ -1904,7 +1904,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let activeIndex = -1;
 
     if (mouseX >= padding.left - 10 && mouseX <= padding.left + chartWidth + 10 &&
-        mouseY >= padding.top && mouseY <= padding.top + chartHeight) {
+      mouseY >= padding.top && mouseY <= padding.top + chartHeight) {
       let minDistance = 40; // Alcance horizontal de proximidade
       points.forEach((pt, idx) => {
         const dist = Math.abs(mouseX - pt.x);
@@ -1922,7 +1922,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       fillGrad.addColorStop(0, 'rgba(0, 210, 255, 0.25)'); // Azul / Ciano neon translúcido
       fillGrad.addColorStop(0.5, 'rgba(167, 139, 250, 0.12)'); // Roxo / Violeta translúcido
       fillGrad.addColorStop(1, 'rgba(244, 114, 182, 0)'); // Rosa / Pink fading out
-      
+
       ctx.fillStyle = fillGrad;
       ctx.beginPath();
       ctx.moveTo(points[0].x, padding.top + chartHeight);
@@ -1942,17 +1942,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       lineGrad.addColorStop(0, '#00d2ff');  // Azul Ciano Neon
       lineGrad.addColorStop(0.5, '#a78bfa'); // Roxo / Lavanda
       lineGrad.addColorStop(1, '#f472b6');   // Rosa Neon / Hot Pink
-      
+
       ctx.strokeStyle = lineGrad;
       ctx.lineWidth = 3.5;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      
+
       // Efeito de sombra sutil na própria linha (glow)
       ctx.shadowColor = 'rgba(167, 139, 250, 0.3)';
       ctx.shadowBlur = 6;
       ctx.shadowOffsetY = 2;
-      
+
       ctx.beginPath();
       ctx.moveTo(points[0].x, points[0].y);
       for (let i = 1; i < points.length; i++) {
@@ -1965,10 +1965,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 3. Desenhar círculos dos pontos e rótulos de texto no eixo X
     points.forEach((pt, idx) => {
       const isHovered = (activeIndex === idx);
-      
+
       // Desenhar círculo do ponto
       ctx.save();
-      
+
       // Gradiente de preenchimento para as bolinhas de dados
       const ptGrad = ctx.createLinearGradient(pt.x, pt.y - 6, pt.x, pt.y + 6);
       ptGrad.addColorStop(0, '#00d2ff');
@@ -1977,12 +1977,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       ctx.fillStyle = '#111827'; // Fundo do pontinho escuro para destacar
       ctx.strokeStyle = isHovered ? '#ffffff' : ptGrad;
       ctx.lineWidth = isHovered ? 3.5 : 2.5;
-      
+
       if (isHovered) {
         ctx.shadowColor = 'rgba(0, 210, 255, 0.6)';
         ctx.shadowBlur = 10;
       }
-      
+
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, isHovered ? 7.5 : 5, 0, Math.PI * 2);
       ctx.fill();
@@ -2002,7 +2002,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const pt = points[activeIndex];
       const startDateStr = pt.week.start.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
       const endDateStr = pt.week.end.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
-      
+
       // Configuração do tooltip text
       const titleText = `${startDateStr} — ${endDateStr}`;
       const isEnLang = isEn();
@@ -2010,10 +2010,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       ctx.font = 'bold 12px Outfit, Inter, sans-serif';
       const textWidth = Math.max(ctx.measureText(titleText).width, ctx.measureText(valueText).width);
-      
+
       const ttWidth = textWidth + 24;
       const ttHeight = 54;
-      
+
       // Posição ideal do tooltip (acima do ponto)
       let ttX = pt.x - ttWidth / 2;
       let ttY = pt.y - ttHeight - 12;
@@ -2042,7 +2042,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       ctx.textBaseline = 'top';
       ctx.font = 'normal 11px Outfit, Inter, sans-serif';
       ctx.fillText(titleText, ttX + 12, ttY + 10);
-      
+
       ctx.fillStyle = '#00d2ff';
       ctx.font = 'bold 12px Outfit, Inter, sans-serif';
       ctx.fillText(valueText, ttX + 12, ttY + 28);
@@ -2059,9 +2059,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       const elapsed = timestamp - start;
       percent = Math.min(1, elapsed / duration);
       canvas.dataset.animPercent = percent.toString();
-      
+
       renderWeeklyReadsChart(weeksData);
-      
+
       if (percent < 1) {
         requestAnimationFrame(step);
       }
@@ -2217,24 +2217,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     const data = StorageManager.getData();
     const history = data.history || [];
     const mangas = data.mangas || [];
-    
+
     // Calcular pontuação híbrida
     const scoreObj = calculateReaderScore(history, mangas);
     const totalXP = scoreObj.totalXP;
 
     const currentRank = RankManager.getRank(totalXP);
-    
+
     patentesListContainer.innerHTML = '';
-    
+
     const isEnLang = isEn();
     RankManager.getAllRanks().forEach(rank => {
       const isCurrent = rank.nivel === currentRank.nivel;
       const item = document.createElement('div');
       item.className = `patente-item ${isCurrent ? 'current-rank' : ''}`;
-      
-      const rangeText = rank.cap_semana === '0' ? '0 XP' : 
-                        rank.cap_semana.includes('+') ? `${rank.cap_semana} XP` :
-                        `${rank.cap_semana.replace('-', ' — ')} XP`;
+
+      const rangeText = rank.cap_semana === '0' ? '0 XP' :
+        rank.cap_semana.includes('+') ? `${rank.cap_semana} XP` :
+          `${rank.cap_semana.replace('-', ' — ')} XP`;
 
       item.innerHTML = `
         <div class="patente-icon-container">
@@ -2249,7 +2249,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         </div>
       `;
       patentesListContainer.appendChild(item);
-      
+
       if (isCurrent) {
         setTimeout(() => {
           item.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2535,36 +2535,50 @@ document.addEventListener('DOMContentLoaded', async () => {
     ctx.fillText(readerName.toUpperCase(), 250, identityY);
 
     // Patente Badge (Cálculo com padding X e distanciamento Y Exatos)
-    const badgeText = rank.patente;
-    ctx.font = '700 12px Outfit, sans-serif';
+    const badgeText = `${rank.patente} | ${totalXP} XP`;
+    ctx.font = '700 16px Outfit, sans-serif';
     const badgeTextWidth = ctx.measureText(badgeText).width;
-    const badgeIconSize = 14;
+    const badgeIconSize = 18;
     const badgeGap = 8;
     const badgeInnerPaddingX = 12; // Mesma margem para esquerda e direita!
 
-    // Largura total: [pad 12] + [icone 14] + [gap 8] + [texto] + [pad 12]
+    // Largura total: [pad 12] + [icone 18] + [gap 8] + [texto] + [pad 12]
     const badgeWidth = badgeInnerPaddingX + badgeIconSize + badgeGap + badgeTextWidth + badgeInnerPaddingX;
     const badgeX = (500 - badgeWidth) / 2;
-    const badgeY = identityBoxY + 41; // Exatos 10px abaixo da fonte do Nick
+    const badgeY = identityBoxY + 38; // Ajustado para dar mais respiro vertical ao badge maior
 
     const badgeGrad = ctx.createLinearGradient(badgeX, 0, badgeX + badgeWidth, 0);
     badgeGrad.addColorStop(0, '#00d2ff');
     badgeGrad.addColorStop(1, '#9d50bb');
     ctx.fillStyle = badgeGrad;
-    drawRoundedRect(ctx, badgeX, badgeY, badgeWidth, 26, 13);
+    drawRoundedRect(ctx, badgeX, badgeY, badgeWidth, 34, 17); // Aumentado para altura 34 e raio 17 para fonte 16px
     ctx.fill();
 
     if (rankIconImg.complete && rankIconImg.naturalWidth > 0) {
-      // Ícone perfeitamente centralizado verticalmente na barra de 26px
-      ctx.drawImage(rankIconImg, badgeX + badgeInnerPaddingX, badgeY + 6, badgeIconSize, badgeIconSize);
+      // Desenhar ícone em branco sólido usando composição offscreen canvas
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = badgeIconSize;
+      offCanvas.height = badgeIconSize;
+      const offCtx = offCanvas.getContext('2d');
+
+      // Desenha o ícone original
+      offCtx.drawImage(rankIconImg, 0, 0, badgeIconSize, badgeIconSize);
+
+      // Preenche apenas a forma do ícone com a cor branca
+      offCtx.globalCompositeOperation = 'source-in';
+      offCtx.fillStyle = '#ffffff';
+      offCtx.fillRect(0, 0, badgeIconSize, badgeIconSize);
+
+      // Ícone perfeitamente centralizado verticalmente na barra de 34px
+      ctx.drawImage(offCanvas, badgeX + badgeInnerPaddingX, badgeY + 8);
     }
 
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'left';
-    ctx.fillText(badgeText, badgeX + badgeInnerPaddingX + badgeIconSize + badgeGap, badgeY + 17);
+    ctx.fillText(badgeText, badgeX + badgeInnerPaddingX + badgeIconSize + badgeGap, badgeY + 23); // Alinhado ao centro vertical
 
     // Descrição da Patente (Y baseline)
-    const descY = badgeY + 41; // Exatos 10px abaixo da barra da patente
+    const descY = badgeY + 47; // Ajustado simetricamente para a nova altura do badge
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
     ctx.font = 'italic 12px Outfit, sans-serif';
@@ -2610,7 +2624,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 8.5 Contagem de Status
     const statusY = 460;
-    ctx.font = 'bold 10px Outfit, sans-serif';
+    ctx.font = 'bold 14px Outfit, sans-serif';
     const sTexts = [
       { label: (t('filter_status_reading') || 'Lendo').toUpperCase(), count: statusCounts['lendo'] || 0, color: '#00d2ff' },
       { label: (t('filter_status_read') || 'Lido').toUpperCase(), count: statusCounts['lido'] || 0, color: '#4ade80' },
