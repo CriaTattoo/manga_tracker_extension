@@ -149,6 +149,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Atualizar Nick e Patente
       const scoreObj = calculateReaderScore(data.history, data.mangas);
       const totalXP = scoreObj.totalXP;
+
+      const totalXpEl = document.getElementById('totalXp');
+      if (totalXpEl) {
+        totalXpEl.textContent = totalXP;
+      }
       
       const nickname = (data.settings && data.settings.nickname) ? data.settings.nickname : (t("anonymous_reader") || 'Leitor Anônimo');
       const rank = RankManager.getRank(totalXP);
@@ -203,7 +208,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const lastReadAt = manga.lastReadAt || (lastHistoryEntry ? lastHistoryEntry.readAt : null);
     const notRegisteredTxt = t("not_registered") || "Não registrado";
 
-    mangaDetailTitle.textContent = manga.title || notRegisteredTxt;
+    if (mangaDetailTitle) {
+      mangaDetailTitle.textContent = manga.title || notRegisteredTxt;
+    }
     mangaDetailChapter.textContent = manga.lastChapterRead || (lastHistoryEntry ? lastHistoryEntry.chapter : notRegisteredTxt);
     mangaDetailReadAt.textContent = formatReadAt(lastReadAt);
     mangaDetails.style.display = 'block';

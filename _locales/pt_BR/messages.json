@@ -176,6 +176,9 @@
   "stats_card_reads_total": {
     "message": "Total de Leituras"
   },
+  "stats_card_xp_total": {
+    "message": "XP Total"
+  },
   "stats_patentes_history": {
     "message": "Histórico de XP Semanais"
   },
