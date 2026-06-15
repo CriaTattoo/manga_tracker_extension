@@ -729,6 +729,20 @@
       }
     }
   },
+  "confirm_dynamic_backfill": {
+    "message": "You skipped $count$ chapter(s) since the last one read.\n\nOK = Register ALL chapters $start$ to $end$ as read (Dynamic).\nCancel = Register only the marked chapter (Real).",
+    "placeholders": {
+      "count": { "content": "$1" },
+      "start": { "content": "$2" },
+      "end": { "content": "$3" }
+    }
+  },
+  "notify_backfill_done": {
+    "message": "$count$ chapters registered as read!",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
   "notify_mark_read_error": {
     "message": "Error marking as read"
   },
@@ -897,6 +911,18 @@
     "message": "Use the buttons at the top to back up your data in JSON format."
   },
   "whats_new_title": {
+    "message": "🚀 What's New"
+  },
+  "whats_new_v502_title": {
+    "message": "✨ What's New in v5.0.2"
+  },
+  "whats_new_v502_item1": {
+    "message": "🔁 <strong>Dynamic Reading (Backfill):</strong> When you mark a chapter that jumps ahead of the last one read, the extension asks whether to register only that chapter (Real) or the whole range (Dynamic), counting everything toward XP and History with the same date/time."
+  },
+  "whats_new_v502_item2": {
+    "message": "🩹 <strong>Recovery & In-Progress Manga:</strong> Lost a backup or added a manga you were already reading up to chapter 50? Mark the latest one and let Dynamic Reading fill the whole range at once (decimal chapters like 235.5 are kept as a reference)."
+  },
+  "whats_new_v500_title": {
     "message": "🚀 What's New in v5.0.0"
   },
   "whats_new_item1": {

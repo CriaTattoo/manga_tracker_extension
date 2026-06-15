@@ -374,12 +374,13 @@ const StorageManager = {
     }
 
     const historyEntry = {
-      id: Date.now().toString(),
+      id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
       mangaId: entry.mangaId,
       title: entry.title,
       chapter: entry.chapter,
       url: entry.url,
-      readAt: new Date().toISOString()
+      // Permite registrar leituras retroativas (backfill) com data/hora customizada
+      readAt: entry.readAt || new Date().toISOString()
     };
 
     this.data.history.unshift(historyEntry);

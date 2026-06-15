@@ -5,6 +5,18 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [5.0.2] - 2026-06-15
+
+### Adicionado
+- **Leitura Dinâmica (Backfill de Capítulos)**: Ao marcar um capítulo como lido no Popup, se houver um salto em relação ao último capítulo registrado, a extensão pergunta entre dois modos:
+  - **Real**: registra apenas o capítulo marcado (comportamento clássico).
+  - **Dinâmica**: entende que os capítulos anteriores também foram lidos e registra todo o intervalo (ex: 233, 234, 235) com a mesma data/hora, contando corretamente no XP e no Histórico.
+  - Ideal para quando se recupera um backup antigo ou se adiciona um mangá já em andamento (ex: parou no cap 50 → marca os 50 de uma vez).
+- **Referência de Capítulo Decimal**: No modo Dinâmica, capítulos decimais (ex: 235.5) são preservados como última referência de leitura, enquanto o intervalo é preenchido com inteiros.
+
+### Modificado
+- **Histórico com Datas Retroativas**: O módulo de histórico agora aceita data/hora customizada por registro e gera IDs únicos, permitindo o preenchimento em lote sem colisões.
+
 ## [5.0.0] - 2026-06-02
 
 ### Adicionado

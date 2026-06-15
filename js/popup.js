@@ -525,11 +525,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
+      // Timestamp único compartilhado por toda esta marcação (inclusive backfill)
+      const readAtTs = new Date().toISOString();
+
+      // Capturar o último capítulo lido ANTES de atualizar o mangá (updateManga muta a referência)
+      const prevLastCh = parseFloat(manga.lastChapterRead) || 0;
+
       // Atualizar mangá
       const updates = {
         lastChapterRead: chapter,
         lastChapterUrl: currentTab.url,
-        lastReadAt: new Date().toISOString()
+        lastReadAt: readAtTs
       };
 
       if (!manga.status || manga.status === 'vou ler') {
@@ -538,15 +544,58 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       await StorageManager.updateManga(manga.id, updates);
 
-      // Adicionar ao histórico
-      await StorageManager.addToHistory({
-        mangaId: manga.id,
-        title: manga.title,
-        chapter: chapter,
-        url: currentTab.url
-      });
+      // --- Detecção de salto: Leitura REAL vs DINÂMICA ---
+      const newCh = parseFloat(chapter);
+      const newFloor = Math.floor(newCh);
+      const lastFloor = Math.floor(prevLastCh);
+      const skipped = newFloor - lastFloor - 1; // capítulos inteiros pulados no intervalo
 
-      showNotification(t("notify_chapter_marked_read", [chapter]) || `Capítulo ${chapter} marcado como lido!`);
+      let useDynamic = false;
+      if (skipped >= 1) {
+        const askMsg = t("confirm_dynamic_backfill", [String(skipped), String(lastFloor + 1), String(newFloor)]) ||
+          `Você pulou ${skipped} capítulo(s) desde o último lido.\n\n` +
+          `OK = Registrar TODOS os capítulos ${lastFloor + 1} a ${newFloor} como lidos (Dinâmica).\n` +
+          `Cancelar = Registrar apenas o capítulo ${chapter} (Real).`;
+        useDynamic = confirm(askMsg);
+      }
+
+      let registeredCount = 0;
+      if (useDynamic) {
+        // Backfill: registra cada capítulo inteiro do intervalo com a mesma data/hora
+        for (let ch = lastFloor + 1; ch <= newFloor; ch++) {
+          await StorageManager.addToHistory({
+            mangaId: manga.id,
+            title: manga.title,
+            chapter: String(ch),
+            url: currentTab.url,
+            readAt: readAtTs
+          });
+          registeredCount++;
+        }
+        // Se o capítulo marcado for decimal (ex: 235.5), registra-o como referência final
+        if (newCh !== newFloor) {
+          await StorageManager.addToHistory({
+            mangaId: manga.id,
+            title: manga.title,
+            chapter: chapter,
+            url: currentTab.url,
+            readAt: readAtTs
+          });
+          registeredCount++;
+        }
+        showNotification(t("notify_backfill_done", [String(registeredCount)]) ||
+          `${registeredCount} capítulos registrados como lidos!`);
+      } else {
+        // Leitura REAL: registra apenas o capítulo marcado
+        await StorageManager.addToHistory({
+          mangaId: manga.id,
+          title: manga.title,
+          chapter: chapter,
+          url: currentTab.url,
+          readAt: readAtTs
+        });
+        showNotification(t("notify_chapter_marked_read", [chapter]) || `Capítulo ${chapter} marcado como lido!`);
+      }
     } catch (error) {
       showNotification(t("notify_mark_read_error") || 'Erro ao marcar como lido', true);
     }

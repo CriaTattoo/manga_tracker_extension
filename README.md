@@ -1,8 +1,14 @@
-# 📚 Manga Tracker - Extensão para Chrome (v5.0.0)
+# 📚 Manga Tracker - Extensão para Chrome (v5.0.2)
 
 Uma extensão completa e premium para gerenciamento de leitura de mangás no navegador Chrome (e outros navegadores baseados em Chromium).
 
 ## ✨ Funcionalidades
+
+### 🆕 Novidades da v5.0.2
+- 🔁 **Leitura Dinâmica (Backfill)**: Ao marcar um capítulo com salto em relação ao último lido, a extensão pergunta se você quer registrar **apenas aquele capítulo (Real)** ou **todo o intervalo (Dinâmica)**. No modo Dinâmica, os capítulos intermediários entram com a mesma data/hora e contam no XP e no Histórico.
+- 🩹 **Recuperação de Backup Sem Dor**: Perdeu o histórico recente? Marque só o último capítulo e deixe a Leitura Dinâmica preencher tudo até ele de uma vez.
+- 📥 **Adição de Mangás em Andamento**: Adicionou um mangá que você já lia até o cap 50? A Dinâmica registra os 50 capítulos de uma vez.
+- 🔢 **Referência Decimal Preservada**: Capítulos `.5` (ex: 235.5) são mantidos como última referência, enquanto o intervalo é preenchido com inteiros.
 
 ### 🆕 Novidades da v5.0.0
 - 🛒 **Disponibilidade Oficial na Chrome Web Store**: A extensão está oficialmente publicada! Encontre-a pesquisando por **Manga Tracker - Personal Library Journal** ou acesse o link direto [Chrome Web Store](https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR).

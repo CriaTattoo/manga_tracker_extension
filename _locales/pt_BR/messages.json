@@ -729,6 +729,20 @@
       }
     }
   },
+  "confirm_dynamic_backfill": {
+    "message": "Você pulou $count$ capítulo(s) desde o último lido.\n\nOK = Registrar TODOS os capítulos $start$ a $end$ como lidos (Dinâmica).\nCancelar = Registrar apenas o capítulo marcado (Real).",
+    "placeholders": {
+      "count": { "content": "$1" },
+      "start": { "content": "$2" },
+      "end": { "content": "$3" }
+    }
+  },
+  "notify_backfill_done": {
+    "message": "$count$ capítulos registrados como lidos!",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
   "notify_mark_read_error": {
     "message": "Erro ao marcar como lido"
   },
@@ -897,6 +911,18 @@
     "message": "Use os botões na parte superior para fazer backup dos seus dados em formato JSON."
   },
   "whats_new_title": {
+    "message": "🚀 Novidades"
+  },
+  "whats_new_v502_title": {
+    "message": "✨ Novidades da v5.0.2"
+  },
+  "whats_new_v502_item1": {
+    "message": "🔁 <strong>Leitura Dinâmica (Backfill):</strong> Ao marcar um capítulo com salto em relação ao último lido, a extensão pergunta se você quer registrar apenas aquele capítulo (Real) ou todo o intervalo (Dinâmica), contando tudo no XP e no Histórico com a mesma data/hora."
+  },
+  "whats_new_v502_item2": {
+    "message": "🩹 <strong>Recuperação e Mangás em Andamento:</strong> Perdeu um backup ou adicionou um mangá que já lia até o cap 50? Marque o último e deixe a Leitura Dinâmica preencher todo o intervalo de uma vez (capítulos decimais como 235.5 são preservados como referência)."
+  },
+  "whats_new_v500_title": {
     "message": "🚀 Novidades da v5.0.0"
   },
   "whats_new_item1": {
