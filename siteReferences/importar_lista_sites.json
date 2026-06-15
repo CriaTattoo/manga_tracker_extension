@@ -1,250 +1,349 @@
-[
-  {
-    "id": 1,
-    "nome": "Manga Plus (Shueisha)",
-    "idioma": "Inglês/Português",
-    "home": "https://mangaplus.shueisha.co.jp/",
-    "manga_exemplo": "https://mangaplus.shueisha.co.jp/titles/100056",
-    "capitulo_exemplo": "https://mangaplus.shueisha.co.jp/viewer/1000310"
+{
+  "history": [],
+  "mangas": [],
+  "settings": {
+    "autoDetect": true,
+    "notifications": true,
+    "lastSeenVersion": "5.0.0"
   },
-  {
-    "id": 2,
-    "nome": "Viz Media",
-    "idioma": "Inglês",
-    "home": "https://www.viz.com/",
-    "manga_exemplo": "https://www.viz.com/shonenjump/chapters/dragon-ball-super",
-    "capitulo_exemplo": "https://www.viz.com/shonenjump/dragon-ball-super-chapter-1/chapter/1"
-  },
-  {
-    "id": 3,
-    "nome": "ML TV",
-    "idioma": "Português",
-    "home": "https://mangalivre.tv/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 4,
-    "nome": "Sakura Mangás",
-    "idioma": "Português",
-    "home": "https://sakuramangas.org/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 5,
-    "nome": "Yomu",
-    "idioma": "Português",
-    "home": "https://yomu.com.br/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 6,
-    "nome": "Bokugents",
-    "idioma": "Português",
-    "home": "https://bokugents.com",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 7,
-    "nome": "Comikey Brasil",
-    "idioma": "Português",
-    "home": "https://br.comikey.com/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 8,
-    "nome": "Dynasty Scans",
-    "idioma": "Inglês",
-    "home": "https://dynasty-scans.com/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 9,
-    "nome": "K Manga",
-    "idioma": "Inglês",
-    "home": "https://kmanga.kodansha.com/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 10,
-    "nome": "KunManga",
-    "idioma": "Inglês",
-    "home": "https://kunmanga.com/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 11,
-    "nome": "Lector JPG",
-    "idioma": "Espanhol",
-    "home": "https://lectorjpg.com",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 12,
-    "nome": "Lee Miau",
-    "idioma": "Português",
-    "home": "https://leemiau.com",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 13,
-    "nome": "Ler Mangas .ME",
-    "idioma": "Português",
-    "home": "https://lermangas.me/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 14,
-    "nome": "Manga Dex",
-    "idioma": "Vários",
-    "home": "https://mangadex.org",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 15,
-    "nome": "Manga Host",
-    "idioma": "Português",
-    "home": "https://mangabrhub.vercel.app",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 16,
-    "nome": "Manga Livre .TO",
-    "idioma": "Português",
-    "home": "https://mangalivre.to",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 17,
-    "nome": "Manga livre BLOG",
-    "idioma": "Português",
-    "home": "https://mangalivre.blog",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 18,
-    "nome": "Manga Read",
-    "idioma": "Inglês",
-    "home": "https://mangaread.org",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 19,
-    "nome": "Mangafire",
-    "idioma": "Inglês",
-    "home": "https://mangafire.to/home",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 20,
-    "nome": "Mangafreak",
-    "idioma": "Inglês",
-    "home": "https://ww2.mangafreak.me/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 21,
-    "nome": "MangaHub",
-    "idioma": "Inglês",
-    "home": "https://mangahub.io/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 22,
-    "nome": "Mangakatana",
-    "idioma": "Inglês",
-    "home": "https://mangakatana.com/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 23,
-    "nome": "Mangamo",
-    "idioma": "Inglês",
-    "home": "https://www.mangamo.com/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 24,
-    "nome": "MangaUP",
-    "idioma": "Inglês",
-    "home": "https://global.manga-up.com/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 25,
-    "nome": "Mgeko",
-    "idioma": "Inglês",
-    "home": "https://mgeko.cc",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 26,
-    "nome": "Olympusbiblioteca",
-    "idioma": "Espanhol/Português",
-    "home": "https://olympusbiblioteca.com",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 27,
-    "nome": "Taiyo",
-    "idioma": "Português",
-    "home": "https://taiyo.moe",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 28,
-    "nome": "Tatakae",
-    "idioma": "Português",
-    "home": "https://tatakaescan.com/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 29,
-    "nome": "Toonily",
-    "idioma": "Inglês",
-    "home": "https://toonily.com",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 30,
-    "nome": "Weeb Central",
-    "idioma": "Inglês",
-    "home": "https://weebcentral.com/",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
-  },
-  {
-    "id": 31,
-    "nome": "Yomu (Home)",
-    "idioma": "Português",
-    "home": "https://yomu.com.br/home",
-    "manga_exemplo": "",
-    "capitulo_exemplo": ""
+  "sites": [
+    {
+      "addedAt": "2026-04-10T03:17:37.127Z",
+      "id": "legacy_25",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "Bokugents",
+      "pattern": "",
+      "url": "https://bokugents.com"
+    },
+    {
+      "addedAt": "2026-04-10T03:17:37.127Z",
+      "id": "legacy_8",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Português",
+      "name": "Comikey Brasil",
+      "pattern": "",
+      "url": "https://br.comikey.com/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_22",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "Dynasty Scans",
+      "pattern": "",
+      "url": "https://dynasty-scans.com/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_18",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "K Manga",
+      "pattern": "",
+      "url": "https://kmanga.kodansha.com/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_12",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "KunManga",
+      "pattern": "",
+      "url": "https://kunmanga.com/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.419Z",
+      "id": "legacy_26",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Espanhol",
+      "name": "Lector JPG",
+      "pattern": "",
+      "url": "https://lectorjpg.com"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_24",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Espanhol",
+      "name": "Lee Miau",
+      "pattern": "",
+      "url": "https://leemiau.com"
+    },
+    {
+      "addedAt": "2026-04-06T17:01:21.266Z",
+      "id": "1775494881266",
+      "isNative": false,
+      "language": "Português",
+      "name": "Ler Mangas .ME",
+      "pattern": "/manga/",
+      "url": "https://lermangas.me/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_2",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Vários",
+      "name": "Manga Dex",
+      "pattern": "",
+      "url": "https://mangadex.org"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_3",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Português",
+      "name": "Manga Host",
+      "pattern": "",
+      "url": "https://mangabrhub.vercel.app"
+    },
+    {
+      "addedAt": "2026-04-06T17:00:45.861Z",
+      "id": "1775494845861",
+      "isNative": false,
+      "language": "Português",
+      "name": "Manga Livre .TO",
+      "pattern": "/manga/",
+      "url": "https://mangalivre.to"
+    },
+    {
+      "addedAt": "2026-04-10T02:16:02.649Z",
+      "id": "legacy_29",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "Manga livre BLOG",
+      "pattern": "",
+      "url": "https://mangalivre.blog"
+    },
+    {
+      "addedAt": "2026-04-10T14:00:00.000Z",
+      "id": "official_mangaplus",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": true,
+      "language": "Inglês/Português",
+      "name": "Manga Plus (Shueisha)",
+      "url": "https://mangaplus.shueisha.co.jp/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_9",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "Manga Read",
+      "pattern": "",
+      "url": "https://mangaread.org"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_13",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "Mangafire",
+      "pattern": "",
+      "url": "https://mangafire.to/home"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_14",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "Mangafreak",
+      "pattern": "",
+      "url": "https://ww2.mangafreak.me/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_15",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "MangaHub",
+      "pattern": "",
+      "url": "https://mangahub.io/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_16",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "Mangakatana",
+      "pattern": "",
+      "url": "https://mangakatana.com/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_19",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "Mangamo",
+      "pattern": "",
+      "url": "https://www.mangamo.com/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_20",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "MangaUP",
+      "pattern": "",
+      "url": "https://global.manga-up.com/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_10",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "Mgeko",
+      "pattern": "",
+      "url": "https://mgeko.cc"
+    },
+    {
+      "addedAt": "2026-03-24T00:11:13.886Z",
+      "id": "1774311073886",
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Português",
+      "name": "ML TV",
+      "pattern": "/manga/",
+      "url": "https://mangalivre.tv/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.419Z",
+      "id": "legacy_27",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Espanhol",
+      "name": "Olympusbiblioteca",
+      "pattern": "",
+      "url": "https://olympusbiblioteca.com"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_6",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Português",
+      "name": "Sakura Mangás",
+      "pattern": "",
+      "url": "https://sakuramangas.org/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_7",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Português",
+      "name": "Taiyo",
+      "pattern": "",
+      "url": "https://taiyo.moe"
+    },
+    {
+      "addedAt": "2026-04-06T17:03:40.693Z",
+      "id": "1775495020693",
+      "isNative": false,
+      "language": "Português",
+      "name": "Tatakae",
+      "pattern": "/manga/",
+      "url": "https://tatakaescan.com/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_11",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "Toonily",
+      "pattern": "",
+      "url": "https://toonily.com"
+    },
+    {
+      "addedAt": "2026-04-10T14:00:00.000Z",
+      "id": "official_viz",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": true,
+      "language": "Inglês",
+      "name": "Viz Media",
+      "url": "https://www.viz.com/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.418Z",
+      "id": "legacy_17",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Inglês",
+      "name": "Weeb Central",
+      "pattern": "",
+      "url": "https://weebcentral.com/"
+    },
+    {
+      "addedAt": "2026-04-06T17:12:30.997Z",
+      "id": "1775495550997",
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Português",
+      "name": "Yomu",
+      "pattern": "/ler/",
+      "url": "https://yomu.com.br/"
+    },
+    {
+      "addedAt": "2026-04-07T02:44:35.419Z",
+      "id": "legacy_28",
+      "isActive": true,
+      "isFavorite": false,
+      "isNative": false,
+      "language": "Português",
+      "name": "Yomu",
+      "pattern": "",
+      "url": "https://yomu.com.br/home"
+    }
+  ],
+  "_metadata": {
+    "app_name": "Manga Tracker - Personal Library Journal",
+    "official_chrome_web_store_link": "https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR",
+    "github_link": "https://github.com/CriaTattoo/manga_tracker_extension",
+    "google_sites_link": "https://sites.google.com/view/mangatrackerext",
+    "exported_at": "2026-06-03T14:27:05.709Z"
   }
-]
+}
