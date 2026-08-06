@@ -438,6 +438,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       showNotification(t("notify_site_enabled_success", [siteName]) || `Site "${siteName}" habilitado com sucesso!`);
       enableSiteBtn.style.display = 'none';
+      await updateUI();
       await checkCurrentPage();
     } catch (error) {
       console.error('Erro ao habilitar site:', error);
@@ -469,6 +470,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
 
       showNotification(t("manga_added_success") || 'Mangá adicionado com sucesso!');
+      await updateUI();
       await checkCurrentPage();
     } catch (error) {
       showNotification(t("notify_manga_added_error") || 'Erro ao adicionar mangá', true);
@@ -596,6 +598,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         showNotification(t("notify_chapter_marked_read", [chapter]) || `Capítulo ${chapter} marcado como lido!`);
       }
+      await updateUI();
+      await checkCurrentPage();
     } catch (error) {
       showNotification(t("notify_mark_read_error") || 'Erro ao marcar como lido', true);
     }
