@@ -229,6 +229,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     searchMangaInput.addEventListener('input', filterMangas);
     statusFilter.addEventListener('change', filterMangas);
     ratingFilter.addEventListener('change', filterMangas);
+    periodFilter.addEventListener('change', () => {
+      const isCustom = periodFilter.value === 'custom';
+      dateRangeGroup.style.display = isCustom ? 'flex' : 'none';
+      filterMangas();
+    });
+    startDateFilter.addEventListener('change', filterMangas);
+    endDateFilter.addEventListener('change', filterMangas);
+    clearFiltersBtn.addEventListener('click', () => {
+      statusFilter.value = 'all';
+      ratingFilter.value = 'all';
+      periodFilter.value = 'all';
+      startDateFilter.value = '';
+      endDateFilter.value = '';
+      dateRangeGroup.style.display = 'none';
+      filterMangas();
+    });
     mangasSortBy.addEventListener('change', handleMangaSortChange);
     mangasSortOrder.addEventListener('change', handleMangaSortChange);
     addMangaBtn.addEventListener('click', () => {
@@ -572,7 +588,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // Histórico
-    // historyFilter.addEventListener('change', loadHistory); // Removido - agora usa historyPeriodFilter
+    historyPeriodFilter.addEventListener('change', () => {
+      const isCustom = historyPeriodFilter.value === 'custom';
+      historyDateRangeGroup.style.display = isCustom ? 'flex' : 'none';
+      renderHistory();
+    });
+    historyStartDate.addEventListener('change', () => renderHistory());
+    historyEndDate.addEventListener('change', () => renderHistory());
+    clearHistoryFiltersBtn.addEventListener('click', () => {
+      historyPeriodFilter.value = 'all';
+      historyStartDate.value = '';
+      historyEndDate.value = '';
+      historyDateRangeGroup.style.display = 'none';
+      renderHistory();
+    });
+
+    // Modal de Ajuda
+    helpBtn.addEventListener('click', () => {
+      openModal(helpModal);
+    });
+    closeHelpBtn.addEventListener('click', () => {
+      closeModal(helpModal);
+    });
+    helpModal.addEventListener('click', (e) => {
+      if (e.target === helpModal) {
+        closeModal(helpModal);
+      }
+    });
 
     // Configurações e Backup
     autoDetectCheckbox.addEventListener('change', saveSettings);
@@ -674,7 +716,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     const donatePixManagerBtn = document.getElementById('donatePixManagerBtn');
-    let donationManagerHoverShown = false;
 
     function openDonationFlow() {
       const confirmMsg = t('notify_donation_confirm') || 'Você será redirecionado para doar via PayPal ao projeto MangaTracker. Deseja continuar?';
@@ -683,18 +724,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
-    donatePixManagerBtn?.addEventListener('mouseenter', () => {
-      if (donationManagerHoverShown) return;
-      donationManagerHoverShown = true;
-      const alertMsg = t('notify_donation_alert') ||
-        ('Para proteger sua leitura de sites que caem e links que somem, eu trago ate você o MangaTracker. 📖\n\n' +
-          'E para que o projeto continue existindo, ele precisa de energia — e essa energia vem de você!  o que \n' +
-          'É o que chamamos de troca equivalente! \n\n' +
-          'Uma doação simbólica via PayPal é o sacrifício ideal para mantermos essa ferramenta viva e livre e sem anúncios para todos. ⚙️🔥\n\n' +
-          'Vamos manter esse projeto de pé juntos? 🙏');
-      alert(alertMsg);
-      openDonationFlow();
-    });
     donatePixManagerBtn?.addEventListener('click', () => {
       openDonationFlow();
     });
@@ -733,7 +762,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Trocar tab
+  // Trocar tab com carregamento otimizado (Lazy Rendering)
   async function switchTab(tabName) {
     tabBtns.forEach(btn => btn.classList.remove('active'));
     tabContents.forEach(content => content.classList.remove('active'));
@@ -744,10 +773,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (activeBtn) activeBtn.classList.add('active');
     if (activeContent) activeContent.classList.add('active');
 
-    // Re-carregar dados ao trocar de aba para manter tudo sincronizado sem F5
-    console.log(`Manager: Trocando para aba ${tabName}, recarregando dados...`);
+    console.log(`Manager: Trocando para aba ${tabName}...`);
     await StorageManager.loadData();
-    await loadAllData();
+    if (tabName === 'mangas') {
+      await loadMangas();
+    } else if (tabName === 'sites') {
+      await loadSites();
+    } else if (tabName === 'history') {
+      await loadHistory();
+    } else if (tabName === 'stats') {
+      await loadStatistics();
+    } else if (tabName === 'settings') {
+      loadSettings();
+      await updateFileName();
+      updateExportSizesInfo();
+    }
   }
 
   function getMangaSortSettings() {
@@ -2899,54 +2939,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   `;
   document.head.appendChild(style);
 
-  // Event listeners para filtros de mangás
-  statusFilter.addEventListener('change', () => renderMangas());
-  periodFilter.addEventListener('change', () => {
-    const isCustom = periodFilter.value === 'custom';
-    dateRangeGroup.style.display = isCustom ? 'flex' : 'none';
-    renderMangas();
-  });
-  startDateFilter.addEventListener('change', () => renderMangas());
-  endDateFilter.addEventListener('change', () => renderMangas());
-  clearFiltersBtn.addEventListener('click', () => {
-    statusFilter.value = 'all';
-    periodFilter.value = 'all';
-    startDateFilter.value = '';
-    endDateFilter.value = '';
-    dateRangeGroup.style.display = 'none';
-    renderMangas();
-  });
-
-  // Event listeners para filtros de histórico
-  historyPeriodFilter.addEventListener('change', () => {
-    const isCustom = historyPeriodFilter.value === 'custom';
-    historyDateRangeGroup.style.display = isCustom ? 'flex' : 'none';
-    renderHistory();
-  });
-  historyStartDate.addEventListener('change', () => renderHistory());
-  historyEndDate.addEventListener('change', () => renderHistory());
-  clearHistoryFiltersBtn.addEventListener('click', () => {
-    historyPeriodFilter.value = 'all';
-    historyStartDate.value = '';
-    historyEndDate.value = '';
-    historyDateRangeGroup.style.display = 'none';
-    renderHistory();
-  });
-
-  // Event listeners para modal de ajuda
-  helpBtn.addEventListener('click', () => {
-    openModal(helpModal);
-  });
-
-  closeHelpBtn.addEventListener('click', () => {
-    closeModal(helpModal);
-  });
-
-  helpModal.addEventListener('click', (e) => {
-    if (e.target === helpModal) {
-      closeModal(helpModal);
-    }
-  });
 
   // ===== EXPORTAR CARD DE ESTATÍSTICAS (SUPER TRUNFO) =====
   async function exportStatsCard(readerName) {

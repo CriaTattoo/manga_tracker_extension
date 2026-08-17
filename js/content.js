@@ -345,6 +345,9 @@
         title: manga.title || document.title || (chrome.i18n.getMessage("unknown_manga") || 'Mangá desconhecido'),
         url: pageUrl,
         siteId: manga.siteId || null,
+        sites: [
+          { siteId: manga.siteId || null, url: pageUrl, isPrimary: true }
+        ],
         lastChapterRead: chapter,
         lastChapterUrl: pageUrl,
         latestChapter: chapter,
@@ -355,6 +358,10 @@
       };
       mangaData.mangas.push(existingManga);
     } else {
+      // Garantir compatibilidade com estrutura de sites
+      if (!existingManga.sites || !Array.isArray(existingManga.sites)) {
+        existingManga.sites = [{ siteId: existingManga.siteId || null, url: existingManga.url || pageUrl, isPrimary: true }];
+      }
       existingManga.lastChapterRead = chapter;
       existingManga.lastChapterUrl = pageUrl;
       existingManga.lastReadAt = new Date().toISOString();
@@ -381,10 +388,6 @@
         url: pageUrl,
         readAt: new Date().toISOString()
       });
-    }
-
-    if (mangaData.history.length > 1000) {
-      mangaData.history = mangaData.history.slice(0, 1000);
     }
 
     await chrome.storage.local.set({ mangaData });
