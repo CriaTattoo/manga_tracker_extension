@@ -39,7 +39,6 @@
             <span>EN-US</span>
           </button>
         </div>
-
       </div>
       <div id="userRankContainer" class="user-rank-container" style="display: none;">
         <span id="userNickname" class="user-nickname"></span>
@@ -64,23 +63,16 @@
         <p id="currentUrl" class="url-text"></p>
         <p id="detectionStatus" class="detection-status"></p>
         <div id="mangaDetails" class="manga-details" style="display: none;">
-          <p class="manga-detail-row"><span class="manga-detail-label" data-i18n="popup_last_chapter_read">Último cap.
-              lido:</span> <span id="mangaDetailChapter"></span></p>
-          <p class="manga-detail-row"><span class="manga-detail-label" data-i18n="popup_last_reading_time">Última
-              leitura:</span> <span id="mangaDetailReadAt"></span></p>
+          <p class="manga-detail-row"><span class="manga-detail-label" data-i18n="popup_last_chapter_read">Último cap. lido:</span> <span id="mangaDetailChapter"></span></p>
+          <p class="manga-detail-row"><span class="manga-detail-label" data-i18n="popup_last_reading_time">Última leitura:</span> <span id="mangaDetailReadAt"></span></p>
         </div>
       </div>
       <div class="button-group">
-        <button id="enableSiteBtn" class="btn btn-warning" style="display: none;" data-i18n="popup_btn_register_site">🔓
-          Habilitar neste Site</button>
-        <button id="addManuallyBtn" class="btn btn-success" data-i18n="popup_btn_add_to_library">➕ Adicionar
-          Mangá</button>
-        <button id="markAsReadBtn" class="btn btn-info" style="display: none;" data-i18n="popup_btn_mark_as_read">✓
-          Marcar como Lido</button>
+        <button id="enableSiteBtn" class="btn btn-warning" style="display: none;" data-i18n="popup_btn_register_site">🔓 Habilitar neste Site</button>
+        <button id="addManuallyBtn" class="btn btn-success" data-i18n="popup_btn_add_to_library">➕ Adicionar Mangá</button>
+        <button id="markAsReadBtn" class="btn btn-info" style="display: none;" data-i18n="popup_btn_mark_as_read">✓ Marcar como Lido</button>
       </div>
     </div>
-
-
 
     <div class="stats-section" id="statsSection" style="display: none;">
       <h3 data-i18n="tab_stats">Estatísticas</h3>
@@ -111,12 +103,13 @@
         </div>
       </div>
     </div>
+
     <div class="quick-actions">
       <h3 data-i18n="popup_actions_title">Ações Rápidas</h3>
-      <button id="openManagerBtn" class="btn btn-primary" data-i18n="popup_btn_open_manager">⚙️ Abrir
-        Gerenciador</button>
+      <button id="openManagerBtn" class="btn btn-primary" data-i18n="popup_btn_open_manager">⚙️ Abrir Gerenciador</button>
       <button id="helpBtn" class="btn btn-secondary" data-i18n="btn_help">❓ Ajuda</button>
     </div>
+
     <div class="donation-box">
       <p data-i18n="popup_donation_text">Se gostou do MangaTracker, considere uma doação simbólica via PayPal.</p>
       <button id="donatePixPopupBtn" class="btn btn-donate" data-i18n="popup_btn_donate">Doar via PayPal</button>
@@ -127,36 +120,29 @@
       <div class="modal-content">
         <div class="modal-header">
           <h2 data-i18n="popup_help_title">❓ Como Usar o Manga Tracker - Personal Library Journal</h2>
-          <button class="close-btn">&times;</button>
+          <button class="close-btn" id="closeHelpBtn">&times;</button>
         </div>
         <div class="modal-body">
           <h3 data-i18n="popup_help_step1_title">🔓 Habilitar Site</h3>
-          <p data-i18n="popup_help_step1_desc">Quando estiver em um site de leitura, clique em "Habilitar neste Site"
-            para permitir que a extensão detecte seus mangás naquele site. Você só precisa fazer isso uma vez por site.
-          </p>
+          <p data-i18n="popup_help_step1_desc">Quando estiver em um site de leitura, clique em "Habilitar neste Site" para permitir que a extensão detecte seus mangás naquele site. Você só precisa fazer isso uma vez por site.</p>
 
           <h3 data-i18n="popup_btn_mount_file">📁 Montar Arquivo</h3>
-          <p data-i18n="popup_help_step2_desc">Clique em "Montar Arquivo" para ativar o armazenamento local dos seus
-            dados.</p>
+          <p data-i18n="popup_help_step2_desc">Clique em "Montar Arquivo" para ativar o armazenamento local dos seus dados.</p>
 
           <h3 data-i18n="popup_btn_add_to_library">➕ Adicionar Mangá</h3>
-          <p data-i18n="popup_help_step3_desc">Navegue até a página de um mangá e clique em "Adicionar Mangá" para
-            incluí-lo na sua biblioteca pessoal.</p>
+          <p data-i18n="popup_help_step3_desc">Navegue até a página de um mangá e clique em "Adicionar Mangá" para incluí-lo na sua biblioteca pessoal.</p>
 
           <h3 data-i18n="popup_btn_open_manager">⚙️ Gerenciador</h3>
-          <p data-i18n="popup_help_step4_desc">Use o botão "Abrir Gerenciador" para acessar a interface completa com sua
-            biblioteca, histórico de leituras e estatísticas.</p>
+          <p data-i18n="popup_help_step4_desc">Use o botão "Abrir Gerenciador" para acessar a interface completa com sua biblioteca, histórico de leituras e estatísticas.</p>
 
           <h3 data-i18n="popup_help_step5_title">💰 Doações</h3>
-          <p data-i18n="popup_help_step5_desc">Se você gosta da extensão, considere fazer uma doação simbólica via
-            PayPal para apoiar o desenvolvimento.</p>
+          <p data-i18n="popup_help_step5_desc">Se você gosta da extensão, considere fazer uma doação simbólica via PayPal para apoiar o desenvolvimento.</p>
 
           <h3 data-i18n="tab_stats">📊 Estatísticas</h3>
-          <p data-i18n="popup_help_step6_desc">Acompanhe quantos mangás você tem na biblioteca e seu progresso de
-            leitura.</p>
+          <p data-i18n="popup_help_step6_desc">Acompanhe quantos mangás você tem na biblioteca e seu progresso de leitura.</p>
         </div>
         <div class="modal-footer">
-          <button id="closeHelpBtn" class="btn btn-primary" data-i18n="modal_btn_close">Entendi</button>
+          <button id="closeHelpModalBtn" class="btn btn-primary" data-i18n="modal_btn_close">Entendi</button>
         </div>
       </div>
     </div>
@@ -165,23 +151,19 @@
       <p class="app-signature"></p>
       <div style="font-size: 0.75em; margin-top: 10px; line-height: 1.4;">
         <p data-i18n="popup_check_updates_at">confira atualizações em:</p>
-        <p><a href="https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR" target="_blank"
-            style="color: #63b3ed; text-decoration: none; word-break: break-all; font-weight: bold;">🛍️ Chrome Web Store (Oficial)</a>
-        </p>
-        <p><a href="https://github.com/CriaTattoo/manga_tracker_extension" target="_blank"
-            style="color: #63b3ed; text-decoration: none; word-break: break-all;">https://github.com/CriaTattoo/manga_tracker_extension</a>
-        </p>
-        <p><a href="https://sites.google.com/view/mangatrackerext" target="_blank"
-            style="color: #63b3ed; text-decoration: none; word-break: break-all;">https://sites.google.com/view/mangatrackerext</a>
-        </p>
+        <p><a href="https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR" target="_blank" style="color: #00d2ff; text-decoration: none; word-break: break-all; font-weight: bold;">🛍️ Chrome Web Store (Oficial)</a></p>
+        <p><a href="https://github.com/CriaTattoo/manga_tracker_extension" target="_blank" style="color: #a78bfa; text-decoration: none; word-break: break-all;">https://github.com/CriaTattoo/manga_tracker_extension</a></p>
+        <p><a href="https://criatattoo.com.br/manga_tracker/index.html" target="_blank" style="color: #00d2ff; text-decoration: none; word-break: break-all;">🌐 https://criatattoo.com.br/manga_tracker/</a></p>
       </div>
     </footer>
   </div>
 
-  <script src="js/i18n.js"></script>
-  <script src="js/version.js"></script>
-  <script src="js/ranks.js"></script>
-  <script src="js/storage.js"></script>
+  <script src="js/core/version.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/ranks.js"></script>
+  <script src="js/core/xpCalculator.js"></script>
+  <script src="js/core/siteAdapters.js"></script>
+  <script src="js/core/storage.js"></script>
   <script src="js/popup.js"></script>
 </body>
 

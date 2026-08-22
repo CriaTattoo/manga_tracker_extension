@@ -5,6 +5,28 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [6.0.0] - 2026-08-21
+
+### Adicionado
+- **Arquitetura 100% Modular**: Reestruturação completa do código monolítico em módulos assíncronos independentes e desacoplados (`js/core/`, `js/modules/`, `js/canvas/`), com injeção de dependências limpa e inicialização ultrarrápida.
+- **Gráficos Temporais Vetoriais High-DPI**: Motor gráfico em HTML5 Canvas Retina Display com 4 granularidades temporais dinâmicas:
+  - **Dia (0-31)**, **Semana (0-60)**, **Mês (0-36)** e **Ano (0-5)** via slider interativo e tooltips hover com glow neon.
+- **Exportação Estruturada para Obsidian / Markdown (.md)**: Suporte nativo à exportação de notas Markdown estruturadas com Frontmatter YAML (metadados de leitura, status, avaliação, notas e histórico de capítulos) para sincronização direta em cofres do Obsidian.
+- **Ranking Comunitário Semanal Seguro (Supabase)**:
+  - Sincronização em 1 clique com pódio global em 4 categorias (`Mais Lidos na Semana`, `Mais XP na Semana`, `Mais XP Total` e `Mais Lidos Total`).
+  - Identificação com `#TagID` secreta e IDs públicos anônimos para privacidade e segurança total.
+  - Indicador HUD ao vivo no cabeçalho do Gerenciador com medalhas dinâmicas (🥇 TOP 1, 🥈 TOP 2, 🥉 TOP 3, 🎖️).
+- **Novo Ecossistema Web Oficial (`criatattoo.com.br`)**:
+  - Landing Page oficial moderna com tema cyberpunk glassmorphic: `https://criatattoo.com.br/manga_tracker/index.html`.
+  - Leaderboard e perfis individuais de leitores: `https://criatattoo.com.br/manga_tracker/ranking.html`.
+- **Hierarquia Completa de 19 Patentes RPG**: Da patente `00 - Sarapão` (0 XP) à mística `18 - Relíquia de Madureira` (13.000+ XP) com arte vetorial em SVG e animações dinâmicas de aura.
+- **Suporte a Armazenamento Ilimitado (`unlimitedStorage`)**: Permissão no manifesto e mecanismo de chunking assíncrono para bibliotecas gigantescas com mais de 10.000 capítulos sem lentidão ou risco de estouro de cota.
+
+### Modificado
+- **Substituição de Links Legados**: Migração definitiva dos antigos links do Google Sites para o novo domínio oficial `https://criatattoo.com.br/manga_tracker/`.
+- **Layout HUD Reposicionado**: O botão de sincronização do ranking foi integrado harmonicamente ao lado da patente e nickname do usuário no cabeçalho.
+- **Internacionalização Completa**: Suporte estendido e 100% traduzido para Português (PT-BR) e Inglês (EN-US) em todas as telas, modais e gráficos.
+
 ## [5.0.2] - 2026-06-15
 
 ### Adicionado

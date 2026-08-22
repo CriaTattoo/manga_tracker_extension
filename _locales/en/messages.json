@@ -197,6 +197,9 @@
   "stats_export_format_csv": {
     "message": "Excel / Google Sheets (CSV)"
   },
+  "stats_export_format_md": {
+    "message": "Obsidian / Markdown (.md)"
+  },
   "stats_card_mangas_total": {
     "message": "Total Manga"
   },
@@ -226,6 +229,18 @@
   },
   "stats_reads_evolution_desc": {
     "message": "Track your reading progress over time."
+  },
+  "chart_granularity_day": {
+    "message": "📅 Day"
+  },
+  "chart_granularity_week": {
+    "message": "🗓️ Week"
+  },
+  "chart_granularity_month": {
+    "message": "📆 Month"
+  },
+  "chart_granularity_year": {
+    "message": "📊 Year"
   },
   "chart_period_7days": {
     "message": "Last 7 days"
@@ -259,6 +274,24 @@
   },
   "settings_paginate_default_desc": {
     "message": "Define the default number of items shown per page in the lists."
+  },
+  "settings_history_limit_label": {
+    "message": "Reading History Limit"
+  },
+  "settings_history_limit_desc": {
+    "message": "Control how many reading entries to keep stored locally. Reading history powers permanent XP calculation."
+  },
+  "settings_history_limit_1000": {
+    "message": "1,000 entries"
+  },
+  "settings_history_limit_5000": {
+    "message": "5,000 entries"
+  },
+  "settings_history_limit_10000": {
+    "message": "10,000 entries"
+  },
+  "settings_history_limit_unlimited": {
+    "message": "Unlimited"
   },
   "settings_profile_header": {
     "message": "Reader Profile"
@@ -853,8 +886,14 @@
   "settings_btn_export_xml": {
     "message": "⬇️ Export XML"
   },
+  "settings_btn_export_md": {
+    "message": "⬇️ Export Markdown (Obsidian)"
+  },
   "settings_btn_restore_backup": {
     "message": "⬆️ Restore Backup (.json or .xml)"
+  },
+  "notify_export_md_success": {
+    "message": "Markdown (.md) export completed successfully!"
   },
   "settings_donation_desc": {
     "message": "If you use MangaTracker, consider donating via PayPal to support improvements and maintenance."
@@ -913,6 +952,21 @@
   "whats_new_title": {
     "message": "🚀 What's New"
   },
+  "whats_new_v600_title": {
+    "message": "✨ What's New in v6.0.0"
+  },
+  "whats_new_v600_item1": {
+    "message": "🧩 <strong>Modular Architecture:</strong> Code completely refactored into dedicated tab modules and shared services for maximum speed and easy maintenance."
+  },
+  "whats_new_v600_item2": {
+    "message": "📝 <strong>Obsidian / Markdown Export:</strong> Export your reading library directly to structured Markdown (.md) notes with YAML Frontmatter for your personal vaults."
+  },
+  "whats_new_v600_item3": {
+    "message": "🛡️ <strong>Unlimited Storage Capacity:</strong> Native <code>unlimitedStorage</code> support and configurable history limits (1,000, 5,000, 10,000 or Unlimited), safeguarding your permanent XP forever."
+  },
+  "whats_new_v600_item4": {
+    "message": "🎨 <strong>Glassmorphism 2.0 Layout:</strong> Sleeker interface redesign with smoother navigation, responsive layouts, and Retina High-DPI Canvas graphics."
+  },
   "whats_new_v502_title": {
     "message": "✨ What's New in v5.0.2"
   },
@@ -964,12 +1018,6 @@
   "modal_manga_obs_label": {
     "message": "Short Note (Max 50 characters)"
   },
-  "stats_export_format_csv": {
-    "message": "Excel / Google Sheets (CSV)"
-  },
-  "btn_export_stats_action": {
-    "message": "📊 Export"
-  },
   "notify_manual_reading_no_updates": {
     "message": "Manual reading: there are no automatic updates for this manga."
   },
@@ -984,26 +1032,5 @@
   },
   "placeholder_search_site": {
     "message": "Search sites by name or language..."
-  },
-  "filter_lang_all": {
-    "message": "All Languages"
-  },
-  "filter_lang_pt": {
-    "message": "Portuguese"
-  },
-  "filter_lang_en": {
-    "message": "English"
-  },
-  "filter_lang_en_pt": {
-    "message": "English/Portuguese"
-  },
-  "filter_lang_es": {
-    "message": "Spanish"
-  },
-  "filter_lang_various": {
-    "message": "Various"
-  },
-  "filter_lang_na": {
-    "message": "N/A"
   }
 }

@@ -4,35 +4,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title data-i18n="ext_name">Gerenciador de Mangás</title>
+  <title data-i18n="ext_name">Manga Tracker - Personal Library Journal</title>
   <link rel="stylesheet" href="css/manager.css">
 </head>
 
 <body>
   <div class="app-container">
+    <!-- Header Hero HUD -->
     <header class="app-header">
-      <div class="header-main">
+      <div class="header-brand">
         <img src="icons/logo_horizontal.png" alt="Manga Tracker Logo" id="appLogo" class="main-logo">
-        <div class="header-info-group">
-          <div id="userRankHeader" class="user-rank-header" style="display: none; cursor: pointer;" title="Clique para ver todas as patentes">
-            <div class="rank-row-top">
-              <span id="rankNickname" class="rank-nickname"></span>
-              <div class="rank-badge-large">
-                <img id="headerRankIcon" src="" alt="Patente" class="rank-icon-large">
-                <span id="headerRankName" class="rank-name-large"></span>
-              </div>
+        <span class="app-signature">v6.0.0 Modular Edition</span>
+      </div>
+
+      <!-- Gamer & Community HUD Cards Group -->
+      <div class="header-hud-group">
+        <!-- Ranking Comunitário HUD Card -->
+        <div id="shareRankingBtn" class="ranking-hud-card" role="button" tabindex="0" title="Compartilhar leitura da semana no Ranking Comunitário">
+          <div class="ranking-hud-avatar-wrapper">
+            <span id="rankingHudIcon" class="ranking-hud-icon">🌐</span>
+          </div>
+          <div class="ranking-hud-details">
+            <div class="ranking-hud-row-top">
+              <span id="rankingHudTitle" class="ranking-hud-title">Ranking</span>
+              <span id="rankingHudBadge" class="ranking-hud-badge-pill">Semanal</span>
             </div>
-            <div class="rank-row-bottom">
-              <p id="headerRankDesc" class="rank-desc"></p>
-              <span id="headerRankWeekly" class="rank-weekly-count"></span>
+            <div class="ranking-hud-row-bottom">
+              <span id="rankingHudDesc" class="ranking-hud-desc">Compartilhe aqui</span>
+              <span id="rankingHudArrow" class="ranking-hud-arrow">🚀</span>
             </div>
           </div>
-          <div class="version-info">
-            <p class="app-signature"></p>
+        </div>
+
+        <!-- Gamer / Reader Profile HUD -->
+        <div id="userRankHeader" class="user-hero-card" style="display: none; cursor: pointer;" title="Clique para ver a hierarquia de patentes">
+          <div class="rank-avatar-wrapper">
+            <img id="headerRankIcon" src="" alt="Patente" class="rank-avatar-icon">
+            <div class="rank-avatar-glow"></div>
+          </div>
+          <div class="rank-details">
+            <div class="rank-row-top">
+              <span id="rankNickname" class="rank-nickname-text"></span>
+              <span id="headerRankName" class="rank-badge-pill"></span>
+            </div>
+            <div class="rank-xp-progress-bar-container">
+              <div id="headerXpProgressBar" class="rank-xp-progress-bar"></div>
+            </div>
+            <div class="rank-row-bottom">
+              <span id="headerRankDesc" class="rank-desc-text"></span>
+              <span id="headerRankWeekly" class="rank-weekly-pill"></span>
+            </div>
           </div>
         </div>
       </div>
+
       <div class="header-actions">
+        <!-- Language Switcher Pill -->
         <div id="langSwitcher" class="lang-switcher">
           <button class="lang-btn" data-lang="pt_BR" title="Português (Brasil)">
             <svg class="flag-icon" viewBox="0 0 16 11">
@@ -59,452 +86,457 @@
             <span>EN-US</span>
           </button>
         </div>
+
         <div class="header-action-buttons">
+          <button id="donateBtn" class="btn btn-donate" data-i18n="popup_btn_donate">☕ Doar</button>
           <button id="helpBtn" class="btn btn-info" data-i18n="btn_help">❓ Ajuda</button>
           <button id="exportDataBtn" class="btn btn-secondary" data-i18n="btn_export_data">💾 Exportar</button>
           <button id="importDataBtn" class="btn btn-secondary" data-i18n="btn_import_data">📥 Importar</button>
-          <input type="file" id="importFileInput" accept=".json" style="display: none;">
+          <input type="file" id="globalFileInput" accept=".json,.xml" style="display: none;">
         </div>
       </div>
     </header>
 
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="mangas" data-i18n="tab_mangas">Mangás</button>
-      <button class="tab-btn" data-tab="sites" data-i18n="tab_sites">Sites</button>
-      <button class="tab-btn" data-tab="history" data-i18n="tab_history">Histórico</button>
-      <button class="tab-btn" data-tab="stats" data-i18n="tab_stats">Estatísticas</button>
-      <button class="tab-btn" data-tab="settings" data-i18n="tab_settings">Configurações</button>
+    <!-- Floating Navigation Bar with Dynamic Badges -->
+    <nav class="nav-bar">
+      <div class="nav-tabs-container">
+        <button class="nav-tab active" data-tab="mangas">
+          <span class="nav-tab-icon">📚</span>
+          <span data-i18n="tab_mangas">Mangás</span>
+          <span class="nav-tab-badge" id="mangasTabBadge">0</span>
+        </button>
+        <button class="nav-tab" data-tab="sites">
+          <span class="nav-tab-icon">🌐</span>
+          <span data-i18n="tab_sites">Sites</span>
+          <span class="nav-tab-badge" id="sitesTabBadge">0</span>
+        </button>
+        <button class="nav-tab" data-tab="history">
+          <span class="nav-tab-icon">📖</span>
+          <span data-i18n="tab_history">Histórico</span>
+          <span class="nav-tab-badge" id="historyTabBadge">0</span>
+        </button>
+        <button class="nav-tab" data-tab="stats">
+          <span class="nav-tab-icon">📊</span>
+          <span data-i18n="tab_stats">Estatísticas</span>
+        </button>
+        <button class="nav-tab" data-tab="settings">
+          <span class="nav-tab-icon">⚙️</span>
+          <span data-i18n="tab_settings">Configurações</span>
+        </button>
+      </div>
+
+      <div class="nav-quick-controls">
+        <label for="paginationSelect" data-i18n="paginate_show_label">Mostrar:</label>
+        <select id="paginationSelect" class="select-pill">
+          <option value="12">12</option>
+          <option value="24" selected>24</option>
+          <option value="60">60</option>
+          <option value="100">100</option>
+          <option value="all" data-i18n="paginate_all">Todos</option>
+        </select>
+      </div>
     </nav>
 
-    <main class="content">
-      <!-- Tab: Mangás -->
-      <div id="mangasTab" class="tab-content active">
-        <div class="section-header">
-          <h2 data-i18n="mangas_title">Lista de Mangás</h2>
-          <div class="header-actions">
-            <button id="addMangaBtn" class="btn btn-primary" style="padding: 10px 20px; font-size: 14px;" data-i18n="btn_add_manga">➕ Adicionar
-              Mangá</button>
+    <!-- Main Workspace -->
+    <main class="main-workspace">
+      <!-- 1. ABA MANGÁS -->
+      <section id="mangasTab" class="tab-pane active">
+        <!-- Action bar top -->
+        <div class="pane-action-bar">
+          <div class="search-box-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchMangaInput" placeholder="Pesquisar mangás por título ou observação..." data-i18n="search_placeholder">
           </div>
+          <button id="addMangaBtn" class="btn btn-primary btn-glow" data-i18n="btn_add_manga">➕ Adicionar Mangá</button>
         </div>
 
-        <!-- Filtros de Mangás -->
-        <div class="filters-section">
-          <div class="search-box">
-            <input type="text" id="searchMangaInput" placeholder="🔍 Pesquisar por título..." data-i18n="search_placeholder">
-          </div>
-          <div class="filter-group">
-            <label data-i18n="sort_by_status">Status:</label>
-            <select id="statusFilter">
-              <option value="all" data-i18n="filter_status_all">Todos</option>
-              <option value="lendo" data-i18n="filter_status_reading">Lendo</option>
-              <option value="lido" data-i18n="filter_status_read">Lido</option>
-              <option value="vou ler" data-i18n="filter_status_want_to_read">Vou Ler</option>
-              <option value="dropei" data-i18n="filter_status_dropped">Dropei</option>
-            </select>
-          </div>
-          <div class="filter-group">
-            <label data-i18n="sort_by_rating">Avaliação:</label>
-            <select id="ratingFilter">
-              <option value="all" data-i18n="filter_rating_all">Todas</option>
-              <option value="BRABISSIMO" data-i18n="filter_rating_brabissimo">BRABÍSSIMO 🔥 🔥 🔥</option>
-              <option value="brabo" data-i18n="filter_rating_brabo">Brabo 🔥 🔥</option>
-              <option value="brabin" data-i18n="filter_rating_brabin">Brabin 🔥</option>
-              <option value="fraco" data-i18n="filter_rating_fraco">Fraco ❄️</option>
-              <option value="fraquinho" data-i18n="filter_rating_fraquinho">Fraquinho ❄️❄️</option>
-              <option value="fracassado" data-i18n="filter_rating_fracassado">Fracassado ❄️❄️❄️</option>
-            </select>
-          </div>
-          <div class="filter-group">
-            <label data-i18n="history_period_label">Período:</label>
-            <select id="periodFilter">
-              <option value="all" data-i18n="history_period_all">Todos</option>
-              <option value="today" data-i18n="history_period_today">Hoje</option>
-              <option value="week" data-i18n="history_period_week">Última Semana</option>
-              <option value="month" data-i18n="history_period_month">Último Mês</option>
-              <option value="custom" data-i18n="history_period_custom">Personalizado</option>
-            </select>
-          </div>
-          <div class="filter-group date-range" id="dateRangeGroup" style="display: none;">
-            <label data-i18n="date_range_from">De:</label>
-            <input type="date" id="startDateFilter">
-            <label data-i18n="date_range_to">Até:</label>
-            <input type="date" id="endDateFilter">
-          </div>
-          <button id="clearFiltersBtn" class="btn btn-secondary" data-i18n="btn_clear_filters">🗑️ Limpar</button>
-        </div>
-        
-        <div id="mangasSummary" class="items-summary" style="display: flex; gap: 15px; margin-bottom: 20px; font-size: 14px; font-weight: bold; background: rgba(0,0,0,0.2); padding: 10px 15px; border-radius: 8px;">
-          <!-- JS vai popular os contadores -->
-        </div>
-
-        <div class="pagination-controls" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; font-size: 14px; background: rgba(0,0,0,0.1); padding: 10px; border-radius: 6px;">
-          <div class="mangas-pagination-left" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <div class="items-per-page" style="display: flex; align-items: center; gap: 8px;">
-              <label data-i18n="paginate_show_label">Mostrar: </label>
-              <select id="mangasItemsPerPage" class="per-page-select" style="padding: 5px; border-radius: 4px; border: 1px solid #4a5568; background-color: #2d3748; color: white;">
-                <option value="12">12</option>
-                <option value="24">24</option>
-                <option value="60">60</option>
-                <option value="100">100</option>
-                <option value="all" data-i18n="paginate_all">Todos</option>
+        <!-- Filter Chips & Sort Controls -->
+        <div class="filter-toolbar glass-panel">
+          <div class="filter-row">
+            <div class="filter-pill-group">
+              <span class="filter-heading" data-i18n="sort_by_status">Status:</span>
+              <select id="statusFilter" class="select-pill">
+                <option value="all" data-i18n="filter_status_all">Todos os Status</option>
+                <option value="lendo" data-i18n="filter_status_reading">🟢 Lendo</option>
+                <option value="lido" data-i18n="filter_status_read">🔵 Lido</option>
+                <option value="vou ler" data-i18n="filter_status_want_to_read">🟡 Vou Ler</option>
+                <option value="dropei" data-i18n="filter_status_dropped">🔴 Dropei</option>
               </select>
             </div>
-            <div class="manga-sort-controls" style="display: flex; align-items: center; gap: 8px;">
-              <label for="mangasSortBy" data-i18n="sort_by_label">Ordenar:</label>
-              <select id="mangasSortBy" style="padding: 5px; border-radius: 4px; border: 1px solid #4a5568; background-color: #2d3748; color: white;">
-                <option value="readCount" data-i18n="sort_by_read_count">Quantidade de leitura</option>
-                <option value="date" data-i18n="sort_by_date">Data</option>
+
+            <div class="filter-pill-group">
+              <span class="filter-heading" data-i18n="sort_by_rating">Avaliação:</span>
+              <select id="ratingFilter" class="select-pill">
+                <option value="all" data-i18n="filter_rating_all">Todas as Avaliações</option>
+                <option value="BRABISSIMO" data-i18n="filter_rating_brabissimo">BRABÍSSIMO 🔥🔥🔥</option>
+                <option value="brabo" data-i18n="filter_rating_brabo">Brabo 🔥🔥</option>
+                <option value="brabin" data-i18n="filter_rating_brabin">Brabin 🔥</option>
+                <option value="fraco" data-i18n="filter_rating_fraco">Fraco ❄️</option>
+                <option value="fraquinho" data-i18n="filter_rating_fraquinho">Fraquinho ❄️❄️</option>
+                <option value="fracassado" data-i18n="filter_rating_fracassado">Fracassado ❄️❄️❄️</option>
+              </select>
+            </div>
+
+            <div class="filter-pill-group">
+              <span class="filter-heading" data-i18n="history_period_label">Período:</span>
+              <select id="periodFilter" class="select-pill">
+                <option value="all" data-i18n="history_period_all">Todo o Período</option>
+                <option value="today" data-i18n="history_period_today">Hoje</option>
+                <option value="week" data-i18n="history_period_week">Esta Semana</option>
+                <option value="month" data-i18n="history_period_month">Último Mês</option>
+                <option value="custom" data-i18n="history_period_custom">Personalizado</option>
+              </select>
+            </div>
+
+            <div class="filter-pill-group date-range-box" id="dateRangeGroup" style="display: none;">
+              <span class="filter-heading" data-i18n="date_range_from">De:</span>
+              <input type="date" id="startDateFilter" class="date-input">
+              <span class="filter-heading" data-i18n="date_range_to">Até:</span>
+              <input type="date" id="endDateFilter" class="date-input">
+            </div>
+
+            <div class="filter-pill-group sort-group">
+              <span class="filter-heading" data-i18n="sort_by_label">Ordenar:</span>
+              <select id="mangasSortBy" class="select-pill">
+                <option value="readCount" data-i18n="sort_by_read_count">Qtd Leituras</option>
+                <option value="date" data-i18n="sort_by_date">Data Leitura</option>
                 <option value="status" data-i18n="sort_by_status">Status</option>
                 <option value="rating" data-i18n="sort_by_rating">Avaliação</option>
               </select>
-              <select id="mangasSortOrder" style="padding: 5px; border-radius: 4px; border: 1px solid #4a5568; background-color: #2d3748; color: white;">
+              <select id="mangasSortOrder" class="select-pill">
                 <option value="desc" data-i18n="sort_order_desc">Decrescente</option>
                 <option value="asc" data-i18n="sort_order_asc">Crescente</option>
               </select>
             </div>
+
+            <button id="clearFiltersBtn" class="btn btn-secondary btn-icon-only" title="Limpar Filtros" data-i18n="btn_clear_filters">🗑️</button>
           </div>
-          <div class="page-navigation" id="mangasPageNav"></div>
         </div>
 
-        <div id="mangasList" class="mangas-list">
-          <p class="empty-state" data-i18n="empty_mangas_found">Nenhum mangá adicionado ainda. Navegue em sites de mangá para detectar automaticamente ou adicione manualmente.</p>
-        </div>
-      </div>
+        <!-- Summary Counters -->
+        <div id="mangasSummary" class="mangas-summary-row"></div>
 
-      <!-- Tab: Sites -->
-      <div id="sitesTab" class="tab-content">
-        <div class="section-header">
-          <h2 data-i18n="sites_title">Sites de Leitura</h2>
-          <button id="addSiteBtn" class="btn btn-primary" data-i18n="btn_add_site">➕ Adicionar Site</button>
+        <!-- Mangas Grid -->
+        <div id="mangasList" class="mangas-bento-grid"></div>
+        <div id="mangasPagination" class="pagination-container"></div>
+      </section>
+
+      <!-- 2. ABA SITES -->
+      <section id="sitesTab" class="tab-pane">
+        <div class="pane-action-bar">
+          <div class="search-box-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchSiteInput" placeholder="Pesquisar sites por nome, URL ou idioma..." data-i18n="placeholder_search_site">
+          </div>
+          <button id="addSiteBtn" class="btn btn-primary btn-glow" data-i18n="btn_add_site">➕ Adicionar Site</button>
         </div>
-        <div class="sites-filter-bar">
-          <!-- Filtro: Categoria -->
-          <div class="filter-group">
-            <span class="filter-label">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-              <span data-i18n="sites_filter_category_label">Categoria</span>
-            </span>
-            <div class="filter-select-wrapper">
-              <select id="siteCategoryFilter" class="filter-select-premium">
-                <option value="all" data-i18n="sites_filter_all">🌐 Todos</option>
-                <option value="native" data-i18n="sites_filter_native">🎌 Nativos/Oficiais</option>
-                <option value="custom" data-i18n="sites_filter_custom">🏠 Customizados</option>
-                <option value="favorites" data-i18n="sites_filter_favorites">⭐ Favoritos</option>
-              </select>
-              <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+
+        <div class="filter-toolbar glass-panel">
+          <div class="filter-row">
+            <div class="sites-filter-chips">
+              <button class="chip-btn sites-filter-btn active" data-filter="all" data-i18n="sites_filter_all">🌐 Todos</button>
+              <button class="chip-btn sites-filter-btn" data-filter="native" data-i18n="sites_filter_native">🎌 Nativos</button>
+              <button class="chip-btn sites-filter-btn" data-filter="custom" data-i18n="sites_filter_custom">🏠 Customizados</button>
+              <button class="chip-btn sites-filter-btn" data-filter="favorites" data-i18n="sites_filter_favorites">⭐ Favoritos</button>
             </div>
-          </div>
 
-          <div class="filter-divider"></div>
-
-          <!-- Filtro: Idioma -->
-          <div class="filter-group">
-            <span class="filter-label">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              <span data-i18n="filter_lang_label">Idioma</span>
-            </span>
-            <div class="filter-select-wrapper">
-              <select id="siteLanguageFilter" class="filter-select-premium">
+            <div class="filter-pill-group">
+              <span class="filter-heading" data-i18n="filter_lang_label">Idioma:</span>
+              <select id="siteLangFilter" class="select-pill">
                 <option value="all" data-i18n="filter_lang_all">Todos os Idiomas</option>
-                <option value="Português" data-i18n="filter_lang_pt">🇧🇷 Português</option>
-                <option value="Inglês" data-i18n="filter_lang_en">🇺🇸 Inglês</option>
-                <option value="Inglês/Português" data-i18n="filter_lang_en_pt">🇺🇸🇧🇷 Inglês/Português</option>
-                <option value="Espanhol" data-i18n="filter_lang_es">🇪🇸 Espanhol</option>
-                <option value="Vários" data-i18n="filter_lang_various">🌍 Vários</option>
-                <option value="N/A" data-i18n="filter_lang_na">N/A</option>
+                <option value="pt" data-i18n="filter_lang_pt">🇧🇷 Português</option>
+                <option value="en" data-i18n="filter_lang_en">🇺🇸 Inglês</option>
+                <option value="en_pt" data-i18n="filter_lang_en_pt">🇺🇸🇧🇷 Inglês/Português</option>
+                <option value="es" data-i18n="filter_lang_es">🇪🇸 Espanhol</option>
+                <option value="various" data-i18n="filter_lang_various">🌍 Vários</option>
+                <option value="na" data-i18n="filter_lang_na">N/A</option>
               </select>
-              <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
             </div>
           </div>
         </div>
-        
-        <div id="sitesSummary" class="items-summary" style="display: flex; gap: 15px; margin-bottom: 20px; font-size: 14px; font-weight: bold; background: rgba(0,0,0,0.2); padding: 10px 15px; border-radius: 8px;">
-          <!-- JS vai popular os contadores -->
+
+        <div id="sitesList" class="sites-bento-grid"></div>
+        <div id="sitesPagination" class="pagination-container"></div>
+      </section>
+
+      <!-- 3. ABA HISTÓRICO -->
+      <section id="historyTab" class="tab-pane">
+        <div class="pane-action-bar">
+          <h2 class="pane-title" data-i18n="history_title">Histórico de Leitura</h2>
         </div>
 
-        <div class="pagination-controls" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; font-size: 14px; background: rgba(0,0,0,0.1); padding: 10px; border-radius: 6px;">
-          <div class="items-per-page" style="display: flex; align-items: center; gap: 8px;">
-            <label data-i18n="paginate_show_label">Mostrar: </label>
-            <select id="sitesItemsPerPage" class="per-page-select" style="padding: 5px; border-radius: 4px; border: 1px solid #4a5568; background-color: #2d3748; color: white;">
-              <option value="12">12</option>
-              <option value="24">24</option>
-              <option value="60">60</option>
-              <option value="100">100</option>
-              <option value="all" data-i18n="paginate_all">Todos</option>
-            </select>
-          </div>
-          <div class="page-navigation" id="sitesPageNav"></div>
-        </div>
-
-        <div id="sitesList" class="sites-list">
-          <p class="empty-state" data-i18n="empty_sites_found">Nenhum site adicionado. Adicione sites de mangá para começar a rastrear.</p>
-        </div>
-      </div>
-
-      <!-- Tab: Histórico -->
-      <div id="historyTab" class="tab-content">
-        <div class="section-header">
-          <h2 data-i18n="history_title">Histórico de Leitura</h2>
-        </div>
-
-        <!-- Filtros de Histórico -->
-        <div class="filters-section">
-          <div class="filter-group">
-            <label data-i18n="history_period_label">Período:</label>
-            <select id="historyPeriodFilter">
-              <option value="all" data-i18n="history_period_all">Todos</option>
-              <option value="today" data-i18n="history_period_today">Hoje</option>
-              <option value="week" data-i18n="history_period_week">Última Semana</option>
-              <option value="month" data-i18n="history_period_month">Último Mês</option>
-              <option value="custom" data-i18n="history_period_custom">Personalizado</option>
-            </select>
-          </div>
-          <div class="filter-group date-range" id="historyDateRangeGroup" style="display: none;">
-            <label data-i18n="date_range_from">De:</label>
-            <input type="date" id="historyStartDate">
-            <label data-i18n="date_range_to">Até:</label>
-            <input type="date" id="historyEndDate">
-          </div>
-          <button id="clearHistoryFiltersBtn" class="btn btn-secondary" data-i18n="btn_clear_filters">🗑️ Limpar Filtros</button>
-        </div>
-
-        <div class="pagination-controls" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; font-size: 14px; background: rgba(0,0,0,0.1); padding: 10px; border-radius: 6px;">
-          <div class="items-per-page" style="display: flex; align-items: center; gap: 8px;">
-            <label data-i18n="paginate_show_label">Mostrar: </label>
-            <select id="historyItemsPerPage" class="per-page-select" style="padding: 5px; border-radius: 4px; border: 1px solid #4a5568; background-color: #2d3748; color: white;">
-              <option value="12">12</option>
-              <option value="24">24</option>
-              <option value="60">60</option>
-              <option value="100">100</option>
-              <option value="all" data-i18n="paginate_all">Todos</option>
-            </select>
-          </div>
-          <div class="page-navigation" id="historyPageNav"></div>
-        </div>
-
-        <div id="historyList" class="history-list">
-          <p class="empty-state" data-i18n="empty_history_found">Nenhuma leitura registrada ainda.</p>
-        </div>
-      </div>
-
-      <!-- Tab: Estatísticas -->
-      <div id="statsTab" class="tab-content">
-        <div class="section-header">
-          <h2 data-i18n="stats_title">Estatísticas de Leitura</h2>
-          <div style="display: flex; gap: 10px; align-items: center;">
-            <div style="display: flex; align-items: center; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); border-radius: 8px; padding: 2px 8px; gap: 4px;">
-              <select id="statsExportFormat" style="background: transparent; border: none; color: white; outline: none; font-size: 13px; cursor: pointer; padding: 6px 4px; width: auto;">
-                <option value="json" selected>JSON</option>
-                <option value="csv" data-i18n="stats_export_format_csv">Excel / Google Sheets (CSV)</option>
+        <div class="filter-toolbar glass-panel">
+          <div class="filter-row">
+            <div class="filter-pill-group">
+              <span class="filter-heading" data-i18n="history_period_label">Período:</span>
+              <select id="historyPeriodFilter" class="select-pill">
+                <option value="all" data-i18n="history_period_all">Todo o Período</option>
+                <option value="today" data-i18n="history_period_today">Hoje</option>
+                <option value="week" data-i18n="history_period_week">Esta Semana</option>
+                <option value="month" data-i18n="history_period_month">Último Mês</option>
+                <option value="custom" data-i18n="history_period_custom">Personalizado</option>
               </select>
-              <button id="exportStatsJsonBtn" class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px; border: none; background: rgba(255, 255, 255, 0.05);" data-i18n="btn_export_stats_action">📊 Exportar</button>
             </div>
-            <button id="exportStatsCardBtn" class="btn btn-premium" data-i18n="btn_export_stats_card">✨ Exportar Manga Tracker Card</button>
+
+            <div class="filter-pill-group date-range-box" id="historyDateRangeGroup" style="display: none;">
+              <span class="filter-heading" data-i18n="date_range_from">De:</span>
+              <input type="date" id="historyStartDateFilter" class="date-input">
+              <span class="filter-heading" data-i18n="date_range_to">Até:</span>
+              <input type="date" id="historyEndDateFilter" class="date-input">
+            </div>
+
+            <button id="clearHistoryFiltersBtn" class="btn btn-secondary btn-icon-only" title="Limpar Filtros" data-i18n="btn_clear_filters">🗑️</button>
           </div>
         </div>
 
-        <div class="stats-summary-grid">
-          <div class="stats-big-card">
-            <span class="stats-card-label" data-i18n="stats_card_mangas_total">Total de Mangás</span>
-            <span class="stats-card-value" id="totalMangasCount">0</span>
-          </div>
-          <div class="stats-big-card">
-            <span class="stats-card-label" data-i18n="stats_card_reads_today">Lidos Hoje</span>
-            <span class="stats-card-value" id="todayReadsCount">0</span>
-          </div>
-          <div class="stats-big-card">
-            <span class="stats-card-label" data-i18n="stats_card_reads_week">Lidos Esta Semana</span>
-            <span class="stats-card-value" id="weekReadsCount">0</span>
-          </div>
-          <div class="stats-big-card">
-            <span class="stats-card-label" data-i18n="stats_card_reads_total">Total de Leituras</span>
-            <span class="stats-card-value" id="totalReadsCount">0</span>
+        <div id="historyList" class="history-timeline-container"></div>
+        <div id="historyPagination" class="pagination-container"></div>
+      </section>
+
+      <!-- 4. ABA ESTATÍSTICAS -->
+      <section id="statsTab" class="tab-pane">
+        <div class="pane-action-bar">
+          <h2 class="pane-title" data-i18n="stats_title">Estatísticas & Centro de Comando</h2>
+          <div class="stats-export-actions">
+            <button id="exportStatsCsvBtn" class="btn btn-secondary" data-i18n="stats_export_format_csv">📊 CSV</button>
+            <button id="exportStatsMdBtn" class="btn btn-secondary" data-i18n="stats_export_format_md">📝 Obsidian (.md)</button>
+            <button id="exportStatsCardBtn" class="btn btn-premium" data-i18n="btn_export_stats_card">✨ Gerar Card</button>
           </div>
         </div>
 
-        <div class="stats-secondary-info"
-          style="margin-top: 30px; display: grid; gap: 30px; grid-template-columns: 1fr 1fr;">
-          <div class="stats-box">
-            <h3 data-i18n="stats_patentes_history">Histórico de Patentes Semanais</h3>
-            <div id="weeklyHistoryList" class="weekly-history-list" style="max-height: 400px; overflow-y: auto; padding-right: 5px;">
-              <!-- JS will populate this -->
+        <!-- 5 Big Bento KPI Cards -->
+        <div class="kpi-bento-grid">
+          <div class="kpi-card glass-panel">
+            <div class="kpi-icon-glow">📚</div>
+            <div class="kpi-content">
+              <span class="kpi-label" data-i18n="stats_card_mangas_total">Total de Mangás</span>
+              <span class="kpi-value" id="totalMangasStat">0</span>
             </div>
-            <p class="comparison-note" style="margin-top: 15px;" data-i18n="stats_patentes_note">Suas patentes conquistadas semana a semana (Segunda a Domingo).</p>
           </div>
-
-          <div class="stats-box ranking-box">
-            <h3 data-i18n="stats_top_mangas">Top 10 Mangás Mais Lidos</h3>
-            <div id="topMangasRanking" class="ranking-list">
-              <!-- JS will populate this -->
+          <div class="kpi-card glass-panel">
+            <div class="kpi-icon-glow">⚡</div>
+            <div class="kpi-content">
+              <span class="kpi-label" data-i18n="stats_card_reads_today">Lidos Hoje</span>
+              <span class="kpi-value" id="readsTodayStat">0</span>
+            </div>
+          </div>
+          <div class="kpi-card glass-panel">
+            <div class="kpi-icon-glow">📅</div>
+            <div class="kpi-content">
+              <span class="kpi-label" data-i18n="stats_card_reads_week">Esta Semana</span>
+              <span class="kpi-value" id="readsThisWeekStat">0</span>
+            </div>
+          </div>
+          <div class="kpi-card glass-panel">
+            <div class="kpi-icon-glow">📖</div>
+            <div class="kpi-content">
+              <span class="kpi-label" data-i18n="stats_card_reads_total">Total Leituras</span>
+              <span class="kpi-value" id="totalReadsStat">0</span>
+            </div>
+          </div>
+          <div class="kpi-card glass-panel kpi-xp-highlight" id="viewPatentesBtn" style="cursor: pointer;" title="Ver Hierarquia de Patentes">
+            <div class="kpi-icon-glow">🎖️</div>
+            <div class="kpi-content">
+              <span class="kpi-label" data-i18n="stats_card_xp_total">XP Total & Patente</span>
+              <span class="kpi-value" id="totalXpStat">0</span>
             </div>
           </div>
         </div>
 
-        <!-- Container do Gráfico de Evolução de Leituras -->
-        <div class="stats-box" style="margin-top: 30px; width: 100%;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
-            <h3 id="chartTitle" data-i18n="stats_reads_evolution">Evolução de Leituras</h3>
-            <select id="chartPeriodSelect" style="background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); color: white; border-radius: 8px; padding: 6px 12px; font-size: 13px; outline: none; cursor: pointer; font-family: 'Outfit', sans-serif;">
-              <option value="7days" data-i18n="chart_period_7days">Últimos 7 dias</option>
-              <option value="14days" data-i18n="chart_period_14days">Últimos 14 dias</option>
-              <option value="12weeks" selected data-i18n="chart_period_12weeks">Últimas 12 semanas</option>
-              <option value="6months" data-i18n="chart_period_6months">Últimos 6 meses</option>
-              <option value="12months" data-i18n="chart_period_12months">Últimos 12 meses</option>
+        <!-- High-DPI Canvas Chart Container -->
+        <div class="chart-panel glass-panel">
+          <div class="chart-header">
+            <div>
+              <h3 data-i18n="stats_reads_evolution">Evolução Temporal de Leituras</h3>
+              <p class="chart-subtitle" data-i18n="stats_reads_evolution_desc">Acompanhe seu progresso ao longo dos dias, semanas, meses e anos.</p>
+            </div>
+            <div class="chart-controls-group">
+              <select id="chartGranularitySelect" class="select-pill" title="Agrupar leituras por">
+                <option value="day" data-i18n="chart_granularity_day">📅 Dia</option>
+                <option value="week" selected data-i18n="chart_granularity_week">🗓️ Semana</option>
+                <option value="month" data-i18n="chart_granularity_month">📆 Mês</option>
+                <option value="year" data-i18n="chart_granularity_year">📊 Ano</option>
+              </select>
+
+              <div class="chart-slider-wrapper">
+                <span id="chartRangeBadge" class="chart-range-badge">12 semanas</span>
+                <input type="range" id="chartRangeSlider" class="chart-range-slider" min="1" max="60" value="12" step="1">
+              </div>
+            </div>
+          </div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="weeklyChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Two Columns: Top 10 + Weekly XP Accordion -->
+        <div class="stats-split-grid">
+          <div class="stats-panel glass-panel">
+            <h3 class="panel-title" data-i18n="stats_top_mangas">🏆 Top 10 Mangás Mais Lidos</h3>
+            <div id="topMangasList" class="ranking-podium-list"></div>
+          </div>
+          <div class="stats-panel glass-panel">
+            <h3 class="panel-title" data-i18n="stats_patentes_history">🎖️ Histórico Semanal de XP</h3>
+            <p class="panel-subtitle" data-i18n="stats_patentes_note">Pontos de XP conquistados semana a semana (Segunda a Domingo).</p>
+            <div id="weeklyXpList" class="weekly-accordion-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. ABA CONFIGURAÇÕES -->
+      <section id="settingsTab" class="tab-pane">
+        <div class="pane-action-bar">
+          <h2 class="pane-title" data-i18n="settings_title">Configurações do Sistema</h2>
+        </div>
+
+        <div class="settings-bento-grid">
+          <!-- Detecção Automática -->
+          <div class="settings-card glass-panel">
+            <div class="settings-card-header">
+              <div>
+                <h3 data-i18n="settings_auto_detect">Detecção Automática</h3>
+                <p class="settings-card-desc" data-i18n="settings_auto_detect_desc">Detecta automaticamente quando você visita páginas de mangás compatíveis.</p>
+              </div>
+              <label class="switch-toggle">
+                <input type="checkbox" id="autoDetectToggle" checked>
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Perfil do Leitor -->
+          <div class="settings-card glass-panel">
+            <h3 data-i18n="settings_profile_header">Perfil do Leitor</h3>
+            <p class="settings-card-desc" data-i18n="settings_profile_desc">Personalize o seu nick para aparecer nos seus Cards Super Trunfo.</p>
+            <div class="profile-input-wrapper">
+              <input type="text" id="profileNicknameInput" class="text-input" placeholder="Digite seu apelido..." data-i18n="settings_nickname_placeholder">
+              <button id="saveProfileBtn" class="btn btn-primary" data-i18n="settings_btn_save_profile">Salvar</button>
+            </div>
+          </div>
+
+          <!-- Limite do Histórico -->
+          <div class="settings-card glass-panel">
+            <h3 data-i18n="settings_history_limit_label">Limite do Histórico Local</h3>
+            <p class="settings-card-desc" data-i18n="settings_history_limit_desc">Escolha quantos registros manter no banco local. O histórico alimenta o cálculo do XP.</p>
+            <select id="historyLimitSelect" class="select-pill full-width-select">
+              <option value="1000" data-i18n="settings_history_limit_1000">1.000 registros</option>
+              <option value="5000" selected data-i18n="settings_history_limit_5000">5.000 registros (Recomendado)</option>
+              <option value="10000" data-i18n="settings_history_limit_10000">10.000 registros</option>
+              <option value="unlimited" data-i18n="settings_history_limit_unlimited">Ilimitado (Sem corte)</option>
             </select>
           </div>
-          <p class="comparison-note" style="margin-bottom: 20px;" id="chartDesc" data-i18n="stats_reads_evolution_desc">Acompanhe o seu progresso de leitura ao longo do tempo.</p>
-          <div style="width: 100%; height: 350px; position: relative;">
-            <canvas id="weeklyReadsChart" style="width: 100%; height: 100%; cursor: pointer;"></canvas>
-          </div>
-        </div>
-      </div>
 
-      <!-- Tab: Configurações -->
-      <div id="settingsTab" class="tab-content">
-        <div class="section-header">
-          <h2 data-i18n="settings_title">Configurações</h2>
-        </div>
-        <div class="settings-container">
-          <div class="setting-item">
-            <label>
-              <input type="checkbox" id="autoDetectCheckbox" checked>
-              <span data-i18n="settings_auto_detect">Detecção Automática de Mangás</span>
-            </label>
-            <p class="setting-description" data-i18n="settings_auto_detect_desc">Detecta automaticamente quando você visita páginas de mangá</p>
-          </div>
-
-          <div class="setting-item">
+          <!-- Paginação Padrão -->
+          <div class="settings-card glass-panel">
             <h3 data-i18n="settings_paginate_default">Paginação Padrão</h3>
-            <p class="setting-description" style="margin-bottom: 8px;" data-i18n="settings_paginate_default_desc">Defina a quantidade padrão de itens exibidos por página nas listas.</p>
-            <select id="defaultItemsPerPage" style="width: 100%; max-width: 300px; padding: 10px; border-radius: 6px; border: 1px solid #4a5568; background-color: #2d3748; color: white;">
-              <option value="12" data-i18n="settings_paginate_12">12 itens</option>
-              <option value="24" selected data-i18n="settings_paginate_24">24 itens</option>
-              <option value="60" data-i18n="settings_paginate_60">60 itens</option>
-              <option value="100" data-i18n="settings_paginate_100">100 itens</option>
-              <option value="all" data-i18n="settings_paginate_show_all">Mostrar Todos</option>
+            <p class="settings-card-desc" data-i18n="settings_paginate_default_desc">Quantidade de itens exibidos por padrão nas listagens.</p>
+            <select id="defaultPaginationSelect" class="select-pill full-width-select">
+              <option value="12" data-i18n="settings_paginate_12">12 itens por página</option>
+              <option value="24" selected data-i18n="settings_paginate_24">24 itens por página</option>
+              <option value="60" data-i18n="settings_paginate_60">60 itens por página</option>
+              <option value="100" data-i18n="settings_paginate_100">100 itens por página</option>
+              <option value="all" data-i18n="settings_paginate_show_all">Mostrar Todos de uma vez</option>
             </select>
           </div>
 
-          <div class="setting-item">
-            <h3 data-i18n="settings_profile_header">Nick/Apelido</h3>
-            <p class="setting-description" style="margin-bottom: 8px;" data-i18n="settings_profile_desc">Defina seu nick para usar automaticamente no Manga Tracker Card.</p>
-            <input type="text" id="nicknameInput" placeholder="Ex: ZiggPony" style="width: 100%; max-width: 300px; padding: 10px; border-radius: 6px; border: 1px solid #4a5568; background-color: #2d3748; color: white;" data-i18n="settings_nickname_placeholder">
+          <!-- Ranking Comunitário & Identidade -->
+          <div class="settings-card glass-panel span-two-cols">
+            <h3>🌐 Ranking Comunitário & Identidade</h3>
+            <p class="settings-card-desc">Sua Tag ID única permite publicar seu progresso semanal no ranking público e manter seu histórico mesmo ao trocar de navegador ou formatar o PC.</p>
+            <div class="mount-box" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <div>
+                <span style="font-size: 11.5px; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Seu Tag ID Atual:</span>
+                <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+                  <code id="settingsTagIdDisplay" style="font-size: 15px; font-weight: 800; color: var(--primary-cyan); background: rgba(0,210,255,0.1); padding: 4px 12px; border-radius: var(--radius-pill); border: 1px solid rgba(0,210,255,0.3);">#Carregando...</code>
+                  <button id="copyTagIdBtn" class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;">📋 Copiar ID</button>
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button id="settingsShareRankingBtn" class="btn btn-primary">🌐 Compartilhar no Ranking</button>
+                <button id="importTagIdBtn" class="btn btn-secondary">✏️ Inserir ID Existente</button>
+                <button id="generateNewTagIdBtn" class="btn btn-secondary">🎲 Gerar Novo ID</button>
+              </div>
+            </div>
           </div>
 
-          <div class="setting-item">
-            <h3 data-i18n="settings_storage_header">Backup e Exportação</h3>
-            <div id="fileInfo" class="file-info" style="margin-bottom: 12px;">
-              <p id="currentFileName" data-i18n="settings_file_mounted_default">Banco de dados Local: Nenhum arquivo Persistente Montado</p>
-              <button id="selectFileBtn" class="btn btn-primary"
-                title="Ativa salvamento automático e constante em um arquivo" data-i18n="settings_btn_select_file">📁 Montar Arquivo Contínuo</button>
+          <!-- Backup & Armazenamento Externo -->
+          <div class="settings-card glass-panel span-two-cols">
+            <h3 data-i18n="settings_storage_header">Armazenamento & Backups</h3>
+            <p class="settings-card-desc" data-i18n="settings_storage_desc">Monte um arquivo JSON contínuo ou faça backups avulsos dos seus dados:</p>
+            <div class="mount-box">
+              <span id="mountedFileName" class="mount-file-text" data-i18n="settings_file_mounted_default">Banco de dados Local: Nenhum arquivo Persistente Montado</span>
+              <button id="selectFileBtn" class="btn btn-secondary" data-i18n="settings_btn_select_file">📁 Montar Arquivo JSON Contínuo</button>
             </div>
-            <div style="border-top: 1px solid #ddd; margin: 16px 0;"></div>
-            <p style="font-size: 13px; color: #555; margin-bottom: 12px;" data-i18n="settings_storage_manual_desc">Ou faça backup manual avulso dos seus dados:</p>
-            <div class="button-group" style="display: flex; gap: 10px;">
+            <div class="backup-actions-grid">
               <button id="exportJsonBtn" class="btn btn-secondary" data-i18n="settings_btn_export_json">⬇️ Exportar JSON</button>
               <button id="exportXmlBtn" class="btn btn-secondary" data-i18n="settings_btn_export_xml">⬇️ Exportar XML</button>
-            </div>
-            <p id="exportSizesInfo" class="setting-description" style="margin-top: 8px;">Tamanho estimado: JSON -- | XML --</p>
-
-            <div style="margin-top: 16px;">
-              <input type="file" id="importBackupInput" accept=".json,.xml" style="display: none;">
-              <button id="importBackupBtn" class="btn btn-info" data-i18n="settings_btn_restore_backup">⬆️ Restaurar Backup (.json ou .xml)</button>
+              <button id="exportMdBtn" class="btn btn-secondary" data-i18n="settings_btn_export_md">⬇️ Exportar Markdown (.md)</button>
+              <button id="restoreBackupBtn" class="btn btn-info" data-i18n="settings_btn_restore_backup">⬆️ Restaurar Backup</button>
+              <input type="file" id="backupFileInput" accept=".json,.xml" style="display: none;">
             </div>
           </div>
 
-          <div class="setting-item donation-box">
-            <p data-i18n="settings_donation_desc">Se você usa o MangaTracker, considere doar via PayPal para apoiar melhorias e manutenção.</p>
-            <button id="donatePixBtn" class="btn btn-donate" data-i18n="popup_btn_donate">Doar via PayPal</button>
-          </div>
-
-          <div class="setting-item danger-zone">
-            <h3 data-i18n="settings_danger_zone">Zona de Perigo</h3>
-            <button id="clearAllDataBtn" class="btn btn-danger" data-i18n="settings_btn_clear_data">🗑️ Limpar Todos os Dados</button>
-            <p class="setting-description" data-i18n="settings_danger_zone_desc">Remove todos os mangás, sites e histórico (irreversível)</p>
+          <!-- Zona de Perigo -->
+          <div class="settings-card glass-panel danger-zone-card span-two-cols">
+            <h3 data-i18n="settings_danger_zone">⚠️ Zona de Perigo</h3>
+            <p class="settings-card-desc" data-i18n="settings_danger_zone_desc">Limpar todos os dados remove permanentemente sua biblioteca, sites e histórico de leitura deste navegador.</p>
+            <button id="clearDataBtn" class="btn btn-danger" data-i18n="settings_btn_clear_data">🗑️ Limpar Todos os Dados</button>
           </div>
         </div>
-      </div>
+      </section>
     </main>
+
+    <!-- Footer -->
     <footer class="app-footer">
-      <p>Nunca mais perca tempo organizando seus mangas favoritos!</p>
-      <div style="font-size: 0.75em; margin-top: 8px; line-height: 1.4;">
-        <p data-i18n="popup_check_updates_at">confira atualizações em:</p>
-        <p><a href="https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR" target="_blank" style="color: #63b3ed; text-decoration: none; word-break: break-all; font-weight: bold;">🛍️ Chrome Web Store (Oficial)</a></p>
-        <p><a href="https://github.com/CriaTattoo/manga_tracker_extension" target="_blank" style="color: #63b3ed; text-decoration: none; word-break: break-all;">https://github.com/CriaTattoo/manga_tracker_extension</a></p>
-        <p><a href="https://sites.google.com/view/mangatrackerext" target="_blank" style="color: #63b3ed; text-decoration: none; word-break: break-all;">https://sites.google.com/view/mangatrackerext</a></p>
+      <div class="footer-content">
+        <p>Manga Tracker — Diário e Biblioteca Pessoal de Mangás • Versão 6.0.0</p>
+        <div class="footer-links">
+          <a href="https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR" target="_blank" class="store-badge">🛍️ Chrome Web Store (Oficial)</a>
+          <a href="https://criatattoo.com.br/manga_tracker/ranking.html" target="_blank">🏆 Ranking Comunitário</a>
+          <a href="https://github.com/CriaTattoo/manga_tracker_extension" target="_blank">GitHub</a>
+          <a href="https://criatattoo.com.br/manga_tracker/index.html" target="_blank">🌐 Site Oficial</a>
+        </div>
       </div>
     </footer>
   </div>
 
-  <!-- Modal: Adicionar Site -->
-  <div id="addSiteModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 data-i18n="modal_add_site_title">Adicionar Site de Leitura</h2>
-        <button class="close-btn">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label data-i18n="modal_site_name_label">Nome do Site</label>
-          <input type="text" id="siteNameInput" placeholder="Ex: MangaLivre" data-i18n="placeholder_site_name">
-        </div>
-        <div class="form-group">
-          <label data-i18n="modal_site_url_label">URL do Site</label>
-          <input type="url" id="siteUrlInput" placeholder="https://mangalivre.to">
-        </div>
-        <div class="form-group">
-          <label data-i18n="modal_site_pattern_label">Padrão de URL de Mangá (opcional)</label>
-          <input type="text" id="sitePatternInput" placeholder="Ex: /manga/">
-          <p class="help-text" data-i18n="modal_site_pattern_desc">Padrão para identificar páginas de mangá neste site</p>
-        </div>
-        <div class="form-group">
-          <label data-i18n="modal_site_language_label">Idioma de Leitura</label>
-          <input type="text" id="siteLanguageInput" placeholder="Ex: Português, Inglês..." data-i18n="placeholder_site_language">
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button id="cancelSiteBtn" class="btn btn-secondary" data-i18n="modal_btn_cancel">Cancelar</button>
-        <button id="saveSiteBtn" class="btn btn-primary" data-i18n="modal_btn_save">Salvar</button>
-      </div>
-    </div>
-  </div>
+  <!-- Notification Toast -->
+  <div id="notification" class="notification-toast"></div>
 
-  <!-- Modal: Adicionar Mangá Manualmente -->
-  <div id="addMangaModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
+  <!-- MODAIS -->
+
+  <!-- Modal: Adicionar Mangá -->
+  <div id="addMangaModal" class="modal-backdrop">
+    <div class="modal-window glass-panel">
+      <div class="modal-window-header">
         <h2 data-i18n="modal_add_manga_title">Adicionar Mangá Manualmente</h2>
-        <button class="close-btn">&times;</button>
+        <button class="modal-close-btn" onclick="MangaManager.closeModal(document.getElementById('addMangaModal'))">&times;</button>
       </div>
-      <div class="modal-body">
-        <div class="form-group">
+      <div class="modal-window-body">
+        <div class="form-row">
           <label data-i18n="modal_manga_title_label">Título do Mangá</label>
-          <input type="text" id="mangaTitleInput" placeholder="Ex: One Piece">
+          <input type="text" id="mangaTitleInput" class="text-input" placeholder="Ex: Solo Leveling">
         </div>
-        <div class="form-group">
+        <div class="form-row">
           <label data-i18n="modal_manga_sites_label">Canais de Leitura (Sites & Links)</label>
-          <div id="addMangaSitesContainer" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;">
-            <!-- Linhas de sites serão adicionadas dinamicamente via JS -->
-          </div>
-          <button type="button" id="addMangaAddSiteRowBtn" class="btn btn-secondary" style="width: 100%; justify-content: center; font-size: 13px; padding: 6px 12px; border-style: dashed; background: rgba(255,255,255,0.02);" data-i18n="modal_btn_add_site_row">
-            ➕ Adicionar outro Canal de Leitura
-          </button>
+          <div id="addMangaSitesContainer" class="site-channels-list"></div>
+          <button type="button" id="addMangaAddSiteRowBtn" class="btn btn-secondary dashed-btn" data-i18n="modal_btn_add_site_row">➕ Adicionar outro Canal</button>
         </div>
-        <div class="form-group">
-          <label data-i18n="sort_by_status">Status</label>
-          <select id="mangaStatusSelect">
-            <option value="lendo" data-i18n="filter_status_reading">Lendo</option>
-            <option value="lido" data-i18n="filter_status_read">Lido</option>
-            <option value="vou ler" data-i18n="filter_status_want_to_read">Vou Ler</option>
-            <option value="dropei" data-i18n="filter_status_dropped">Dropei</option>
+        <div class="form-row">
+          <label data-i18n="modal_manga_status_label">Status</label>
+          <select id="mangaStatusSelect" class="select-pill full-width-select">
+            <option value="lendo" data-i18n="filter_status_reading">🟢 Lendo</option>
+            <option value="lido" data-i18n="filter_status_read">🔵 Lido</option>
+            <option value="vou ler" data-i18n="filter_status_want_to_read">🟡 Vou Ler</option>
+            <option value="dropei" data-i18n="filter_status_dropped">🔴 Dropei</option>
           </select>
         </div>
-        <div class="form-group">
-          <label data-i18n="sort_by_rating">Avaliação</label>
-          <select id="mangaRatingSelect">
+        <div class="form-row">
+          <label data-i18n="modal_manga_rating_label">Avaliação</label>
+          <select id="mangaRatingSelect" class="select-pill full-width-select">
             <option value="" data-i18n="filter_rating_none">Sem avaliação</option>
-            <option value="BRABISSIMO" data-i18n="filter_rating_brabissimo">BRABÍSSIMO 🔥 🔥 🔥</option>
-            <option value="brabo" data-i18n="filter_rating_brabo">Brabo 🔥 🔥</option>
+            <option value="BRABISSIMO" data-i18n="filter_rating_brabissimo">BRABÍSSIMO 🔥🔥🔥</option>
+            <option value="brabo" data-i18n="filter_rating_brabo">Brabo 🔥🔥</option>
             <option value="brabin" data-i18n="filter_rating_brabin">Brabin 🔥</option>
             <option value="fraco" data-i18n="filter_rating_fraco">Fraco ❄️</option>
             <option value="fraquinho" data-i18n="filter_rating_fraquinho">Fraquinho ❄️❄️</option>
@@ -512,171 +544,203 @@
           </select>
         </div>
       </div>
-      <div class="modal-footer">
+      <div class="modal-window-footer">
         <button id="cancelMangaBtn" class="btn btn-secondary" data-i18n="modal_btn_cancel">Cancelar</button>
-        <button id="saveMangaBtn" class="btn btn-primary" data-i18n="modal_btn_save">Salvar</button>
+        <button id="saveMangaBtn" class="btn btn-primary btn-glow" data-i18n="modal_btn_save">Salvar Mangá</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Editar Título do Mangá -->
-  <div id="editTitleModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
+  <!-- Modal: Editar Mangá -->
+  <div id="editTitleModal" class="modal-backdrop">
+    <div class="modal-window glass-panel">
+      <div class="modal-window-header">
         <h2 data-i18n="modal_edit_manga_title">Editar Detalhes do Mangá</h2>
-        <button class="close-btn">&times;</button>
+        <button class="modal-close-btn" onclick="MangaManager.closeModal(document.getElementById('editTitleModal'))">&times;</button>
       </div>
-      <div class="modal-body">
-        <div class="form-group">
+      <div class="modal-window-body">
+        <div class="form-row">
           <label data-i18n="modal_manga_title_label">Título do Mangá</label>
-          <input type="text" id="editTitleInput" placeholder="Ex: Urek Mazino">
+          <input type="text" id="editTitleInput" class="text-input" placeholder="Ex: Solo Leveling">
         </div>
-        <div class="form-group">
+        <div class="form-row">
           <label data-i18n="modal_manga_obs_label">Observação Curta (Máx 50 caracteres)</label>
-          <input type="text" id="editObsInput" maxlength="50" placeholder="Ex: Favorito, Ler aos Finais de Semana...">
+          <input type="text" id="editObsInput" class="text-input" maxlength="50" placeholder="Ex: Favorito, ler nos fins de semana...">
         </div>
-        <div class="form-group">
-          <label data-i18n="sort_by_status">Status</label>
-          <select id="editStatusSelect">
-            <option value="lendo" data-i18n="filter_status_reading">Lendo</option>
-            <option value="lido" data-i18n="filter_status_read">Lido</option>
-            <option value="vou ler" data-i18n="filter_status_want_to_read">Vou Ler</option>
-            <option value="dropei" data-i18n="filter_status_dropped">Dropei</option>
+        <div class="form-row">
+          <label data-i18n="modal_manga_status_label">Status</label>
+          <select id="editStatusSelect" class="select-pill full-width-select">
+            <option value="lendo" data-i18n="filter_status_reading">🟢 Lendo</option>
+            <option value="lido" data-i18n="filter_status_read">🔵 Lido</option>
+            <option value="vou ler" data-i18n="filter_status_want_to_read">🟡 Vou Ler</option>
+            <option value="dropei" data-i18n="filter_status_dropped">🔴 Dropei</option>
           </select>
         </div>
-        <div class="form-group">
-          <label data-i18n="sort_by_rating">Avaliação</label>
-          <select id="editRatingSelect">
+        <div class="form-row">
+          <label data-i18n="modal_manga_rating_label">Avaliação</label>
+          <select id="editRatingSelect" class="select-pill full-width-select">
             <option value="" data-i18n="filter_rating_none">Sem avaliação</option>
-            <option value="BRABISSIMO" data-i18n="filter_rating_brabissimo">BRABÍSSIMO 🔥 🔥 🔥</option>
-            <option value="brabo" data-i18n="filter_rating_brabo">Brabo 🔥 🔥</option>
+            <option value="BRABISSIMO" data-i18n="filter_rating_brabissimo">BRABÍSSIMO 🔥🔥🔥</option>
+            <option value="brabo" data-i18n="filter_rating_brabo">Brabo 🔥🔥</option>
             <option value="brabin" data-i18n="filter_rating_brabin">Brabin 🔥</option>
             <option value="fraco" data-i18n="filter_rating_fraco">Fraco ❄️</option>
             <option value="fraquinho" data-i18n="filter_rating_fraquinho">Fraquinho ❄️❄️</option>
             <option value="fracassado" data-i18n="filter_rating_fracassado">Fracassado ❄️❄️❄️</option>
           </select>
         </div>
-        <div class="form-group">
+        <div class="form-row">
           <label data-i18n="modal_manga_sites_label">Canais de Leitura (Sites & Links)</label>
-          <div id="editMangaSitesContainer" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;">
-            <!-- Linhas de sites serão adicionadas dinamicamente via JS -->
-          </div>
-          <button type="button" id="editMangaAddSiteRowBtn" class="btn btn-secondary" style="width: 100%; justify-content: center; font-size: 13px; padding: 6px 12px; border-style: dashed; background: rgba(255,255,255,0.02);" data-i18n="modal_btn_add_site_row">
-            ➕ Adicionar outro Canal de Leitura
-          </button>
+          <div id="editMangaSitesContainer" class="site-channels-list"></div>
+          <button type="button" id="editMangaAddSiteRowBtn" class="btn btn-secondary dashed-btn" data-i18n="modal_btn_add_site_row">➕ Adicionar outro Canal</button>
         </div>
       </div>
-      <div class="modal-footer">
+      <div class="modal-window-footer">
         <button id="cancelTitleBtn" class="btn btn-secondary" data-i18n="modal_btn_cancel">Cancelar</button>
-        <button id="saveTitleBtn" class="btn btn-primary" data-i18n="modal_btn_save">Salvar</button>
+        <button id="saveTitleBtn" class="btn btn-primary btn-glow" data-i18n="modal_btn_save">Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Adicionar Site -->
+  <div id="addSiteModal" class="modal-backdrop">
+    <div class="modal-window glass-panel">
+      <div class="modal-window-header">
+        <h2 data-i18n="modal_add_site_title">Adicionar Site de Leitura</h2>
+        <button class="modal-close-btn" onclick="MangaManager.closeModal(document.getElementById('addSiteModal'))">&times;</button>
+      </div>
+      <div class="modal-window-body">
+        <div class="form-row">
+          <label data-i18n="modal_site_name_label">Nome do Site</label>
+          <input type="text" id="siteNameInput" class="text-input" placeholder="Ex: MangaLivre" data-i18n="placeholder_site_name">
+        </div>
+        <div class="form-row">
+          <label data-i18n="modal_site_url_label">URL Base do Site</label>
+          <input type="url" id="siteUrlInput" class="text-input" placeholder="https://mangalivre.net">
+        </div>
+        <div class="form-row">
+          <label data-i18n="modal_site_pattern_label">Padrão de URL de Mangá (opcional)</label>
+          <input type="text" id="sitePatternInput" class="text-input" placeholder="Ex: /manga/">
+          <p class="help-hint" data-i18n="modal_site_pattern_desc">Padrão para identificar páginas de mangá neste site</p>
+        </div>
+        <div class="form-row">
+          <label data-i18n="modal_site_language_label">Idioma de Leitura</label>
+          <input type="text" id="siteLanguageInput" class="text-input" placeholder="Ex: Português, Inglês..." data-i18n="placeholder_site_language">
+        </div>
+      </div>
+      <div class="modal-window-footer">
+        <button id="cancelSiteBtn" class="btn btn-secondary" data-i18n="modal_btn_cancel">Cancelar</button>
+        <button id="saveSiteBtn" class="btn btn-primary btn-glow" data-i18n="modal_btn_save">Salvar Site</button>
       </div>
     </div>
   </div>
 
   <!-- Modal: Ajuda -->
-  <div id="helpModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 data-i18n="modal_help_title">❓ Como Usar o Gerenciador de Mangás</h2>
-        <button class="close-btn">&times;</button>
+  <div id="helpModal" class="modal-backdrop">
+    <div class="modal-window glass-panel">
+      <div class="modal-window-header">
+        <h2 data-i18n="modal_help_title">❓ Guia do Manga Tracker</h2>
+        <button class="modal-close-btn" onclick="MangaManager.closeModal(document.getElementById('helpModal'))">&times;</button>
       </div>
-      <div class="modal-body">
+      <div class="modal-window-body">
         <h3 data-i18n="modal_help_tab_mangas">📚 Aba Mangás</h3>
-        <p data-i18n="modal_help_tab_mangas_desc">Visualize todos os seus mangás cadastrados. Use o botão "Adicionar Mangá" para incluir novos títulos manualmente.</p>
+        <p data-i18n="modal_help_tab_mangas_desc">Visualize seus mangás cadastrados. Use o botão "Adicionar Mangá" para incluir títulos manualmente ou deixe o detector automático encontrá-los.</p>
 
         <h3 data-i18n="modal_help_tab_sites">🌐 Aba Sites</h3>
-        <p data-i18n="modal_help_tab_sites_desc">Gerencie os sites de leitura suportados. Adicione novos sites para ter controle de onde ler suas obras favoritas. E ele detecatar automaticamente que você está em um mangá.</p>
+        <p data-i18n="modal_help_tab_sites_desc">Gerencie os sites de leitura suportados. Adicione novos sites para controlar de onde lê suas obras.</p>
 
         <h3 data-i18n="modal_help_tab_history">📖 Aba Histórico</h3>
-        <p data-i18n="modal_help_tab_history_desc">Acompanhe seu histórico de leitura com filtros por período.</p>
+        <p data-i18n="modal_help_tab_history_desc">Acompanhe cada capítulo lido em ordem cronológica com filtros de data e períodos rápidos.</p>
 
         <h3 data-i18n="modal_help_tab_settings">⚙️ Aba Configurações</h3>
-        <p data-i18n="modal_help_tab_settings_desc">Configure a detecção automática, selecione arquivo de dados e faça backup dos seus dados.</p>
+        <p data-i18n="modal_help_tab_settings_desc">Configure detecção automática, limites do histórico, monte arquivo local persistente e faça backups.</p>
 
         <h3 data-i18n="modal_help_tab_backup">💾 Exportar/Importar</h3>
-        <p data-i18n="modal_help_tab_backup_desc">Use os botões na parte superior para fazer backup dos seus dados em formato JSON.</p>
+        <p data-i18n="modal_help_tab_backup_desc">Faça backup em JSON, XML ou Markdown (.md para Obsidian) quando quiser.</p>
 
         <h3 data-i18n="popup_help_step5_title">💰 Doações</h3>
-        <p data-i18n="popup_help_step5_desc">Se você gosta da extensão, considere fazer uma doação simbólica via PayPal para apoiar o desenvolvimento.</p>
+        <p data-i18n="popup_help_step5_desc">Se você gosta da extensão, considere apoiar o desenvolvimento contínuo via PayPal!</p>
       </div>
-      <div class="modal-footer">
-        <button id="closeHelpBtn" class="btn btn-primary" data-i18n="modal_btn_close">Entendi</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="whatsNewModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 data-i18n="whats_new_title">🚀 Novidades da v5.0.0</h2>
-        <button id="closeWhatsNewBtn" class="close-btn">&times;</button>
-      </div>
-      <div class="modal-body">
-        <h3 data-i18n="whats_new_v502_title" style="margin: 0 0 10px;">✨ Novidades da v5.0.2</h3>
-        <ul style="padding-left: 20px; display: grid; gap: 10px; margin-bottom: 18px;">
-          <li data-i18n="whats_new_v502_item1">🔁 <strong>Leitura Dinâmica (Backfill):</strong> Ao marcar um capítulo com salto em relação ao último lido, a extensão pergunta se você quer registrar apenas aquele capítulo (Real) ou todo o intervalo (Dinâmica), contando tudo no XP e no Histórico com a mesma data/hora.</li>
-          <li data-i18n="whats_new_v502_item2">🩹 <strong>Recuperação e Mangás em Andamento:</strong> Perdeu um backup ou adicionou um mangá que já lia até o cap 50? Marque o último e deixe a Leitura Dinâmica preencher todo o intervalo de uma vez (capítulos decimais como 235.5 são preservados como referência).</li>
-        </ul>
-        <h3 data-i18n="whats_new_v500_title" style="margin: 0 0 10px;">🚀 Novidades da v5.0.0</h3>
-        <ul style="padding-left: 20px; display: grid; gap: 10px;">
-          <li data-i18n="whats_new_item1">🛒 <strong>Chrome Web Store Oficial:</strong> A extensão agora está oficialmente publicada! Acesse diretamente e confira no link oficial.</li>
-          <li data-i18n="whats_new_item2">🏷️ <strong>Assinatura nas Exportações:</strong> Todos os arquivos JSON, CSV e XML exportados agora recebem metadados completos de assinatura (CWS, GitHub, site e carimbo de data/hora).</li>
-          <li data-i18n="whats_new_item3">🎖️ <strong>Selo de Confiança no Card:</strong> O card de estatísticas exportado em Canvas (Super Trunfo) recebeu a insígnia premium de destaque 'Chrome Web Store (oficial) FREE'.</li>
-          <li data-i18n="whats_new_item4">🎌 <strong>Suporte a Leitura Manual:</strong> Agora você pode adicionar leituras manuais de mangás offline ou sem link associado de forma dinâmica, sem quebras no monitoramento.</li>
-          <li data-i18n="whats_new_item5">🎨 <strong>Filtros Premium de Sites:</strong> Nova barra de navegação com visual glassmorphic, divisor gradiente de alta fidelidade e filtro avançado de sites por idioma de leitura.</li>
-          <li data-i18n="whats_new_item6">📱 <strong>Manga Cards Ultra Compactos:</strong> A seção de links e sites foi reduzida a uma linha de texto inline minimalista, diminuindo a altura do card em 30% e liberando espaço vertical!</li>
-        </ul>
-      </div>
-      <div class="modal-footer">
-        <button id="confirmWhatsNewBtn" class="btn btn-primary" data-i18n="modal_btn_close">Entendi</button>
+      <div class="modal-window-footer">
+        <button id="closeHelpModalBtn" class="btn btn-primary" data-i18n="modal_btn_close">Entendi</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Nome do Leitor para Card -->
-  <div id="statsCardModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 data-i18n="modal_stats_card_title">Criar seu Manga Tracker Card</h2>
-        <button class="close-btn">&times;</button>
+  <!-- Modal: Novidades v6.0.0 -->
+  <div id="whatsNewModal" class="modal-backdrop">
+    <div class="modal-window glass-panel">
+      <div class="modal-window-header">
+        <h2 data-i18n="whats_new_v600_title">✨ Novidades da v6.0.0</h2>
+        <button class="modal-close-btn" id="closeWhatsNewModalBtn">&times;</button>
       </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label data-i18n="modal_stats_card_nickname_label">Como você quer ser chamado no Card?</label>
-          <input type="text" id="readerNameInput" placeholder="Ex: Solo Leveling Pro">
-          <p class="help-text" data-i18n="modal_stats_card_nickname_desc">Seu nome aparecerá no topo do Manga Tracker Card!</p>
-        </div>
+      <div class="modal-window-body">
+        <ul class="whats-new-list">
+          <li data-i18n="whats_new_v600_item1">🧩 <strong>Arquitetura Modular:</strong> Código completamente reestruturado por abas e módulos especializados, garantindo mais velocidade e estabilidade.</li>
+          <li data-i18n="whats_new_v600_item2">📝 <strong>Exportação para Obsidian / Markdown:</strong> Exporte suas leituras diretamente em arquivos Markdown (.md) estruturados com Frontmatter YAML para vaults de anotações.</li>
+          <li data-i18n="whats_new_v600_item3">🛡️ <strong>Armazenamento Ilimitado:</strong> Suporte a <code>unlimitedStorage</code> e limite de histórico configurável (1.000, 5.000, 10.000 ou Ilimitado), preservando seus dados e pontos de XP para sempre.</li>
+          <li data-i18n="whats_new_v600_item4">🎨 <strong>Layout Glassmorphism 2.0:</strong> Interface redesenhada com navegação aprimorada, visualização responsiva e gráficos vetoriais de alta resolução (Retina Display).</li>
+        </ul>
       </div>
-      <div class="modal-footer">
-        <button id="cancelStatsCardBtn" class="btn btn-secondary" data-i18n="modal_btn_cancel">Cancelar</button>
-        <button id="generateCardBtn" class="btn btn-premium" data-i18n="modal_stats_card_btn_generate">Gerar Card ✨</button>
-      </div>
-    </div>
-  </div>
-  <!-- Modal: Lista de Patentes -->
-  <div id="patentesListModal" class="modal">
-    <div class="modal-content" style="max-width: 600px;">
-      <div class="modal-header">
-        <h2 data-i18n="modal_patentes_title">🎖️ Hierarquia de Patentes</h2>
-        <button class="close-btn">&times;</button>
-      </div>
-      <div class="modal-body" style="max-height: 70vh; overflow-y: auto; padding: 15px;">
-        <p class="help-text" style="margin-bottom: 20px; text-align: center; font-size: 14px;" data-i18n="modal_patentes_desc">
-          Sua patente é baseada na quantidade de capítulos lidos nesta <strong>semana (Segunda a Domingo)</strong>.
-        </p>
-        <div id="patentesListContainer" class="patentes-grid">
-          <!-- JS vai popular as patentes -->
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button id="closePatentesBtn" class="btn btn-primary" data-i18n="modal_btn_close">Entendi</button>
+      <div class="modal-window-footer">
+        <button class="btn btn-primary" onclick="MangaManager.closeModal(document.getElementById('whatsNewModal'))" data-i18n="modal_btn_close">Entendi</button>
       </div>
     </div>
   </div>
-  <script src="js/i18n.js"></script>
-  <script src="js/version.js"></script>
-  <script src="js/ranks.js"></script>
-  <script src="js/storage.js"></script>
+
+  <!-- Modal: Gerar Card Super Trunfo -->
+  <div id="statsCardModal" class="modal-backdrop">
+    <div class="modal-window glass-panel">
+      <div class="modal-window-header">
+        <h2 data-i18n="modal_stats_card_title">Exportar Manga Tracker Card</h2>
+        <button class="modal-close-btn" onclick="MangaManager.closeModal(document.getElementById('statsCardModal'))">&times;</button>
+      </div>
+      <div class="modal-window-body">
+        <p class="modal-desc" data-i18n="modal_stats_card_desc">Gere uma imagem colecionável personalizada com as suas estatísticas e patente atual para compartilhar com seus amigos!</p>
+        <div class="form-row">
+          <label data-i18n="modal_stats_card_nickname_label">Nome do Leitor para o Card</label>
+          <input type="text" id="cardNicknameInput" class="text-input" placeholder="Ex: Solo Leveling Pro">
+          <p class="help-hint" data-i18n="modal_stats_card_nickname_desc">Seu nome aparecerá no topo do Manga Tracker Card!</p>
+        </div>
+      </div>
+      <div class="modal-window-footer">
+        <button id="cancelCardBtn" class="btn btn-secondary" data-i18n="modal_btn_cancel">Cancelar</button>
+        <button id="generateCardBtn" class="btn btn-premium" data-i18n="modal_stats_card_btn_generate">✨ Gerar Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Hierarquia de Patentes -->
+  <div id="patentesModal" class="modal-backdrop">
+    <div class="modal-window glass-panel" style="max-width: 680px;">
+      <div class="modal-window-header">
+        <h2 data-i18n="modal_patentes_title">🎖️ Hierarquia de Patentes e XP</h2>
+        <button class="modal-close-btn" onclick="MangaManager.closeModal(document.getElementById('patentesModal'))">&times;</button>
+      </div>
+      <div class="modal-window-body" style="max-height: 70vh; overflow-y: auto;">
+        <p class="help-hint" style="margin-bottom: 20px; text-align: center;" data-i18n="modal_patentes_desc">Sua patente é determinada pela sua pontuação de XP Híbrido ativo (Janela de 5 semanas de leituras + Bônus permanente da biblioteca):</p>
+        <div id="patentesList" class="patentes-list-grid"></div>
+      </div>
+      <div class="modal-window-footer">
+        <button id="closePatentesModalBtn" class="btn btn-primary" data-i18n="modal_patentes_btn_close">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts Modulares -->
+  <script src="js/core/version.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/ranks.js"></script>
+  <script src="js/core/xpCalculator.js"></script>
+  <script src="js/core/siteAdapters.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/rankingSync.js"></script>
+  <script src="js/canvas/chartRenderer.js"></script>
+  <script src="js/canvas/cardGenerator.js"></script>
+  <script src="js/tabs/mangasTab.js"></script>
+  <script src="js/tabs/sitesTab.js"></script>
+  <script src="js/tabs/historyTab.js"></script>
+  <script src="js/tabs/statsTab.js"></script>
+  <script src="js/tabs/settingsTab.js"></script>
   <script src="js/manager.js"></script>
 </body>
 

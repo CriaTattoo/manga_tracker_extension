@@ -1,12 +1,10 @@
-// Content script - Manga Tracker Personal Library Journal
-// Injetado dinamicamente apenas em sites com permissão do usuário
+// Manga Tracker - Personal Library Journal By: ZiggPony 2026
+// Content script injetado dinamicamente nos sites cadastrados
 
 (function () {
-  // Executar apenas uma vez
   if (window.mangaTrackerInjected) return;
   window.mangaTrackerInjected = true;
 
-  // Padrões comuns de URLs de mangá
   const MANGA_PATTERNS = [
     /\/manga\//i,
     /\/mangas\//i,
@@ -24,7 +22,6 @@
     /\/comics\//i
   ];
 
-  // Palavras-chave comuns em sites de mangá
   const MANGA_KEYWORDS = [
     'manga',
     'manhua',
@@ -35,11 +32,10 @@
     'read online'
   ];
 
-  // Verificar se a página atual é uma página de mangá
   function isMangaPage() {
     const url = window.location.href;
     const title = document.title.toLowerCase();
-    const bodyText = document.body.innerText.toLowerCase().substring(0, 500);
+    const bodyText = document.body ? document.body.innerText.toLowerCase().substring(0, 500) : '';
 
     const hasPattern = MANGA_PATTERNS.some(pattern => pattern.test(url));
     const hasKeyword = MANGA_KEYWORDS.some(keyword =>
@@ -49,16 +45,11 @@
     return hasPattern || hasKeyword;
   }
 
-  // Limpar título do mangá removendo ruídos (capítulos, nomes de sites, etc)
   function cleanTitle(title) {
     if (!title) return '';
-    
     let clean = title;
-
-    // 0. Remover prefixos de capítulo tipo [#001] (Comum no MangaPlus)
     clean = clean.replace(/\[#\d+\]\s*/i, '');
-    
-    // 1. Remover sufixos de sites comuns
+
     const siteSuffixes = [
       '| MANGA Plus by SHUEISHA',
       '| MANGA Plus',
@@ -70,42 +61,37 @@
       '| Yomu',
       '| Sakura Mangás'
     ];
-    
+
     siteSuffixes.forEach(suffix => {
-      if (clean.includes(suffix)) {
-        clean = clean.replace(suffix, '');
-      }
+      if (clean.includes(suffix)) clean = clean.replace(suffix, '');
     });
 
-    // 2. Remover padrões de capítulo (Ex: "Capítulo 01", "Chapter 10", "Ch. 5")
     const chapterPatterns = [
       /\s*-\s*Capitulo\s*\d+.*/i,
       /\s*-\s*Chapter\s*\d+.*/i,
       /\s*-\s*Cap\s*\d+.*/i,
       /\s*-\s*Ch\s*\d+.*/i,
       /,\s*Chapter\s*\d+.*/i,
-      /\s*\|\s*.*/ // Remove tudo após um pipe se não for o nome do mangá
+      /\s*\|\s*.*/
     ];
-    
+
     chapterPatterns.forEach(pattern => {
       clean = clean.replace(pattern, '');
     });
 
-    // 3. Remover termos genéricos
-    clean = clean.replace(/Ler Online/gi, '');
-    clean = clean.replace(/Read Online/gi, '');
-    clean = clean.replace(/Manga/gi, '');
+    clean = clean.replace(/Ler Online/gi, '')
+                 .replace(/Read Online/gi, '')
+                 .replace(/\bManga\b/gi, '');
 
     return clean.trim();
   }
 
   function normalizeMangaUrl(rawUrl) {
     if (!rawUrl) return '';
-
     try {
       const parsed = new URL(rawUrl, window.location.href);
       return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, '');
-    } catch (error) {
+    } catch (e) {
       return String(rawUrl).split('#')[0].split('?')[0].replace(/\/+$/, '');
     }
   }
@@ -114,19 +100,16 @@
     return id === null || id === undefined ? '' : String(id);
   }
 
-  // Tentar extrair informações do mangá da página
   function extractMangaInfo() {
     const url = window.location.href;
     const rawDocumentTitle = document.title;
-    
-    // Tentar pegar o título dos metadados OG primeiro (mais estável)
+
     let mangaTitle = '';
     const ogTitle = document.querySelector('meta[property="og:title"]');
     if (ogTitle && ogTitle.content) {
       mangaTitle = cleanTitle(ogTitle.content);
     }
-    
-    // Fallback para seletores comuns se o OG falhar ou for muito longo
+
     if (!mangaTitle || mangaTitle.length > 100) {
       const titleSelectors = [
         'h1.manga-title',
@@ -146,22 +129,16 @@
       }
     }
 
-    // Último recurso: Título da página
     if (!mangaTitle) {
       mangaTitle = cleanTitle(rawDocumentTitle);
     }
 
-    // --- Extrair número do capítulo ---
     let chapter = null;
-
-    // 1. Tentar extrair do título da página (ex: [#001]) - MUITO CONFIÁVEL para MangaPlus
     const titleChapterMatch = rawDocumentTitle.match(/\[#(\d+(?:\.\d+)?)\]/);
     if (titleChapterMatch) {
       chapter = titleChapterMatch[1];
-      console.log('Manga Tracker: Capítulo detectado no título:', chapter);
     }
 
-    // 2. Se não encontrou no título, tenta na URL
     if (!chapter) {
       const numMatch = url.match(/(?:capitulo|chapter|cap|ch|ler|read|episode|ep|viewer|viewer\/)(?:[-_]?|.*?\/)(\d+(?:\.\d+)?)(?:\/|$|\?)/i);
       if (numMatch) {
@@ -172,11 +149,8 @@
           chapter = hashMatch[1];
         } else {
           const endNumMatch = url.match(/\/(\d+(?:\.\d+)?)(?:\/|$|\?)/);
-          if (endNumMatch) {
-             // Evitar pegar IDs longos de sites como mangaplus se já tivermos o título limpo
-             if (endNumMatch[1].length < 6) {
-                chapter = endNumMatch[1];
-             }
+          if (endNumMatch && endNumMatch[1].length < 6) {
+            chapter = endNumMatch[1];
           }
         }
       }
@@ -190,10 +164,8 @@
     };
   }
 
-  // Notificar background script sobre detecção
   async function notifyDetection() {
     const info = extractMangaInfo();
-
     if (info.isMangaPage) {
       try {
         await chrome.runtime.sendMessage({
@@ -201,12 +173,11 @@
           data: info
         });
       } catch (error) {
-        console.log('Manga Tracker: Erro ao notificar detecção:', error);
+        // Ignora caso popup/background esteja fechando
       }
     }
   }
 
-  // Criar overlay de notificação na página
   function showPageNotification(message, type = 'info', manga = null, chapter = null, url = null) {
     let notification = document.getElementById('manga-tracker-notification');
 
@@ -227,7 +198,7 @@
         box-shadow: 0 4px 16px rgba(0,0,0,0.3);
         max-width: 300px;
         cursor: pointer;
-        animation: slideIn 0.3s ease;
+        animation: mtSlideIn 0.3s ease;
       `;
       document.body.appendChild(notification);
     }
@@ -240,8 +211,6 @@
     };
 
     notification.style.background = colors[type] || colors.info;
-
-    // Aplicar mensagem de forma segura (sem HTML injetado)
     notification.textContent = '';
 
     const wrapper = document.createElement('div');
@@ -283,38 +252,33 @@
           }, 1200);
         } catch (error) {
           notification.style.pointerEvents = 'auto';
-          console.warn('Erro ao marcar capítulo como lido:', error);
           notification.textContent = chrome.i18n.getMessage("content_error_marking_chapter") || 'Erro ao marcar capítulo';
           notification.style.background = colors.error;
         }
       }
     };
 
-
-    // Remover após 5 segundos
     setTimeout(() => {
       if (notification && notification.parentNode) {
-        notification.style.animation = 'slideOut 0.3s ease';
+        notification.style.animation = 'mtSlideOut 0.3s ease';
         setTimeout(() => notification.remove(), 300);
       }
     }, 5000);
   }
 
-  // Adicionar animações
   const style = document.createElement('style');
   style.textContent = `
-    @keyframes slideIn {
+    @keyframes mtSlideIn {
       from { transform: translateX(400px); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
     }
-    @keyframes slideOut {
+    @keyframes mtSlideOut {
       from { transform: translateX(0); opacity: 1; }
       to { transform: translateX(400px); opacity: 0; }
     }
   `;
   document.head.appendChild(style);
 
-  // Escutar mensagens do background script
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.action === 'showNotification') {
       showPageNotification(message.text, message.type, message.manga, message.chapter, message.url);
@@ -358,7 +322,6 @@
       };
       mangaData.mangas.push(existingManga);
     } else {
-      // Garantir compatibilidade com estrutura de sites
       if (!existingManga.sites || !Array.isArray(existingManga.sites)) {
         existingManga.sites = [{ siteId: existingManga.siteId || null, url: existingManga.url || pageUrl, isPrimary: true }];
       }
@@ -381,7 +344,7 @@
 
     if (!existingHistory) {
       mangaData.history.unshift({
-        id: Date.now().toString(),
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
         mangaId: existingManga.id,
         title: existingManga.title,
         chapter: chapter,
@@ -395,11 +358,10 @@
     try {
       await chrome.runtime.sendMessage({ action: 'mangaMarkedAsRead', data: { manga: existingManga, chapter, url: pageUrl } });
     } catch (error) {
-      console.log('Manga Tracker: aviso de capítulo lido sem listener disponível:', error);
+      // Ignora erro
     }
   }
 
-  // Detectar quando a página carregar completamente
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       setTimeout(notifyDetection, 1000);
@@ -408,7 +370,6 @@
     setTimeout(notifyDetection, 1000);
   }
 
-  // Detectar navegação em SPAs (Single Page Applications)
   let lastUrl = window.location.href;
   new MutationObserver(() => {
     const url = window.location.href;
@@ -418,5 +379,5 @@
     }
   }).observe(document.body, { childList: true, subtree: true });
 
-  console.log('Manga Tracker - Personal Library Journal: Content script carregado');
+  console.log('Manga Tracker: Content script carregado com sucesso');
 })();

@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "__MSG_ext_name__",
-  "version": "5.0.2",
+  "version": "6.0.0",
   "default_locale": "pt_BR",
   "description": "__MSG_ext_desc__",
   "permissions": [
     "storage",
+    "unlimitedStorage",
     "notifications",
     "activeTab",
     "scripting"

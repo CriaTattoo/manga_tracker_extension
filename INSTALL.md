@@ -1,77 +1,45 @@
-# 🚀 Instalação Rápida - Manga Tracker (v5.0.0)
-
-## 🛒 Método 1: Instalação Oficial via Chrome Web Store (Recomendado)
-
-A forma mais rápida, segura e com atualizações automáticas!
-
-1. Acesse a **[Página Oficial na Chrome Web Store](https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR)**.
-2. Clique no botão **"Usar no Chrome"** (ou "Add to Chrome").
-3. Confirme a instalação clicando em **"Adicionar Extensão"** na janela suspensa.
-4. Clique no ícone de quebra-cabeça (🧩) na barra de ferramentas e clique no alfinete (📌) ao lado do **Manga Tracker** para fixá-lo.
+# 🚀 Guia de Instalação & Primeiros Passos — Manga Tracker (v6.0.0)
 
 ---
 
-## 🛠️ Método 2: Instalação Manual (Desenvolvedor / Código Fonte)
+## 🛒 Método 1: Instalação Oficial via Chrome Web Store (Recomendado)
 
-Caso deseje testar a versão diretamente do repositório:
+A forma mais rápida, segura e com atualizações automáticas gerenciadas pelo Google Chrome:
 
-### Passo 1: Preparar a Extensão
-Se você baixou um arquivo ZIP, extraia-o para uma pasta de sua escolha.
+1. Acesse a **[Página Oficial na Chrome Web Store](https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj)**.
+2. Clique no botão **"Usar no Chrome"** (ou "Add to Chrome").
+3. Confirme a instalação clicando em **"Adicionar Extensão"**.
+4. Clique no ícone de quebra-cabeça (🧩) na barra de ferramentas e fixe (📌) o **Manga Tracker**.
 
-### Passo 2: Abrir Gerência de Extensões
-- Digite `chrome://extensions/` na barra de endereços do Chrome e pressione Enter.
-- Ou clique no menu (⋮) → "Mais ferramentas" → "Extensões".
+---
 
-### Passo 3: Ativar Modo de Desenvolvedor
-No canto superior direito da página de extensões, ative a chave **"Modo de desenvolvedor"**.
+## 🛠️ Método 2: Instalação Manual (Modo Desenvolvedor)
 
-### Passo 4: Carregar a Extensão
-1. Clique no botão **"Carregar sem compactação"** no canto superior esquerdo.
-2. Selecione a pasta raiz da extensão (`manga_tracker_extension`).
-3. Clique em "Selecionar pasta".
+Ideal para desenvolvimento local, testes e customizações:
 
-### Passo 5: Fixar a Extensão
-1. Clique no ícone de quebra-cabeça (🧩) na barra de ferramentas do Chrome.
-2. Encontre "Manga Tracker" e clique no alfinete (📌) para fixar.
+1. **Baixar o Código Fonte**:
+   ```bash
+   git clone https://github.com/CriaTattoo/manga_tracker_extension.git
+   ```
+2. **Abrir a Aba de Extensões do Chrome**:
+   - Digite `chrome://extensions/` na barra de endereços do navegador.
+3. **Ativar o Modo de Desenvolvedor**:
+   - No canto superior direito, marque a chave **"Modo de desenvolvedor"**.
+4. **Carregar a Extensão**:
+   - Clique em **"Carregar sem compactação"** (Load unpacked).
+   - Selecione a pasta raiz da extensão (`manga_tracker_extension` ou `MT-newProp`).
+5. **Fixar na Barra de Ferramentas**:
+   - Clique no ícone de extensões (🧩) e fixe o **Manga Tracker** (📌).
 
-## ✅ Pronto!
+---
 
-A extensão está instalada! Clique no ícone para começar a usar.
+## 🎯 Primeiros Passos com a Versão 6.0.0
 
-## 👉 Próximos Passos
-
-1. **Configurar Armazenamento**
-   - Clique no ícone da extensão
-   - Clique em "Selecionar Arquivo"
-
-2. **Adicionar Sites**
-   - Abra o Gerenciador
-   - Vá em "Sites" → "+ Adicionar Site"
-   - Exemplos:
-     - **MangaLivre**: https://mangalivre.to
-     - **MangaHost**: https://mangahost.cc
-     - **Union Mangás**: https://unionmangas.top
-
-3. **Começar a Usar**
-   - Navegue em sites de mangá
-   - A extensão detectará automaticamente
-   - Adicione mangás à sua lista
-
-## 🔧 Problemas?
-
-### A extensão não aparece
-- Verifique se o Modo de Desenvolvedor está ativado
-- Recarregue a extensão em `chrome://extensions/`
-
-### Detecção não funciona
-- Certifique-se de ter adicionado o site na lista
-- Verifique se a URL do site está correta
-- Tente recarregar a página
-
-### Notificações não aparecem
-- Verifique se as notificações estão ativadas nas configurações
-- Confira as permissões do navegador para notificações
-
-## 📝 Mais Informações
-
-Consulte o [README.md](README.md) para documentação completa.
+1. **Defina seu Nickname e Idioma**:
+   - Abra o Gerenciador (`⚙️ Abrir Gerenciador`), defina seu Nickname na aba Configurações e escolha seu idioma preferido (🇧🇷 PT ou 🇺🇸 EN).
+2. **Montagem de Arquivo Local (Opcional, mas Recomendado)**:
+   - Clique em **📁 Montar Arquivo** para persistir seus dados diretamente em um arquivo `.json` no seu computador via *File System Access API*.
+3. **Habilitar Rastreamento nos Sites**:
+   - Ao acessar seu site de leitura favorito (ex: Comic Space, MangaDex), abra o popup e clique em **🔓 Habilitar neste Site**.
+4. **Subir de Patente e Disputar o Ranking**:
+   - Leia seus capítulos para ganhar +10 XP e clique em **🌐 Ranking | Compartilhe aqui 🚀** no topo do gerenciador para figurar no Leaderboard global!
