@@ -1,0 +1,17 @@
+# Ferramentas e IA
+.claude/
+.abacus*
+
+# Obsidian Vault / Arquivos de anotações
+manga_tracker/
+
+# Bases de referência e documentação interna
+siteReferences/
+CEO.md
+*.pdf
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
