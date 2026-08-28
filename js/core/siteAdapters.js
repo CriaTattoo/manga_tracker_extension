@@ -102,7 +102,8 @@ const SiteAdapters = {
       }
     });
 
-    // Remove prefixos comuns no início do título como "Ler Capítulo 98 Mushoku Tensei" ou "Capítulo 98 - Mushoku Tensei"
+    // Remove prefixos comuns no início do título como "Ler Capítulo 98 Mushoku Tensei", "ToonLivre | ...", etc.
+    clean = clean.replace(/^(?:ToonLivre|Sakura\s+Mang[aá]s?|Manga\s+Plus)\s*[-|–—:]\s*/i, '');
     clean = clean.replace(/^(?:Ler|Read|Leer)\s+(?:Cap[ií]tulo|Chapter|Cap|Ch|Epis[oó]dio|Ep)\s*\d+(?:[.,]\d+)?\s*(?:-|–|—|de|do|da|:)?\s*/i, '');
     clean = clean.replace(/^(?:Cap[ií]tulo|Chapter|Cap|Ch|Epis[oó]dio|Ep)\s*\d+(?:[.,]\d+)?\s*(?:-|–|—|de|do|da|:)?\s*/i, '');
     clean = clean.replace(/^(?:Ler|Read|Leer)\s+(?:Online\s+)?(?:-|–|—|de|do|da|:)?\s*/i, '');

@@ -22,6 +22,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   - Agrupamento de leituras consecutivas na mesma janela de inatividade em sessões consolidadas (`isBatch`, `firstChapter`, `lastChapter`, `chaptersCount`, `durationMinutes`).
   - **Ordenação Crescente Perfeita**: Badges de maratona exibem limites reais `min ~ max` (`Cap. 163 ~ 174 (12 caps)`) e a gaveta de detalhes lista os capítulos internos em ordem numérica crescente.
   - **⚡ Otimização & Compactação do Histórico**: Nova ferramenta na aba **Configurações** do Gerenciador para compactar o arquivo JSON antigo sem perda de dados ou XP.
+- **Compatibilidade Nativa com Leitores SPA (React / Next.js / Vue)**:
+  - **Re-anexação Contínua no DOM**: Mecanismo reativo que monitora o ciclo de vida de Single Page Applications (como **ToonLivre**, Slime Read, etc.) e re-anexa o contêiner do botão flutuante com prioridade absoluta (`z-index: 2147483647 !important`) mesmo após a hidratação do React.
+  - **Filtro de Metatags Genéricas de SPA**: Ignora títulos genéricos do site e extrai a obra correta através de seletores internos do cabeçalho ou fallback inteligente por slug canônico (`/necromante-rei-dos-mortos/279` ➔ *Necromante: Rei dos Mortos*).
+  - **Proteção de Limites de Tela (Clamping)**: Assegura que coordenadas salvas fiquem contidas na área visível da tela do usuário, prevenindo que o botão fique fora do campo de visão ou sob barras laterais.
 - **Auto-Cura e Deduplicação Automática da Biblioteca**:
   - Rotina automática no `StorageManager` que identifica cards com títulos provisórios de leitores (ex: `Ler Capítulo 96...`), extrai o nome canônico e mescla todo o histórico e progresso na obra oficial correspondente.
 

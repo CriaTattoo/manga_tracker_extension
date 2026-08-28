@@ -86,11 +86,16 @@
     let mangaTitle = '';
     const ogTitle = document.querySelector('meta[property="og:title"], meta[name="twitter:title"]');
     if (ogTitle && ogTitle.content) {
-      mangaTitle = cleanTitle(ogTitle.content);
+      const candidate = cleanTitle(ogTitle.content);
+      if (candidate && !/^(?:toonlivre|manhwas?\s+e\s+webtoons?|ler\s+mang[aá]s?|manga\s+tracker)/i.test(candidate)) {
+        mangaTitle = candidate;
+      }
     }
 
     if (!mangaTitle || mangaTitle.length > 100) {
       const titleSelectors = [
+        'header a[href*="/"]',
+        '.reader-header span',
         'h1.manga-title',
         'h1.title',
         'h1.entry-title',
@@ -105,8 +110,11 @@
       for (const selector of titleSelectors) {
         const element = document.querySelector(selector);
         if (element && element.textContent.trim()) {
-          mangaTitle = cleanTitle(element.textContent.trim());
-          break;
+          const candidate = cleanTitle(element.textContent.trim());
+          if (candidate && candidate.length > 2 && !/^(?:cap[ií]tulo|chapter|vol|volume)\s*\d+/i.test(candidate)) {
+            mangaTitle = candidate;
+            break;
+          }
         }
       }
     }
@@ -121,6 +129,16 @@
 
     if (!mangaTitle) {
       mangaTitle = cleanTitle(rawDocumentTitle);
+    }
+
+    // Fallback de título pelo slug canônico da URL (ex: /necromante-rei-dos-mortos/279 -> "Necromante Rei Dos Mortos")
+    if (!mangaTitle || mangaTitle.length === 0 || /^(?:toonlivre|manhwas|ler)/i.test(mangaTitle)) {
+      const slug = (typeof SiteAdapters !== 'undefined' && typeof SiteAdapters.extractCanonicalSlug === 'function')
+        ? SiteAdapters.extractCanonicalSlug(url)
+        : '';
+      if (slug) {
+        mangaTitle = slug.replace(/[-_]+/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+      }
     }
 
     let chapter = null;
@@ -198,17 +216,22 @@
   let scrollTimeout = null;
 
   function createFloatingButton() {
-    if (fabContainer) return;
+    if (fabContainer) {
+      if (document.body && !document.getElementById('mtFabContainer')) {
+        document.body.appendChild(fabContainer);
+      }
+      return;
+    }
 
     // Injeta estilos CSS específicos do FAB
     const styleEl = document.createElement('style');
     styleEl.id = 'mt-fab-styles';
     styleEl.textContent = `
       #mtFabContainer {
-        position: fixed;
+        position: fixed !important;
         bottom: 30px;
         right: 30px;
-        z-index: 2147483647;
+        z-index: 2147483647 !important;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         user-select: none;
         touch-action: none;
@@ -278,7 +301,7 @@
         visibility: hidden;
         transform: translateY(6px);
         transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-        z-index: 2147483647;
+        z-index: 2147483647 !important;
       }
       #mtFabContainer:hover #mtFabTooltip {
         opacity: 1;
@@ -377,14 +400,18 @@
     const attachContainer = () => {
       if (document.body && !document.getElementById('mtFabContainer')) {
         document.body.appendChild(fabContainer);
-        // Carrega posição customizada salva se existir
+        // Carrega posição customizada salva se existir com clamping de segurança
         chrome.storage.local.get(['fabPosition'], (res) => {
-          if (res.fabPosition && res.fabPosition.left && res.fabPosition.top) {
+          if (res.fabPosition && res.fabPosition.left !== undefined && res.fabPosition.top !== undefined) {
+            const maxL = window.innerWidth - 60;
+            const maxT = window.innerHeight - 60;
+            const validLeft = Math.max(10, Math.min(maxL > 0 ? maxL : 500, res.fabPosition.left));
+            const validTop = Math.max(10, Math.min(maxT > 0 ? maxT : 500, res.fabPosition.top));
             fabContainer.style.bottom = 'auto';
             fabContainer.style.right = 'auto';
-            fabContainer.style.left = `${res.fabPosition.left}px`;
-            fabContainer.style.top = `${res.fabPosition.top}px`;
-            adjustTooltipPosition(res.fabPosition.left, res.fabPosition.top);
+            fabContainer.style.left = `${validLeft}px`;
+            fabContainer.style.top = `${validTop}px`;
+            adjustTooltipPosition(validLeft, validTop);
           }
         });
       }

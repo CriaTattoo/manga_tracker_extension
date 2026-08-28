@@ -20,6 +20,7 @@ Uma extensão completa, moderna e premium para gerenciamento de leitura de mang�
 - ⚡ **Marcação em Lote pelo FAB**: Detecção automática de capítulos pulados com prompt de confirmação de lote em 1 clique.
 - ⏱️ **Histórico em Maratonas & Ordenação Natural**: Agrupamento por janela de inatividade e ordenação numérica crescente precisa (`Cap. 163 ~ 174 (12 caps)`).
 - ⚡ **Ferramenta de Compactação do Histórico**: Otimização do `.json` antigo disponível em *Configurações* para reduzir o tamanho do arquivo em até 80%.
+- ⚡ **Compatibilidade com SPAs (React / Next.js)**: Suporte dinâmico a leitores modernos como **ToonLivre** com re-anexação contínua de DOM e clamping de tela.
 - 🧹 **Auto-Cura da Biblioteca**: Deduplicação e mesclagem automática de títulos para manter o acervo limpo e organizado.
 
 ### 🌟 Destaques da Versão 6.0.0 (Modular Edition)
