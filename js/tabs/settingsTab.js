@@ -11,6 +11,7 @@ const SettingsTab = {
   bindEvents() {
     const autoDetectToggle = document.getElementById('autoDetectToggle');
     const enableFloatingButtonToggle = document.getElementById('enableFloatingButtonToggle');
+    const floatingButtonOnlyRegisteredToggle = document.getElementById('floatingButtonOnlyRegisteredToggle');
     const fabSizeSlider = document.getElementById('fabSizeSlider');
     const fabSizeDisplay = document.getElementById('fabSizeDisplay');
     const resetFabPositionBtn = document.getElementById('resetFabPositionBtn');
@@ -36,6 +37,11 @@ const SettingsTab = {
     enableFloatingButtonToggle?.addEventListener('change', async () => {
       await StorageManager.updateSettings({ enableFloatingButton: enableFloatingButtonToggle.checked });
       this.manager.showNotification('Configuração do botão flutuante salva!');
+    });
+
+    floatingButtonOnlyRegisteredToggle?.addEventListener('change', async () => {
+      await StorageManager.updateSettings({ floatingButtonOnlyRegistered: floatingButtonOnlyRegisteredToggle.checked });
+      this.manager.showNotification('Configuração de sites do botão flutuante salva!');
     });
 
     fabSizeSlider?.addEventListener('input', () => {
@@ -250,6 +256,11 @@ const SettingsTab = {
 
     if (enableFloatingButtonToggle) {
       enableFloatingButtonToggle.checked = settings.enableFloatingButton !== false;
+    }
+
+    const floatingButtonOnlyRegisteredToggle = document.getElementById('floatingButtonOnlyRegisteredToggle');
+    if (floatingButtonOnlyRegisteredToggle) {
+      floatingButtonOnlyRegisteredToggle.checked = settings.floatingButtonOnlyRegistered !== false;
     }
 
     const fabSizeSlider = document.getElementById('fabSizeSlider');

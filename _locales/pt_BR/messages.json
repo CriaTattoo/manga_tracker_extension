@@ -281,6 +281,12 @@
   "settings_fab_size_label": {
     "message": "Tamanho do Botão (40px a 120px):"
   },
+  "settings_fab_only_registered": {
+    "message": "Apenas em Sites Cadastrados"
+  },
+  "settings_fab_only_registered_desc": {
+    "message": "Impede que o botão apareça em páginas de outros sites ou serviços."
+  },
   "confirm_delete_history_item": {
     "message": "Deseja remover este registro do histórico?"
   },

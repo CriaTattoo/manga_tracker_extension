@@ -281,6 +281,12 @@
   "settings_fab_size_label": {
     "message": "Button Size (40px to 120px):"
   },
+  "settings_fab_only_registered": {
+    "message": "Only on Enabled Sites"
+  },
+  "settings_fab_only_registered_desc": {
+    "message": "Prevents the floating button from appearing on other websites or services."
+  },
   "confirm_delete_history_item": {
     "message": "Do you want to remove this reading record from history?"
   },

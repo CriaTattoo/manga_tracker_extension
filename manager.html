@@ -304,7 +304,7 @@
           </div>
         </div>
 
-        <!-- 5 Big Bento KPI Cards -->
+        <!-- 6 Big Bento KPI Cards (3x2 Desktop, 2x2x2 Tablet, 1 Mobile) -->
         <div class="kpi-bento-grid">
           <div class="kpi-card glass-panel">
             <div class="kpi-icon-glow">📚</div>
@@ -334,18 +334,18 @@
               <span class="kpi-value" id="totalReadsStat">0</span>
             </div>
           </div>
-          <div class="kpi-card glass-panel kpi-xp-highlight" id="viewPatentesBtn" style="cursor: pointer;" title="Ver Hierarquia de Patentes">
-            <div class="kpi-icon-glow">🎖️</div>
-            <div class="kpi-content">
-              <span class="kpi-label" data-i18n="stats_card_xp_total">XP Total & Patente</span>
-              <span class="kpi-value" id="totalXpStat">0</span>
-            </div>
-          </div>
           <div class="kpi-card glass-panel">
             <div class="kpi-icon-glow">⏱️</div>
             <div class="kpi-content">
               <span class="kpi-label" data-i18n="stats_card_reading_time">Tempo Lendo</span>
               <span class="kpi-value" id="readingTimeStat">0h 0m</span>
+            </div>
+          </div>
+          <div class="kpi-card glass-panel kpi-xp-highlight" id="viewPatentesBtn" style="cursor: pointer;" title="Ver Hierarquia de Patentes">
+            <div class="kpi-icon-glow">🎖️</div>
+            <div class="kpi-content">
+              <span class="kpi-label" data-i18n="stats_card_xp_total">XP Total & Patente</span>
+              <span class="kpi-value" id="totalXpStat">0</span>
             </div>
           </div>
         </div>
@@ -434,6 +434,16 @@
                 <span>80px (2x)</span>
                 <span>120px (3x Máximo)</span>
               </div>
+            </div>
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <label for="floatingButtonOnlyRegisteredToggle" style="font-size: 12px; font-weight: 700; color: var(--text-main); display: block;" data-i18n="settings_fab_only_registered">Apenas em Sites Cadastrados</label>
+                <span style="font-size: 11px; color: var(--text-dim);" data-i18n="settings_fab_only_registered_desc">Impede que o botão apareça em páginas de outros sites ou serviços.</span>
+              </div>
+              <label class="switch-toggle">
+                <input type="checkbox" id="floatingButtonOnlyRegisteredToggle" checked>
+                <span class="switch-slider"></span>
+              </label>
             </div>
             <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
               <button id="resetFabPositionBtn" class="btn btn-secondary" style="font-size: 11px; padding: 4px 10px;" data-i18n="settings_btn_reset_fab">🔄 Redefinir Posição na Tela</button>

@@ -5,6 +5,68 @@
   if (window.mangaTrackerInjected) return;
   window.mangaTrackerInjected = true;
 
+  let pollInterval = null;
+  let domObserver = null;
+
+  function isExtensionValid() {
+    try {
+      return typeof chrome !== 'undefined' && Boolean(chrome.runtime && chrome.runtime.id);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function cleanupOrphanedScript() {
+    if (pollInterval) {
+      clearInterval(pollInterval);
+      pollInterval = null;
+    }
+    if (domObserver) {
+      try { domObserver.disconnect(); } catch (e) {}
+      domObserver = null;
+    }
+    if (fabContainer && fabContainer.parentNode) {
+      fabContainer.remove();
+    }
+  }
+
+  async function safeStorageGet(keys) {
+    if (!isExtensionValid()) {
+      cleanupOrphanedScript();
+      return {};
+    }
+    try {
+      return await chrome.storage.local.get(keys);
+    } catch (e) {
+      cleanupOrphanedScript();
+      return {};
+    }
+  }
+
+  async function safeStorageSet(data) {
+    if (!isExtensionValid()) {
+      cleanupOrphanedScript();
+      return false;
+    }
+    try {
+      await chrome.storage.local.set(data);
+      return true;
+    } catch (e) {
+      cleanupOrphanedScript();
+      return false;
+    }
+  }
+
+  async function safeSendMessage(msg) {
+    if (!isExtensionValid()) {
+      cleanupOrphanedScript();
+      return;
+    }
+    try {
+      await chrome.runtime.sendMessage(msg);
+    } catch (e) {}
+  }
+
   const MANGA_PATTERNS = [
     /\/manga\//i,
     /\/mangas\//i,
@@ -47,17 +109,22 @@
   function isMangaPage() {
     const url = window.location.href;
     const title = document.title.toLowerCase();
-    const bodyText = document.body ? document.body.innerText.toLowerCase().substring(0, 3000) : '';
+    const bodyText = document.body ? document.body.innerText.toLowerCase().substring(0, 2000) : '';
+
+    // Se estiver em rota excluída de não-mangá (ex: chess.com/game/123), aborta imediatamente
+    if (typeof SiteAdapters !== 'undefined' && SiteAdapters.NON_MANGA_PATH_BLACKLIST && SiteAdapters.NON_MANGA_PATH_BLACKLIST.test(url)) {
+      return false;
+    }
 
     const hasPattern = MANGA_PATTERNS.some(pattern => pattern.test(url));
     const hasKeyword = MANGA_KEYWORDS.some(keyword =>
       title.includes(keyword) || bodyText.includes(keyword)
     );
 
-    // Se possui seletor comum de título ou capítulo na página
-    const hasMangaElements = !!document.querySelector('h1, .manga-title, .series-title, .capitulos, [class*="chapter"], [class*="capitulo"], [class*="reader"], #reader');
+    // Seletor específico de leitor/título de mangás (SEM seletores genéricos como h1 ou h2)
+    const hasMangaElements = !!document.querySelector('.manga-title, .series-title, .capitulos, [class*="chapter-"], [class*="capitulo-"], [class*="reader-"], #reader, .reader-area, .comic-view, .read-container, #chapter-heading, .viewer-cnt');
 
-    return hasPattern || hasKeyword || hasMangaElements;
+    return hasPattern || (hasKeyword && hasMangaElements);
   }
 
   function cleanTitle(title) {
@@ -102,9 +169,7 @@
         '.manga-name',
         '.series-title',
         '.chapter-title',
-        '#chapter-heading',
-        'h1',
-        'h2'
+        '#chapter-heading'
       ];
 
       for (const selector of titleSelectors) {
@@ -153,11 +218,9 @@
       if (!chapter) {
         const numMatch = url.match(/(?:capitulo|chapter|cap|ch|episodio|episode|ep|ler|read|viewer|leitor|reader)(?:[-_]?|.*?\/)(\d+(?:[.,]\d+)?)(?:\/|$|\?)/i);
         if (numMatch) {
-          chapter = numMatch[1].replace(',', '.');
-        } else {
-          const endNumMatch = url.match(/\/(\d+(?:[.,]\d+)?)(?:\/|$|\?)/);
-          if (endNumMatch && endNumMatch[1].length < 6) {
-            chapter = endNumMatch[1].replace(',', '.');
+          const candidate = numMatch[1].replace(',', '.');
+          if (parseFloat(candidate) > 0 && parseFloat(candidate) <= 5000 && candidate.length <= 6) {
+            chapter = candidate;
           }
         }
       }
@@ -187,16 +250,23 @@
   }
 
   async function notifyDetection() {
+    if (!isExtensionValid()) {
+      cleanupOrphanedScript();
+      return;
+    }
+    const storage = await safeStorageGet(['mangaData']);
+    const mangaData = storage.mangaData || { sites: [], mangas: [] };
+    const sites = Array.isArray(mangaData.sites) ? mangaData.sites : [];
+    const isRegistered = (typeof SiteAdapters !== 'undefined' && typeof SiteAdapters.isSiteRegistered === 'function')
+      ? SiteAdapters.isSiteRegistered(window.location.href, sites)
+      : false;
+
     const info = extractMangaInfo();
-    if (info.isMangaPage) {
-      try {
-        await chrome.runtime.sendMessage({
-          action: 'mangaDetected',
-          data: info
-        });
-      } catch (error) {
-        // Ignora caso popup/background esteja fechando
-      }
+    if (info.isMangaPage && (isRegistered || findManga(mangaData.mangas || [], info.url, info.title))) {
+      await safeSendMessage({
+        action: 'mangaDetected',
+        data: info
+      });
     }
     updateFloatingButton();
   }
@@ -401,8 +471,8 @@
       if (document.body && !document.getElementById('mtFabContainer')) {
         document.body.appendChild(fabContainer);
         // Carrega posição customizada salva se existir com clamping de segurança
-        chrome.storage.local.get(['fabPosition'], (res) => {
-          if (res.fabPosition && res.fabPosition.left !== undefined && res.fabPosition.top !== undefined) {
+        safeStorageGet(['fabPosition']).then((res) => {
+          if (res && res.fabPosition && res.fabPosition.left !== undefined && res.fabPosition.top !== undefined) {
             const maxL = window.innerWidth - 60;
             const maxT = window.innerHeight - 60;
             const validLeft = Math.max(10, Math.min(maxL > 0 ? maxL : 500, res.fabPosition.left));
@@ -520,7 +590,7 @@
 
     if (hasMoved || moveDistance > 6) {
       const rect = fabContainer.getBoundingClientRect();
-      chrome.storage.local.set({
+      safeStorageSet({
         fabPosition: { left: rect.left, top: rect.top }
       });
       setTimeout(() => { hasMoved = false; }, 100);
@@ -543,6 +613,11 @@
   }
 
   async function handleFabClick() {
+    if (!isExtensionValid()) {
+      cleanupOrphanedScript();
+      return;
+    }
+
     const info = extractMangaInfo();
     const currentChapter = info.chapter;
     const pageUrl = info.url;
@@ -559,7 +634,7 @@
     }
 
     try {
-      const storage = await chrome.storage.local.get(['mangaData']);
+      const storage = await safeStorageGet(['mangaData']);
       const mangaData = storage.mangaData || { mangas: [] };
       const mangas = mangaData.mangas || [];
 
@@ -575,23 +650,54 @@
       await markChapterAsRead(mangaToMark, currentChapter, pageUrl);
       await updateFloatingButton();
     } catch (error) {
+      if (error && error.message && (error.message.includes('Extension context invalidated') || error.message.includes('context invalidated'))) {
+        cleanupOrphanedScript();
+        return;
+      }
       console.error('Erro ao marcar pelo FAB:', error);
     }
   }
 
   async function updateFloatingButton() {
-    const info = extractMangaInfo();
-    const storage = await chrome.storage.local.get(['mangaData']);
-    const mangaData = storage.mangaData || { settings: { enableFloatingButton: true } };
+    if (!isExtensionValid()) {
+      cleanupOrphanedScript();
+      return;
+    }
+
+    const storage = await safeStorageGet(['mangaData']);
+    const mangaData = storage.mangaData || { settings: { enableFloatingButton: true, floatingButtonOnlyRegistered: true } };
 
     if (mangaData.settings && mangaData.settings.enableFloatingButton === false) {
       if (fabContainer) fabContainer.style.display = 'none';
       return;
     }
 
-    // REGRA DE OURO: O FAB é exclusivo para LEITURA DE CAPÍTULOS!
-    // Se não houver capítulo identificado na página, o FAB fica 100% oculto!
-    if (!info.chapter) {
+    const currentUrl = window.location.href;
+    const sites = Array.isArray(mangaData.sites) ? mangaData.sites : [];
+    const mangas = mangaData.mangas || [];
+
+    // Checagem de site cadastrado ou pertencente à biblioteca
+    const onlyRegistered = mangaData.settings ? (mangaData.settings.floatingButtonOnlyRegistered !== false) : true;
+    const isRegistered = (typeof SiteAdapters !== 'undefined' && typeof SiteAdapters.isSiteRegistered === 'function')
+      ? SiteAdapters.isSiteRegistered(currentUrl, sites)
+      : sites.some(s => s && s.isActive !== false && s.url && currentUrl.includes(s.url));
+
+    const existingManga = findManga(mangas, currentUrl, document.title);
+
+    if (onlyRegistered && !isRegistered && !existingManga) {
+      if (fabContainer) fabContainer.style.display = 'none';
+      return;
+    }
+
+    const info = extractMangaInfo();
+
+    // REGRA DE OURO: O FAB é exclusivo para LEITURA DE CAPÍTULOS VÁLIDOS!
+    // Se não houver capítulo identificado na página ou for um número inválido, o FAB fica 100% oculto!
+    const isValid = (typeof SiteAdapters !== 'undefined' && typeof SiteAdapters.isValidChapter === 'function')
+      ? SiteAdapters.isValidChapter(info.chapter)
+      : (info.chapter && parseFloat(info.chapter) > 0 && parseFloat(info.chapter) <= 5000 && String(info.chapter).length <= 6);
+
+    if (!info.chapter || !isValid) {
       if (fabContainer) fabContainer.style.display = 'none';
       return;
     }
@@ -599,12 +705,9 @@
     createFloatingButton();
     if (fabContainer) fabContainer.style.display = 'block';
 
-    const mangas = mangaData.mangas || [];
     const history = mangaData.history || [];
 
-    // Localizar mangá no storage usando o motor de 4 camadas
-    const existingManga = findManga(mangas, info.url, info.title);
-
+    // Localizar mangá no storage usando o motor de 4 camadas (já obtido)
     currentDetectedData = {
       info: info,
       existingManga: existingManga
@@ -700,6 +803,10 @@
   }
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (!isExtensionValid()) {
+      cleanupOrphanedScript();
+      return;
+    }
     if (message.action === 'refreshFabState') {
       updateFloatingButton().then(() => sendResponse({ success: true }));
       return true;
@@ -707,9 +814,9 @@
   });
 
   async function markChapterAsRead(manga, chapter, pageUrl) {
-    if (!manga || !chapter) return;
+    if (!isExtensionValid() || !manga || !chapter) return;
 
-    const storage = await chrome.storage.local.get(['mangaData']);
+    const storage = await safeStorageGet(['mangaData']);
     const mangaData = storage.mangaData || {
       sites: [], mangas: [], history: [], settings: { autoDetect: true, notifications: true, enableFloatingButton: true }
     };
@@ -729,10 +836,17 @@
 
     let useDynamic = false;
     if (existingManga && prevLastCh > 0 && skipped >= 1 && newCh > prevLastCh) {
-      const askMsg = (chrome.i18n.getMessage("confirm_dynamic_backfill", [String(skipped), String(lastFloor + 1), String(newFloor)]) ||
-        `Você pulou ${skipped} capítulo(s) desde o último lido.\n\n` +
-        `OK = Registrar TODOS os capítulos ${lastFloor + 1} a ${newFloor} como lidos (Dinâmica).\n` +
-        `Cancelar = Registrar apenas o capítulo marcado (Real).`);
+      let askMsg = '';
+      try {
+        if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.getMessage === 'function') {
+          askMsg = chrome.i18n.getMessage("confirm_dynamic_backfill", [String(skipped), String(lastFloor + 1), String(newFloor)]);
+        }
+      } catch (e) {}
+      if (!askMsg) {
+        askMsg = `Você pulou ${skipped} capítulo(s) desde o último lido.\n\n` +
+          `OK = Registrar TODOS os capítulos ${lastFloor + 1} a ${newFloor} como lidos (Dinâmica).\n` +
+          `Cancelar = Registrar apenas o capítulo marcado (Real).`;
+      }
       useDynamic = confirm(askMsg);
     }
 
@@ -854,21 +968,30 @@
       }
     }
 
-    await chrome.storage.local.set({ mangaData });
-
-    try {
-      await chrome.runtime.sendMessage({ action: 'mangaMarkedAsRead', data: { manga: existingManga, chapter, url: pageUrl } });
-    } catch (error) {}
+    await safeStorageSet({ mangaData });
+    await safeSendMessage({ action: 'mangaMarkedAsRead', data: { manga: existingManga, chapter, url: pageUrl } });
   }
 
   // Monitorar alterações de storage para atualizar o FAB dinamicamente
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.mangaData) {
-      updateFloatingButton();
+  try {
+    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
+      chrome.storage.onChanged.addListener((changes, area) => {
+        if (!isExtensionValid()) {
+          cleanupOrphanedScript();
+          return;
+        }
+        if (area === 'local' && changes.mangaData) {
+          updateFloatingButton();
+        }
+      });
     }
-  });
+  } catch (e) {}
 
   function triggerDetection() {
+    if (!isExtensionValid()) {
+      cleanupOrphanedScript();
+      return;
+    }
     notifyDetection();
     updateFloatingButton();
   }
@@ -885,6 +1008,10 @@
 
   let lastUrl = window.location.href;
   const urlCheck = () => {
+    if (!isExtensionValid()) {
+      cleanupOrphanedScript();
+      return;
+    }
     const currentUrl = window.location.href;
     if (currentUrl !== lastUrl) {
       lastUrl = currentUrl;
@@ -895,12 +1022,15 @@
 
   const targetNode = document.body || document.documentElement;
   if (targetNode) {
-    new MutationObserver(urlCheck).observe(targetNode, { childList: true, subtree: true });
+    try {
+      domObserver = new MutationObserver(urlCheck);
+      domObserver.observe(targetNode, { childList: true, subtree: true });
+    } catch (e) {}
   }
 
   window.addEventListener('popstate', urlCheck);
   window.addEventListener('hashchange', urlCheck);
-  setInterval(urlCheck, 1000);
+  pollInterval = setInterval(urlCheck, 1000);
 
   console.log('Manga Tracker: Universal Manga Engine v3 content script carregado.');
 })();

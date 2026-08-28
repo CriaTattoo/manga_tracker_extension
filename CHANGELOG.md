@@ -5,6 +5,19 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [6.0.2] - 2026-08-28
+
+### Corrigido
+- **Blindagem do Botão Flutuante (FAB) contra Falsos Positivos**:
+  - **Exibição Estrita Apenas em Sites Cadastrados ou Obras da Biblioteca**: O FAB agora verifica se o domínio atual está na lista de sites ativos (`data.sites`) ou se pertence a um mangá já salvo na biblioteca (`data.mangas`), impedindo completamente que o botão apareça em páginas de jogos como Chess.com, vídeos do YouTube, redes sociais ou sites genéricos.
+  - **Validação Rigorosa de Capítulos (`isValidChapter`)**: Implementada trava que rejeita números exorbitantes (IDs de partida, timestamps, SKUs de produtos, valores > 5000 ou mais de 5 dígitos inteiros).
+  - **Blacklist de Rotas de Não-Mangá (`NON_MANGA_PATH_BLACKLIST`)**: Bloqueio ativo de extração em caminhos como `/game/`, `/games/`, `/video/`, `/watch/`, `/user/`, `/post/`, `/article/`, `/product/`, `/item/`, `/cart/`, etc.
+  - **Remoção de Seletores Genéricos (`h1`/`h2`)**: Limpeza da rotina de detecção `isMangaPage()`, exigindo seletores específicos de mangá para evitar que páginas com simples tags de cabeçalho sejam marcadas como leitores.
+- **Nova Opção de Controle nas Configurações**:
+  - Adicionado toggle *"Apenas em Sites Cadastrados"* na aba **Configurações** do Gerenciador para controle total da injeção do botão flutuante.
+- **Layout Responsivo dos 6 Cards de Estatísticas**:
+  - Reestruturada a grid `.kpi-bento-grid` para distribuir harmonicamente os 6 cards de métricas em **3x2 no Desktop (2 linhas de 3)**, **2x2x2 em Tablets/Telas Médias (3 linhas de 2)** e **1 coluna no Mobile**, eliminando o card isolado (5x1).
+
 ## [6.0.1] - 2026-08-28
 
 ### Adicionado

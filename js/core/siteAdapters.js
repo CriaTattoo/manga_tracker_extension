@@ -158,47 +158,116 @@ const SiteAdapters = {
     }
   },
 
+  NON_MANGA_PATH_BLACKLIST: /\/(?:game|games|match|play|video|videos|watch|user|users|profile|post|posts|article|articles|product|products|item|items|cart|order|orders|news|photo|photos|forum|thread|search|category|tag|help|about|contact|auth|login|signup)(?:\/|$|\?)/i,
+
+  /**
+   * Valida se um valor de capítulo é plausível e seguro
+   */
+  isValidChapter(ch) {
+    if (ch === null || ch === undefined) return false;
+    const str = String(ch).trim();
+    if (!str || str === '--') return false;
+    const num = parseFloat(str);
+    if (isNaN(num)) return false;
+    // Capítulos de mangás/manhwas são números positivos razoáveis (<= 5000)
+    if (num <= 0 || num > 5000) return false;
+    // Rejeita strings com mais de 5 dígitos na parte inteira (ex: IDs de 10+ dígitos)
+    const baseDigits = str.split(/[.,]/)[0].replace(/\D/g, '');
+    if (baseDigits.length > 5) return false;
+    return true;
+  },
+
+  /**
+   * Verifica se a URL pertence a um site registrado/habilitado no sistema
+   */
+  isSiteRegistered(url, sites = []) {
+    if (!url || !Array.isArray(sites) || sites.length === 0) return false;
+    try {
+      const urlObj = new URL(url);
+      const currentHost = urlObj.hostname.replace(/^www\./, '').toLowerCase();
+      return sites.some(s => {
+        if (!s || s.isActive === false || !s.url) return false;
+        try {
+          const siteHost = new URL(s.url).hostname.replace(/^www\./, '').toLowerCase();
+          return currentHost === siteHost || currentHost.endsWith('.' + siteHost) || siteHost.endsWith('.' + currentHost);
+        } catch (e) {
+          return url.includes(s.url);
+        }
+      });
+    } catch (e) {
+      return false;
+    }
+  },
+
   /**
    * Extrai o número do capítulo a partir da URL e/ou do Título da página
    */
   extractChapter(url, title = '') {
     if (!url) return null;
+
+    // Se estiver em rota explicitamente não-mangá (ex: chess.com/game/123), bloqueia
+    const isBlacklistedRoute = this.NON_MANGA_PATH_BLACKLIST.test(url);
     let chapter = null;
 
     // 1. Tentar extrair do título [#001] (MangaPlus) ou Cap. 95
     if (title) {
       const titleMatch = title.match(/\[#(\d+(?:\.\d+)?)\]/);
-      if (titleMatch) return titleMatch[1];
+      if (titleMatch && this.isValidChapter(titleMatch[1])) {
+        return titleMatch[1];
+      }
 
       const titleCapMatch = title.match(/(?:cap[ií]tulo|chapter|cap|ch|epis[oó]dio|ep)\.?\s*(\d+(?:[.,]\d+)?)/i);
       if (titleCapMatch) {
-        chapter = titleCapMatch[1].replace(',', '.');
+        const candidate = titleCapMatch[1].replace(',', '.');
+        if (this.isValidChapter(candidate)) {
+          chapter = candidate;
+        }
       }
+    }
+
+    // Se estiver em rota bloqueada e o título não confirmou explicitamente que é capítulo, aborta
+    if (isBlacklistedRoute && !chapter) {
+      return null;
     }
 
     // 2. Extração por padrões de URL
     if (!chapter) {
-      const patterns = [
+      // Padrões com palavras-chave explícitas de capítulo
+      const explicitPatterns = [
         /(?:capitulo|chapter|cap|ch|episodio|episode|ep|viewer|leitor|reader)(?:[-_]?|.*?\/)(\d+(?:[.,]\d+)?)(?:\/|$|\?)/i,
         /\?(?:cap|ch(?:apter)?|capitulo|episode|ep)=(\d+(?:[.,]\d+)?)/i,
-        /\/(\d+(?:[.,]\d+)?)(?:\/|$|\?)/,
         /(?:chapter|read|ler|leitor)\/([a-z0-9-]+)(?:\/|$|\?)/i
       ];
 
-      for (const pattern of patterns) {
+      for (const pattern of explicitPatterns) {
         const match = url.match(pattern);
         if (match) {
           // Ignora IDs longos no MangaPlus viewer se não for capítulo real
           if (url.includes('mangaplus') && url.includes('viewer') && match[1].length > 5) {
             continue;
           }
-          chapter = match[1].replace(',', '.');
-          break;
+          const candidate = match[1].replace(',', '.');
+          if (this.isValidChapter(candidate)) {
+            chapter = candidate;
+            break;
+          }
+        }
+      }
+
+      // Se ainda não achou, tenta padrão contextual de mangá (ex: /manga/slug/12 ou /obra/slug/12)
+      if (!chapter) {
+        const mangaContextPattern = /(?:\/manga\/|\/mangas\/|\/manhwa\/|\/manhua\/|\/webtoon\/|\/comic\/|\/comics\/|\/obra\/|\/obras\/|\/series\/|\/titles?\/|\/read\/|\/ler\/)[^/]+\/(\d+(?:[.,]\d+)?)(?:\/|$|\?)/i;
+        const contextMatch = url.match(mangaContextPattern);
+        if (contextMatch) {
+          const candidate = contextMatch[1].replace(',', '.');
+          if (this.isValidChapter(candidate)) {
+            chapter = candidate;
+          }
         }
       }
     }
 
-    return chapter;
+    return (chapter && this.isValidChapter(chapter)) ? chapter : null;
   },
 
   /**
@@ -206,7 +275,7 @@ const SiteAdapters = {
    */
   isReaderPage(url, title = '') {
     const ch = this.extractChapter(url, title);
-    if (!ch) return false;
+    if (!ch || !this.isValidChapter(ch)) return false;
 
     // Se possui palavras de capítulo ou viewer na URL ou título
     const readerUrlKeywords = /(?:capitulo|chapter|cap|ch|ler|read|viewer|leitor|reader|episodio|episode|ep|\/\d+(?:\/|$|\?))/i;
