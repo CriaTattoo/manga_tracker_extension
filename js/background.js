@@ -1,10 +1,10 @@
 // Manga Tracker - Personal Library Journal By: ZiggPony 2026
-// Background Service Worker (v6.0.0 Modular Edition)
+// Background Service Worker (v6.0.1 Modular Edition)
 
 let storageInitialized = false;
 
 chrome.runtime.onInstalled.addListener(async (details) => {
-  console.log('Manga Tracker - Personal Library Journal v6.0.0 instalado!');
+  console.log('Manga Tracker - Personal Library Journal v6.0.1 instalado!');
 
   await registerOfficialSites();
   await reRegisterUserSites();
@@ -96,6 +96,7 @@ async function initStorage() {
         settings: {
           autoDetect: true,
           notifications: true,
+          enableFloatingButton: true,
           historyLimit: '5000',
           defaultItemsPerPage: '24'
         }
@@ -222,63 +223,21 @@ async function handleMangaDetection(data, sender) {
     }
 
     let existingManga = mangaData.mangas.find(m => {
-      if ((m.url && data.url.includes(m.url)) || m.lastChapterUrl === data.url) return true;
+      const urlsToCheck = [];
+      if (m.url && m.url !== '###' && !m.url.startsWith('#') && m.url.startsWith('http')) urlsToCheck.push(m.url);
+      if (m.lastChapterUrl && m.lastChapterUrl !== '###' && !m.lastChapterUrl.startsWith('#') && m.lastChapterUrl.startsWith('http')) urlsToCheck.push(m.lastChapterUrl);
       if (m.sites && Array.isArray(m.sites)) {
-        return m.sites.some(s => s.url && data.url.includes(s.url));
+        m.sites.forEach(s => {
+          if (s.url && s.url !== '###' && !s.url.startsWith('#') && s.url.startsWith('http')) urlsToCheck.push(s.url);
+        });
       }
-      return false;
+      return urlsToCheck.some(u => data.url.includes(u) || u.includes(data.url));
     });
 
     if (!existingManga && data.title) {
       try {
-        const urlObj = new URL(data.url);
-        const currentHost = urlObj.hostname;
-        
-        existingManga = mangaData.mangas.find(m => {
-          try {
-            if (m.url) {
-              const mHost = new URL(m.url).hostname;
-              if (mHost === currentHost && m.title.toLowerCase().trim() === data.title.toLowerCase().trim()) return true;
-            }
-            if (m.sites && Array.isArray(m.sites)) {
-              return m.sites.some(s => {
-                if (!s.url) return false;
-                const sHost = new URL(s.url).hostname;
-                return sHost === currentHost && m.title.toLowerCase().trim() === data.title.toLowerCase().trim();
-              });
-            }
-            return false;
-          } catch (e) { return false; }
-        });
-      } catch (e) {
-        console.error('Erro ao comparar por hostname:', e);
-      }
-    }
-
-    if (existingManga) {
-      if (data.chapter && sender.tab && sender.tab.id) {
-        await chrome.tabs.sendMessage(sender.tab.id, {
-          action: 'showNotification',
-          text: chrome.i18n.getMessage("bg_ask_mark_read", [existingManga.title, data.chapter]) || `${existingManga.title} - Deseja marcar o capítulo ${data.chapter} como lido?`,
-          type: 'info',
-          manga: {
-            id: existingManga.id,
-            title: existingManga.title,
-            url: existingManga.url,
-            siteId: existingManga.siteId
-          },
-          chapter: data.chapter,
-          url: data.url
-        });
-      }
-    } else {
-      if (sender.tab && sender.tab.id) {
-        await chrome.tabs.sendMessage(sender.tab.id, {
-          action: 'showNotification',
-          text: chrome.i18n.getMessage("bg_new_manga_detected", [data.title]) || `Novo mangá detectado: ${data.title}. Abra a extensão para adicionar.`,
-          type: 'success'
-        });
-      }
+        existingManga = mangaData.mangas.find(m => m.title && m.title.toLowerCase().trim() === data.title.toLowerCase().trim());
+      } catch (e) {}
     }
   } catch (error) {
     console.error('Erro ao processar detecção de mangá:', error);

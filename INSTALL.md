@@ -1,4 +1,4 @@
-# 🚀 Guia de Instalação & Primeiros Passos — Manga Tracker (v6.0.0)
+# 🚀 Guia de Instalação & Primeiros Passos — Manga Tracker (v6.0.1)
 
 ---
 
@@ -33,7 +33,7 @@ Ideal para desenvolvimento local, testes e customizações:
 
 ---
 
-## 🎯 Primeiros Passos com a Versão 6.0.0
+## 🎯 Primeiros Passos com a Versão 6.0.1
 
 1. **Defina seu Nickname e Idioma**:
    - Abra o Gerenciador (`⚙️ Abrir Gerenciador`), defina seu Nickname na aba Configurações e escolha seu idioma preferido (🇧🇷 PT ou 🇺🇸 EN).

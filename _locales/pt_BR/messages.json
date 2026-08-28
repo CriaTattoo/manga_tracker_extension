@@ -269,6 +269,24 @@
   "settings_auto_detect_desc": {
     "message": "Detecta automaticamente quando você visita páginas de mangás"
   },
+  "settings_floating_btn": {
+    "message": "Botão Flutuante nos Leitores"
+  },
+  "settings_floating_btn_desc": {
+    "message": "Exibe um botão arrastável com status (Lido/Não Lido) e clique rápido nas páginas de leitura."
+  },
+  "settings_btn_reset_fab": {
+    "message": "🔄 Redefinir Posição na Tela"
+  },
+  "settings_fab_size_label": {
+    "message": "Tamanho do Botão (40px a 120px):"
+  },
+  "confirm_delete_history_item": {
+    "message": "Deseja remover este registro do histórico?"
+  },
+  "notify_history_item_deleted": {
+    "message": "Registro de leitura removido com sucesso!"
+  },
   "settings_paginate_default": {
     "message": "Paginação Padrão"
   },
@@ -292,6 +310,39 @@
   },
   "settings_history_limit_unlimited": {
     "message": "Ilimitado"
+  },
+  "stats_card_reading_time": {
+    "message": "Tempo Lendo"
+  },
+  "settings_session_timeout_label": {
+    "message": "Janela de Maratona (Sessões)"
+  },
+  "settings_session_timeout_desc": {
+    "message": "Tempo limite de inatividade para agrupar leituras consecutivas na mesma sessão com cálculo de duração."
+  },
+  "settings_session_timeout_20": {
+    "message": "20 minutos"
+  },
+  "settings_session_timeout_30": {
+    "message": "30 minutos (Recomendado)"
+  },
+  "settings_session_timeout_45": {
+    "message": "45 minutos"
+  },
+  "settings_session_timeout_60": {
+    "message": "60 minutos (1 hora)"
+  },
+  "settings_compaction_title": {
+    "message": "⚡ Otimização & Compactação do Histórico"
+  },
+  "settings_compaction_desc": {
+    "message": "Agrupa leituras contínuas antigas em blocos de maratona e calcula durações reais, reduzindo o tamanho do arquivo em até 80% sem perder nenhum capítulo ou XP."
+  },
+  "confirm_compact_history": {
+    "message": "Deseja compactar o histórico agora? Isso agrupará leituras consecutivas em sessões otimizadas sem perder nenhum capítulo ou XP."
+  },
+  "notify_compact_history_done": {
+    "message": "Histórico compactado com sucesso! Reduzido de $1 para $2 registros ($3 linhas economizadas)."
   },
   "settings_profile_header": {
     "message": "Perfil do Leitor"
@@ -951,6 +1002,21 @@
   },
   "whats_new_title": {
     "message": "🚀 Novidades"
+  },
+  "whats_new_v601_title": {
+    "message": "✨ Novidades da v6.0.1"
+  },
+  "whats_new_v601_item1": {
+    "message": "🎯 <strong>Botão Flutuante Interativo (FAB):</strong> Novo botão circular (40px) arrastável diretamente nos leitores de mangá autorizados."
+  },
+  "whats_new_v601_item2": {
+    "message": "🟢🔴 <strong>Status Visual em Tempo Real:</strong> Identifique se o capítulo atual já foi lido (Verde) ou não (Vermelho) e visualize o último capítulo lido."
+  },
+  "whats_new_v601_item3": {
+    "message": "⚡ <strong>Marcação Rápida em 1 Clique:</strong> Clique no botão flutuante para marcar o capítulo instantaneamente sem sair da sua leitura."
+  },
+  "whats_new_v601_item4": {
+    "message": "📍 <strong>Posicionamento Memorizado:</strong> Arraste o botão para qualquer canto da sua tela; a posição fica salva automaticamente."
   },
   "whats_new_v600_title": {
     "message": "✨ Novidades da v6.0.0"

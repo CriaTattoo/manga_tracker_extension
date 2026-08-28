@@ -5,6 +5,26 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [6.0.1] - 2026-08-28
+
+### Adicionado
+- **Universal Manga Engine v3 (Suporte Expandido a 82+ Sites e Scanlations)**:
+  - Novo motor universal de detecção e extração heurística com dicionário abrangente de mais de 80 scanlations e agregadores em **Português (PT-BR)**, **Espanhol (ES)** e **Inglês (EN)** (*Asura Scans, Flame Comics, Reaper Scans, TCB Scans, MangaDex, Bato.to, Comick, Webtoon, Sakura Mangás, ToonLivre, Yomu, Manga Plus, Viz Media, Neox, Saikai, Argos, Gekkou, Slime Read, Tsuki, etc.*).
+  - **Extração Canônica por Slugs e Sub-rotas**: Filtra palavras-chave de rotas genéricas (`/obras/`, `/manga/`, `/series/`, `/comic/`, `/titles/`, `/read/`, `/ler/`, `/viewer/`, `/leitor/`, etc.) e isola o identificador real e imutável de qualquer obra.
+  - **Mecanismo de Busca em 4 Camadas**: *1. URL Exata ➔ 2. Domínio + Slug Canônico ➔ 3. Título Normalizado e Substring ➔ 4. DOM / Breadcrumb Fallback*. Falsos positivos eliminados.
+- **Botão Flutuante Interativo (FAB) Contextual e Inteligente**:
+  - **Exibição Contextual Estrita**: O FAB fica **100% oculto** em páginas de perfil, sinopse ou listas de capítulos (`!info.chapter`), eliminando poluição visual.
+  - **Ativação Exclusiva no Leitor**: Aparece dinamicamente na lateral quando um capítulo ativo é detectado, exibindo `CAP {número}` em **Verde Neon (Lido)** ou **Vermelho Neon (Não Lido)**.
+  - **Marcação em Lote Integrada ao FAB**: Ao clicar no FAB com salto de capítulos (ex: último 94 ➔ lendo 96), o sistema detecta os capítulos pulados e oferece confirmação para registrar todo o intervalo em lote.
+  - **Sincronização Bi-direcional em Tempo Real**: Atualização instantânea entre a bolinha na página e o Popup via *Runtime Messaging*.
+  - **Clique Nativo sem Bloqueios**: Remoção de restrições de tempo de toque (`duration`), garantindo resposta tátil imediata em 1 clique em qualquer velocidade.
+- **Sessões Inteligentes e Ordenação Numérica Natural no Histórico**:
+  - Agrupamento de leituras consecutivas na mesma janela de inatividade em sessões consolidadas (`isBatch`, `firstChapter`, `lastChapter`, `chaptersCount`, `durationMinutes`).
+  - **Ordenação Crescente Perfeita**: Badges de maratona exibem limites reais `min ~ max` (`Cap. 163 ~ 174 (12 caps)`) e a gaveta de detalhes lista os capítulos internos em ordem numérica crescente.
+  - **⚡ Otimização & Compactação do Histórico**: Nova ferramenta na aba **Configurações** do Gerenciador para compactar o arquivo JSON antigo sem perda de dados ou XP.
+- **Auto-Cura e Deduplicação Automática da Biblioteca**:
+  - Rotina automática no `StorageManager` que identifica cards com títulos provisórios de leitores (ex: `Ler Capítulo 96...`), extrai o nome canônico e mescla todo o histórico e progresso na obra oficial correspondente.
+
 ## [6.0.0] - 2026-08-21
 
 ### Adicionado

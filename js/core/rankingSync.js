@@ -116,12 +116,13 @@ const RankingSync = {
 
     const dayKeys = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 
-    history.forEach(item => {
-      const readDate = new Date(item.readAt || item.date || item.data || item.timestamp);
+    (history || []).forEach(item => {
+      if (!item) return;
+      const readDate = new Date(item.endedAt || item.readAt || item.date || item.data || item.timestamp);
       const time = readDate.getTime();
 
       if (!isNaN(time) && time >= week.mondayMs && time <= week.sundayMs) {
-        const caps = parseInt(item.chapters || item.capitulos || 1, 10) || 1;
+        const caps = parseInt(item.chaptersCount || (Array.isArray(item.chapters) ? item.chapters.length : null) || item.chapters || item.capitulos || 1, 10) || 1;
         totalWeeklyCaps += caps;
 
         const dayIdx = readDate.getDay();
@@ -171,7 +172,7 @@ const RankingSync = {
     const allTimeMangaMap = new Map();
 
     (history || []).forEach(item => {
-      const caps = parseInt(item.chapters || item.capitulos || 1, 10) || 1;
+      const caps = parseInt(item.chaptersCount || (Array.isArray(item.chapters) ? item.chapters.length : null) || item.chapters || item.capitulos || 1, 10) || 1;
       totalHistoryCaps += caps;
       const title = item.title || item.mangaTitle || item.mangaName || item.titulo || item.manga || 'Mangá';
       allTimeMangaMap.set(title, (allTimeMangaMap.get(title) || 0) + caps);

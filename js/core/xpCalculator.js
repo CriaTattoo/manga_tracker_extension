@@ -40,21 +40,22 @@ const XpCalculator = {
 
     (history || []).forEach(item => {
       if (!item || !item.readAt) return;
-      const readTime = new Date(item.readAt).getTime();
+      const readTime = new Date(item.endedAt || item.readAt).getTime();
       if (isNaN(readTime)) return;
+      const chCount = parseInt(item.chaptersCount, 10) || 1;
 
       if (readTime >= monday0.getTime()) {
-        c0++;
+        c0 += chCount;
       } else if (readTime >= monday1.getTime()) {
-        c1++;
+        c1 += chCount;
       } else if (readTime >= monday2.getTime()) {
-        c2++;
+        c2 += chCount;
       } else if (readTime >= monday3.getTime()) {
-        c3++;
+        c3 += chCount;
       } else if (readTime >= monday4.getTime()) {
-        c4++;
+        c4 += chCount;
       } else {
-        cOther++;
+        cOther += chCount;
       }
     });
 
@@ -96,8 +97,9 @@ const XpCalculator = {
 
     (history || []).forEach(item => {
       if (!item || !item.readAt) return;
-      const date = new Date(item.readAt);
+      const date = new Date(item.endedAt || item.readAt);
       if (isNaN(date.getTime())) return;
+      const chCount = parseInt(item.chaptersCount, 10) || 1;
 
       const day = date.getDay();
       const monday = this.getMondayOfWeek(date);
@@ -115,8 +117,8 @@ const XpCalculator = {
           days: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 0: 0 } // 1=Seg, ..., 0=Dom
         };
       }
-      weeksData[weekKey].days[day]++;
-      weeksData[weekKey].count++;
+      weeksData[weekKey].days[day] += chCount;
+      weeksData[weekKey].count += chCount;
     });
 
     return weeksData;
@@ -131,7 +133,7 @@ const XpCalculator = {
 
     const existingWeeks = this.getWeeksData(history);
     const validHistoryTimes = history
-      .map(item => item && item.readAt ? new Date(item.readAt).getTime() : NaN)
+      .map(item => item && (item.endedAt || item.readAt) ? new Date(item.endedAt || item.readAt).getTime() : NaN)
       .filter(t => !isNaN(t));
 
     if (validHistoryTimes.length === 0) return [];
@@ -168,7 +170,7 @@ const XpCalculator = {
   },
 
   /**
-   * Extrai contagens de leitura rápidas (Hoje, Esta semana, Semana passada, Total)
+   * Extrai contagens de leitura rápidas (Hoje, Esta semana, Semana passada, Total) e tempo total lendo
    */
   getReadingCounts(history = []) {
     const now = new Date();
@@ -180,22 +182,68 @@ const XpCalculator = {
     let todayCount = 0;
     let weekCount = 0;
     let lastWeekCount = 0;
+    let totalChaptersCount = 0;
+    let totalReadingMinutes = 0;
 
     (history || []).forEach(item => {
       if (!item || !item.readAt) return;
-      const readAt = new Date(item.readAt).getTime();
+      const readAt = new Date(item.endedAt || item.readAt).getTime();
       if (isNaN(readAt)) return;
+      const chCount = parseInt(item.chaptersCount, 10) || 1;
+      const dur = parseInt(item.durationMinutes, 10) || 0;
 
-      if (readAt >= today) todayCount++;
-      if (readAt >= startOfThisWeek) weekCount++;
-      if (readAt >= startOfLastWeek && readAt <= endOfLastWeek) lastWeekCount++;
+      totalChaptersCount += chCount;
+      totalReadingMinutes += dur;
+
+      if (readAt >= today) todayCount += chCount;
+      if (readAt >= startOfThisWeek) weekCount += chCount;
+      if (readAt >= startOfLastWeek && readAt <= endOfLastWeek) lastWeekCount += chCount;
     });
 
     return {
       todayCount,
       weekCount,
       lastWeekCount,
-      totalCount: (history || []).length
+      totalCount: totalChaptersCount,
+      totalReadingMinutes
+    };
+  },
+
+  /**
+   * Ponto único e consolidado para TODAS as estatísticas e métricas globais da extensão.
+   * Usado por: Popup, Header Hero HUD, Aba de Estatísticas, Gerador de Cards e Ranking.
+   */
+  getGlobalStats(history = [], mangas = [], sites = []) {
+    const validHistory = Array.isArray(history) ? history : [];
+    const validMangas = Array.isArray(mangas) ? mangas : [];
+    const validSites = Array.isArray(sites) ? sites : [];
+
+    const counts = this.getReadingCounts(validHistory);
+    const score = this.calculateReaderScore(validHistory, validMangas);
+    const rank = typeof RankManager !== 'undefined' ? RankManager.getRank(score.totalXP) : { patente: 'Novato', icon: '01_novato.png', nextRank: null, progress: 0 };
+
+    return {
+      totalMangas: validMangas.length,
+      totalSites: validSites.length,
+      totalReadings: counts.totalCount,
+      totalSessions: validHistory.length,
+      readsToday: counts.todayCount,
+      readsThisWeek: counts.weekCount,
+      readsLastWeek: counts.lastWeekCount,
+      totalReadingMinutes: counts.totalReadingMinutes,
+      totalXP: score.totalXP,
+      weeklyXP: score.weeklyXP,
+      readXP: score.readXP,
+      libraryXP: score.libraryXP,
+      c0: score.c0,
+      c1: score.c1,
+      c2: score.c2,
+      c3: score.c3,
+      c4: score.c4,
+      cOther: score.cOther,
+      lidoCount: score.lidoCount,
+      vouLerCount: score.vouLerCount,
+      rank: rank
     };
   }
 };

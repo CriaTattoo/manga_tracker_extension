@@ -10,8 +10,13 @@ const SettingsTab = {
 
   bindEvents() {
     const autoDetectToggle = document.getElementById('autoDetectToggle');
+    const enableFloatingButtonToggle = document.getElementById('enableFloatingButtonToggle');
+    const fabSizeSlider = document.getElementById('fabSizeSlider');
+    const fabSizeDisplay = document.getElementById('fabSizeDisplay');
+    const resetFabPositionBtn = document.getElementById('resetFabPositionBtn');
     const defaultPaginationSelect = document.getElementById('defaultPaginationSelect');
     const historyLimitSelect = document.getElementById('historyLimitSelect');
+    const sessionInactivitySelect = document.getElementById('sessionInactivitySelect');
     const profileNicknameInput = document.getElementById('profileNicknameInput');
     const saveProfileBtn = document.getElementById('saveProfileBtn');
 
@@ -28,6 +33,26 @@ const SettingsTab = {
       this.manager.showNotification('Configurações salvas!');
     });
 
+    enableFloatingButtonToggle?.addEventListener('change', async () => {
+      await StorageManager.updateSettings({ enableFloatingButton: enableFloatingButtonToggle.checked });
+      this.manager.showNotification('Configuração do botão flutuante salva!');
+    });
+
+    fabSizeSlider?.addEventListener('input', () => {
+      if (fabSizeDisplay) fabSizeDisplay.textContent = `${fabSizeSlider.value}px`;
+    });
+
+    fabSizeSlider?.addEventListener('change', async () => {
+      const val = parseInt(fabSizeSlider.value) || 40;
+      await StorageManager.updateSettings({ floatingButtonSize: val });
+      this.manager.showNotification(`Tamanho do botão salvo: ${val}px`);
+    });
+
+    resetFabPositionBtn?.addEventListener('click', async () => {
+      await chrome.storage.local.remove(['fabPosition']);
+      this.manager.showNotification('Posição do botão flutuante redefinida para o padrão!');
+    });
+
     defaultPaginationSelect?.addEventListener('change', async () => {
       const val = defaultPaginationSelect.value;
       await StorageManager.updateSettings({ defaultItemsPerPage: val });
@@ -41,6 +66,32 @@ const SettingsTab = {
       const val = historyLimitSelect.value;
       await StorageManager.updateSettings({ historyLimit: val });
       this.manager.showNotification('Limite do histórico atualizado!');
+    });
+
+    sessionInactivitySelect?.addEventListener('change', async () => {
+      const val = parseInt(sessionInactivitySelect.value, 10) || 30;
+      await StorageManager.updateSettings({ sessionInactivityMinutes: val });
+      this.manager.showNotification(`Janela de inatividade das sessões atualizada para ${val} minutos!`);
+    });
+
+    const compactHistoryBtn = document.getElementById('compactHistoryBtn');
+    compactHistoryBtn?.addEventListener('click', async () => {
+      const data = StorageManager.getData();
+      const count = (data.history || []).length;
+      const t = typeof window.t === 'function' ? window.t : (k => k);
+
+      const confirmMsg = t('confirm_compact_history') || `Deseja compactar o histórico agora? Isso agrupará ${count} registros em sessões otimizadas sem perder nenhum capítulo ou XP.`;
+      if (!confirm(confirmMsg)) return;
+
+      this.manager.showNotification('Compactando histórico...');
+      const res = await StorageManager.compactLegacyHistory();
+
+      const doneMsg = t('notify_compact_history_done', [String(res.beforeCount), String(res.afterCount), String(res.savedCount)]) || 
+        `Histórico compactado com sucesso! Reduzido de ${res.beforeCount} para ${res.afterCount} registros (${res.savedCount} linhas economizadas).`;
+
+      this.manager.showNotification(doneMsg);
+      await this.loadSettings();
+      await this.manager.updateHeroHUD();
     });
 
     saveProfileBtn?.addEventListener('click', async () => {
@@ -65,21 +116,24 @@ const SettingsTab = {
       }
     });
 
-    exportJsonBtn?.addEventListener('click', () => {
+    exportJsonBtn?.addEventListener('click', async () => {
       const jsonContent = StorageManager.exportData();
-      this.manager.downloadFile(jsonContent, `MangaTracker_Backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+      const fileName = await this.manager.getExportFileName('MangaTracker', 'json');
+      this.manager.downloadFile(jsonContent, fileName, 'application/json');
       this.manager.showNotification('Backup JSON exportado com sucesso!');
     });
 
-    exportXmlBtn?.addEventListener('click', () => {
+    exportXmlBtn?.addEventListener('click', async () => {
       const xmlContent = StorageManager.exportToXML();
-      this.manager.downloadFile(xmlContent, `MangaTracker_Backup_${new Date().toISOString().slice(0, 10)}.xml`, 'application/xml');
+      const fileName = await this.manager.getExportFileName('MangaTracker', 'xml');
+      this.manager.downloadFile(xmlContent, fileName, 'application/xml');
       this.manager.showNotification('Backup XML exportado com sucesso!');
     });
 
-    exportMdBtn?.addEventListener('click', () => {
+    exportMdBtn?.addEventListener('click', async () => {
       const mdContent = StorageManager.exportToMarkdown();
-      this.manager.downloadFile(mdContent, `MangaTracker_Obsidian_${new Date().toISOString().slice(0, 10)}.md`, 'text/markdown');
+      const fileName = await this.manager.getExportFileName('MangaTracker', 'md');
+      this.manager.downloadFile(mdContent, fileName, 'text/markdown');
       const t = typeof window.t === 'function' ? window.t : (k => k);
       this.manager.showNotification(t('notify_export_md_success') || 'Exportação para Markdown (.md) concluída com sucesso!');
     });
@@ -183,6 +237,7 @@ const SettingsTab = {
     const settings = data.settings || {};
 
     const autoDetectToggle = document.getElementById('autoDetectToggle');
+    const enableFloatingButtonToggle = document.getElementById('enableFloatingButtonToggle');
     const defaultPaginationSelect = document.getElementById('defaultPaginationSelect');
     const historyLimitSelect = document.getElementById('historyLimitSelect');
     const profileNicknameInput = document.getElementById('profileNicknameInput');
@@ -193,12 +248,34 @@ const SettingsTab = {
       autoDetectToggle.checked = settings.autoDetect !== false;
     }
 
+    if (enableFloatingButtonToggle) {
+      enableFloatingButtonToggle.checked = settings.enableFloatingButton !== false;
+    }
+
+    const fabSizeSlider = document.getElementById('fabSizeSlider');
+    const fabSizeDisplay = document.getElementById('fabSizeDisplay');
+    const currentFabSize = settings.floatingButtonSize || 40;
+    if (fabSizeSlider) fabSizeSlider.value = currentFabSize;
+    if (fabSizeDisplay) fabSizeDisplay.textContent = `${currentFabSize}px`;
+
     if (defaultPaginationSelect) {
       defaultPaginationSelect.value = settings.defaultItemsPerPage || '24';
     }
 
     if (historyLimitSelect) {
       historyLimitSelect.value = settings.historyLimit || '5000';
+    }
+
+    const sessionInactivitySelect = document.getElementById('sessionInactivitySelect');
+    if (sessionInactivitySelect) {
+      sessionInactivitySelect.value = String(settings.sessionInactivityMinutes || 30);
+    }
+
+    const historyCompactionInfo = document.getElementById('historyCompactionInfo');
+    if (historyCompactionInfo) {
+      const hist = data.history || [];
+      const totalCaps = hist.reduce((acc, h) => acc + (parseInt(h.chaptersCount, 10) || 1), 0);
+      historyCompactionInfo.textContent = `${hist.length} registros no histórico (${totalCaps} capítulos contabilizados no total)`;
     }
 
     let currentNick = 'Reader';

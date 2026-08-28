@@ -37,6 +37,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       await checkCurrentPage();
     });
 
+    window.addEventListener('mangaDataChanged', async () => {
+      await updateUI();
+      await checkCurrentPage();
+    });
+
     await StorageManager.init();
     await updateUI();
     await checkCurrentPage();
@@ -53,31 +58,24 @@ document.addEventListener('DOMContentLoaded', async () => {
       const data = StorageManager.getData();
       if (statsSection) statsSection.style.display = 'block';
       
-      const totalMangasCount = (data.mangas && Array.isArray(data.mangas)) ? data.mangas.length : 0;
-      const totalSitesCount = (data.sites && Array.isArray(data.sites)) ? data.sites.length : 0;
-      const totalReadingsCount = (data.history && Array.isArray(data.history)) ? data.history.length : 0;
+      const stats = XpCalculator.getGlobalStats(data.history, data.mangas, data.sites);
 
-      const counts = XpCalculator.getReadingCounts(data.history);
-
-      if (totalMangas) totalMangas.textContent = totalMangasCount;
-      if (totalSites) totalSites.textContent = totalSitesCount;
-      if (totalReadings) totalReadings.textContent = totalReadingsCount;
+      if (totalMangas) totalMangas.textContent = stats.totalMangas;
+      if (totalSites) totalSites.textContent = stats.totalSites;
+      if (totalReadings) totalReadings.textContent = stats.totalReadings;
 
       const dailyEl = document.getElementById('dailyReadings');
       const weeklyEl = document.getElementById('weeklyReadings');
-      if (dailyEl) dailyEl.textContent = counts.todayCount;
-      if (weeklyEl) weeklyEl.textContent = counts.weekCount;
-
-      const scoreObj = XpCalculator.calculateReaderScore(data.history, data.mangas);
-      const totalXP = scoreObj.totalXP;
+      if (dailyEl) dailyEl.textContent = stats.readsToday;
+      if (weeklyEl) weeklyEl.textContent = stats.readsThisWeek;
 
       const totalXpEl = document.getElementById('totalXp');
-      if (totalXpEl) totalXpEl.textContent = totalXP;
+      if (totalXpEl) totalXpEl.textContent = stats.totalXP;
       
       const nickSetting = (data.settings && data.settings.nickname) ? data.settings.nickname : '';
       const localResult = await chrome.storage.local.get(['readerNickname']);
       const nickname = nickSetting || localResult.readerNickname || (t("anonymous_reader") || 'Leitor Anônimo');
-      const rank = RankManager.getRank(totalXP);
+      const rank = stats.rank;
       
       const userRankContainer = document.getElementById('userRankContainer');
       const userNickname = document.getElementById('userNickname');
@@ -85,7 +83,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const rankName = document.getElementById('rankName');
 
       if (userRankContainer && userNickname && rankIcon && rankName) {
-        userNickname.textContent = `${nickname} (${totalXP} XP)`;
+        userNickname.textContent = `${nickname} (${stats.totalXP} XP)`;
         rankIcon.src = `icons/patentes_icons/${rank.icon}`;
         rankName.textContent = rank.patente;
         userRankContainer.style.display = 'flex';
@@ -143,53 +141,21 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (enableSiteBtn) enableSiteBtn.style.display = 'none';
 
       if (site) {
-        const mangas = Array.isArray(data.mangas) ? data.mangas : [];
-        let manga = mangas.find(m => {
-          if (m && m.url && (tab.url.includes(m.url) || m.lastChapterUrl === tab.url)) return true;
-          if (m && m.sites && Array.isArray(m.sites)) {
-            if (m.sites.some(s => s && s.url && tab.url.includes(s.url))) return true;
-          }
-
+        if (tab && tab.id) {
           try {
-            const urlsToCheck = [m.url];
-            if (m.sites && Array.isArray(m.sites)) {
-              m.sites.forEach(s => { if (s && s.url && !urlsToCheck.includes(s.url)) urlsToCheck.push(s.url); });
-            }
-
-            return urlsToCheck.some(u => {
-              try {
-                if (!u) return false;
-                const mParts = new URL(u).pathname.split('/').filter(s => s.length > 3);
-                return mParts.some(seg => {
-                  if (seg.match(/^(?:mangas?|obras?|titles?|series|comics?|read|ler|chapters?|caps?|capitulos?|episode)$/i)) return false;
-                  return tab.url.includes(seg);
-                });
-              } catch(e) { return false; }
-            });
-          } catch(e) { return false; }
-        });
-
-        if (!manga && tab.title) {
-          const cleanTabTitle = SiteAdapters.cleanTitle(tab.title);
-          const currentHost = new URL(tab.url).hostname;
-
-          manga = mangas.find(m => {
+            await chrome.tabs.sendMessage(tab.id, { action: 'refreshFabState' });
+          } catch (e) {
             try {
-              if (m && m.url) {
-                const mHost = new URL(m.url).hostname;
-                if (mHost === currentHost && m.title && m.title.toLowerCase().trim() === cleanTabTitle.toLowerCase().trim()) return true;
-              }
-              if (m && m.sites && Array.isArray(m.sites)) {
-                return m.sites.some(s => {
-                  if (!s || !s.url) return false;
-                  const sHost = new URL(s.url).hostname;
-                  return sHost === currentHost && m.title && m.title.toLowerCase().trim() === cleanTabTitle.toLowerCase().trim();
-                });
-              }
-              return false;
-            } catch(e) { return false; }
-          });
+              await chrome.scripting.executeScript({
+                target: { tabId: tab.id },
+                files: ['js/content.js']
+              });
+            } catch (err) {}
+          }
         }
+
+        const mangas = Array.isArray(data.mangas) ? data.mangas : [];
+        let manga = SiteAdapters.findMangaMatch(mangas, tab.url, tab.title);
 
         if (manga) {
           const alreadyInLibTxt = t("popup_manga_in_library_short") || "Já está na biblioteca";
@@ -214,6 +180,8 @@ document.addEventListener('DOMContentLoaded', async () => {
               markAsReadBtn.innerHTML = markAsReadTxt;
               markAsReadBtn.style.opacity = '1';
             }
+          } else if (markAsReadBtn) {
+            markAsReadBtn.style.display = 'none';
           }
         } else {
           if (detectionStatus) {
@@ -221,6 +189,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             detectionStatus.style.color = '#fbbf24';
           }
           if (addManuallyBtn) addManuallyBtn.style.display = 'block';
+          if (markAsReadBtn) markAsReadBtn.style.display = 'none';
         }
       } else {
         if (detectionStatus) {
@@ -347,31 +316,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       if (!currentTab) return;
 
+      await StorageManager.init();
       const data = StorageManager.getData();
-      const manga = data.mangas.find(m => {
-        if (currentTab.url.includes(m.url) || m.lastChapterUrl === currentTab.url) return true;
-        if (m.sites && Array.isArray(m.sites)) {
-          if (m.sites.some(s => s.url && currentTab.url.includes(s.url))) return true;
-        }
-
-        try {
-          const urlsToCheck = [m.url];
-          if (m.sites && Array.isArray(m.sites)) {
-            m.sites.forEach(s => { if (s.url && !urlsToCheck.includes(s.url)) urlsToCheck.push(s.url); });
-          }
-
-          return urlsToCheck.some(u => {
-            try {
-              if (!u) return false;
-              const mParts = new URL(u).pathname.split('/').filter(s => s.length > 3);
-              return mParts.some(seg => {
-                if (seg.match(/^(?:mangas?|obras?|titles?|series|comics?|read|ler|chapters?|caps?|capitulos?|episode)$/i)) return false;
-                return currentTab.url.includes(seg);
-              });
-            } catch(e) { return false; }
-          });
-        } catch(e) { return false; }
-      });
+      const mangas = Array.isArray(data.mangas) ? data.mangas : [];
+      const manga = SiteAdapters.findMangaMatch(mangas, currentTab.url, currentTab.title);
 
       if (!manga) return;
 
@@ -412,7 +360,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const skipped = newFloor - lastFloor - 1;
 
       let useDynamic = false;
-      if (skipped >= 1) {
+      if (prevLastCh > 0 && skipped >= 1 && newCh > prevLastCh) {
         const askMsg = t("confirm_dynamic_backfill", [String(skipped), String(lastFloor + 1), String(newFloor)]) ||
           `Você pulou ${skipped} capítulo(s) desde o último lido.\n\n` +
           `OK = Registrar TODOS os capítulos ${lastFloor + 1} a ${newFloor} como lidos (Dinâmica).\n` +
@@ -420,30 +368,23 @@ document.addEventListener('DOMContentLoaded', async () => {
         useDynamic = confirm(askMsg);
       }
 
-      let registeredCount = 0;
       if (useDynamic) {
-        for (let ch = lastFloor + 1; ch <= newFloor; ch++) {
-          await StorageManager.addToHistory({
-            mangaId: manga.id,
-            title: manga.title,
-            chapter: String(ch),
-            url: currentTab.url,
-            readAt: readAtTs
-          });
-          registeredCount++;
-        }
-        if (newCh !== newFloor) {
-          await StorageManager.addToHistory({
-            mangaId: manga.id,
-            title: manga.title,
-            chapter: chapter,
-            url: currentTab.url,
-            readAt: readAtTs
-          });
-          registeredCount++;
-        }
-        showNotification(t("notify_backfill_done", [String(registeredCount)]) ||
-          `${registeredCount} capítulos registrados como lidos!`);
+        const firstCh = String(lastFloor + 1);
+        const lastCh = String(chapter);
+        const totalCount = (newFloor - lastFloor) + (newCh !== newFloor ? 1 : 0);
+
+        await StorageManager.addBatchHistory({
+          mangaId: manga.id,
+          title: manga.title,
+          firstChapter: firstCh,
+          lastChapter: lastCh,
+          chaptersCount: totalCount,
+          url: currentTab.url,
+          readAt: readAtTs
+        });
+
+        showNotification(t("notify_backfill_done", [String(totalCount)]) ||
+          `${totalCount} capítulos registrados como lidos em lote!`);
       } else {
         await StorageManager.addToHistory({
           mangaId: manga.id,
@@ -456,8 +397,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       await updateUI();
       await checkCurrentPage();
+      try {
+        await chrome.tabs.sendMessage(currentTab.id, { action: 'refreshFabState' });
+      } catch (e) {}
     } catch (error) {
       showNotification(t("notify_mark_read_error") || 'Erro ao marcar como lido', true);
+    }
+  });
+
+  chrome.runtime.onMessage.addListener(async (message) => {
+    if (message.action === 'mangaMarkedAsRead' || message.action === 'refreshPopup' || message.action === 'storageUpdated') {
+      await StorageManager.init();
+      await updateUI();
+      await checkCurrentPage();
     }
   });
 

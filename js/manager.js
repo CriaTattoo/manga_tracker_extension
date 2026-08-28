@@ -72,9 +72,10 @@ const MangaManager = {
     const patentesModal = document.getElementById('patentesModal');
     const closePatentesModalBtn = document.getElementById('closePatentesModalBtn');
 
-    exportDataBtn?.addEventListener('click', () => {
+    exportDataBtn?.addEventListener('click', async () => {
       const jsonContent = StorageManager.exportData();
-      this.downloadFile(jsonContent, `MangaTracker_Backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+      const fileName = await this.getExportFileName('MangaTracker', 'json');
+      this.downloadFile(jsonContent, fileName, 'application/json');
       this.showNotification('Dados exportados com sucesso!');
     });
 
@@ -129,7 +130,18 @@ const MangaManager = {
 
     donateBtn?.addEventListener('click', () => this.handleDonation());
 
-    // Fechar modais ao clicar no overlay ou pressionar ESC
+    // Fechar modais ao clicar no botão 'X' (.modal-close-btn), no overlay ou pressionar ESC
+    document.querySelectorAll('.modal-close-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const modal = btn.closest('.modal-backdrop');
+        if (modal) this.closeModal(modal);
+      });
+    });
+
+    const whatsNewOkBtn = document.getElementById('whatsNewOkBtn');
+    const whatsNewModal = document.getElementById('whatsNewModal');
+    whatsNewOkBtn?.addEventListener('click', () => this.closeModal(whatsNewModal));
+
     document.querySelectorAll('.modal-backdrop').forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) this.closeModal(modal);
@@ -147,6 +159,12 @@ const MangaManager = {
       this.updateHeroHUD();
       this.refreshCurrentTab();
     });
+
+    // Sincronização reativa instantânea em tempo real
+    window.addEventListener('mangaDataChanged', async () => {
+      await this.updateHeroHUD();
+      this.refreshCurrentTab();
+    });
   },
 
   async updateHeroHUD() {
@@ -155,20 +173,20 @@ const MangaManager = {
     const mangas = Array.isArray(data.mangas) ? data.mangas : [];
     const sites = Array.isArray(data.sites) ? data.sites : [];
 
+    // Calcular estatísticas globais centralizadas
+    const stats = XpCalculator.getGlobalStats(history, mangas, sites);
+
     // Atualizar Contadores das Abas
     const mangasBadge = document.getElementById('mangasTabBadge');
     const sitesBadge = document.getElementById('sitesTabBadge');
     const historyBadge = document.getElementById('historyTabBadge');
 
-    if (mangasBadge) mangasBadge.textContent = mangas.length;
-    if (sitesBadge) sitesBadge.textContent = sites.length;
-    if (historyBadge) historyBadge.textContent = history.length;
+    if (mangasBadge) mangasBadge.textContent = stats.totalMangas;
+    if (sitesBadge) sitesBadge.textContent = stats.totalSites;
+    if (historyBadge) historyBadge.textContent = stats.totalReadings;
 
-    // Calcular XP e Patente
-    const scoreObj = XpCalculator.calculateReaderScore(history, mangas);
-    const totalXP = scoreObj.totalXP;
-    const rank = RankManager.getRank(totalXP);
-    const counts = XpCalculator.getReadingCounts(history);
+    const rank = stats.rank;
+    const totalXP = stats.totalXP;
 
     const userRankHeader = document.getElementById('userRankHeader');
     const rankNickname = document.getElementById('rankNickname');
@@ -188,7 +206,7 @@ const MangaManager = {
       if (headerRankIcon) headerRankIcon.src = `icons/patentes_icons/${rank.icon}`;
       if (headerRankName) headerRankName.textContent = `${rank.patente} • ${totalXP} XP`;
       if (headerRankDesc) headerRankDesc.textContent = rank.funcao;
-      if (headerRankWeekly) headerRankWeekly.textContent = `⚡ ${counts.weekCount} lidos na semana`;
+      if (headerRankWeekly) headerRankWeekly.textContent = `⚡ ${stats.readsThisWeek} lidos na semana`;
 
       // Barra de progresso para a próxima patente
       if (headerXpProgressBar) {
@@ -402,6 +420,38 @@ const MangaManager = {
     }, 4000);
   },
 
+  getExportTimestamp() {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const y = now.getFullYear();
+    const m = pad(now.getMonth() + 1);
+    const d = pad(now.getDate());
+    const hh = pad(now.getHours());
+    const mm = pad(now.getMinutes());
+    return `${y}.${m}.${d}_${hh}-${mm}`;
+  },
+
+  async getExportFileName(prefix = 'MangaTracker', ext = 'json') {
+    const ts = this.getExportTimestamp();
+    let nick = '';
+    try {
+      const res = await chrome.storage.local.get(['readerNickname']);
+      if (res && res.readerNickname) {
+        nick = res.readerNickname.trim().replace(/[\\/:*?"<>|\s]+/g, '_');
+      }
+    } catch (e) {}
+
+    if (!nick) {
+      const data = StorageManager.getData();
+      if (data && data.settings && data.settings.nickname) {
+        nick = data.settings.nickname.trim().replace(/[\\/:*?"<>|\s]+/g, '_');
+      }
+    }
+
+    const mid = nick || 'Backup';
+    return `${prefix}_${mid}_${ts}.${ext}`;
+  },
+
   downloadFile(content, fileName, mimeType) {
     const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
@@ -438,6 +488,22 @@ const MangaManager = {
     if (diffDays === 1 || (diffHours < 48 && now.getDate() - date.getDate() === 1)) return 'Ontem';
     if (diffDays < 7) return `Há ${diffDays} dias`;
     return date.toLocaleDateString();
+  },
+
+  formatSessionDate(item) {
+    if (!item || !item.readAt) return '';
+    const startDate = new Date(item.readAt);
+    if (isNaN(startDate.getTime())) return '';
+    const locale = typeof window.I18n !== 'undefined' ? window.I18n.getLocale() : 'pt-BR';
+    const datePart = startDate.toLocaleDateString(locale);
+    const startTimePart = startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    if (item.endedAt && item.endedAt !== item.readAt && item.durationMinutes && item.durationMinutes > 0) {
+      const endDate = new Date(item.endedAt);
+      const endTimePart = endDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return `${this.formatRelativeDate(item.endedAt || item.readAt)} (${datePart} • ${startTimePart} às ${endTimePart} • ⏱️ ${item.durationMinutes} min)`;
+    }
+    return `${this.formatRelativeDate(item.readAt)} (${datePart}, ${startTimePart})`;
   },
 
   handleDonation() {

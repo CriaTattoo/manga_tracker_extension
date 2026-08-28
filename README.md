@@ -1,4 +1,4 @@
-# 📚 Manga Tracker - Extensão para Chrome (v6.0.0 Modular Edition)
+# 📚 Manga Tracker - Extensão para Chrome (v6.0.1 Modular Edition)
 
 Uma extensão completa, moderna e premium para gerenciamento de leitura de mangás, manhwas e webtoons no navegador Chrome (e outros navegadores baseados em Chromium).
 
@@ -14,10 +14,18 @@ Uma extensão completa, moderna e premium para gerenciamento de leitura de mang�
 
 ## ✨ Funcionalidades Principais
 
-### 🆕 Novidades da Versão 6.0.0 (Modular Edition)
+### 🆕 Novidades da Versão 6.0.1
+- 🌐 **Universal Manga Engine v3**: Motor avançado com suporte a mais de **82 sites e scanlations** (PT-BR, ES, EN) e arquitetura de busca em 4 camadas com extração por slug canônico.
+- 🎯 **Botão Flutuante (FAB) Contextual**: Botão inteligente que permanece 100% oculto em páginas de perfil/sinopse e aparece somente em leitores ativos com indicador `CAP {número}` em Verde (Lido) ou Vermelho (Não Lido).
+- ⚡ **Marcação em Lote pelo FAB**: Detecção automática de capítulos pulados com prompt de confirmação de lote em 1 clique.
+- ⏱️ **Histórico em Maratonas & Ordenação Natural**: Agrupamento por janela de inatividade e ordenação numérica crescente precisa (`Cap. 163 ~ 174 (12 caps)`).
+- ⚡ **Ferramenta de Compactação do Histórico**: Otimização do `.json` antigo disponível em *Configurações* para reduzir o tamanho do arquivo em até 80%.
+- 🧹 **Auto-Cura da Biblioteca**: Deduplicação e mesclagem automática de títulos para manter o acervo limpo e organizado.
+
+### 🌟 Destaques da Versão 6.0.0 (Modular Edition)
 - 🧩 **Arquitetura 100% Modular**: Código totalmente desacoplado em módulos assíncronos especializados (`js/core/`, `js/modules/`, `js/canvas/`), garantindo carregamento instantâneo, manutenibilidade e zero vazamento de memória.
 - 📊 **Gráficos Temporais Vetoriais High-DPI**: Motor gráfico em HTML5 Canvas Retina Display com 4 modos de agregação e slider interativo com tooltips neon:
-  - **Dia** (0 a 31 dias)
+  - **Dia** (1 a 90 dias)
   - **Semana** (0 a 60 semanas)
   - **Mês** (0 a 36 meses)
   - **Ano** (0 a 5 anos)

@@ -46,9 +46,10 @@ const StatsTab = {
     closePatentesModalBtn?.addEventListener('click', () => this.manager.closeModal(patentesModal));
 
     exportStatsCsvBtn?.addEventListener('click', () => this.exportHistoryCSV());
-    exportStatsMdBtn?.addEventListener('click', () => {
+    exportStatsMdBtn?.addEventListener('click', async () => {
       const mdContent = StorageManager.exportToMarkdown();
-      this.manager.downloadFile(mdContent, `MangaTracker_Obsidian_${new Date().toISOString().slice(0, 10)}.md`, 'text/markdown');
+      const fileName = await this.manager.getExportFileName('MangaTracker', 'md');
+      this.manager.downloadFile(mdContent, fileName, 'text/markdown');
       const t = typeof window.t === 'function' ? window.t : (k => k);
       this.manager.showNotification(t('notify_export_md_success') || 'Exportação para Markdown (.md) concluída com sucesso!');
     });
@@ -67,30 +68,39 @@ const StatsTab = {
     const data = StorageManager.getData();
     const history = data.history || [];
     const mangas = data.mangas || [];
+    const sites = data.sites || [];
 
-    const totalMangas = mangas.length;
-    const counts = XpCalculator.getReadingCounts(history);
-    const scoreObj = XpCalculator.calculateReaderScore(history, mangas);
-    const totalXP = scoreObj.totalXP;
-    const currentRank = RankManager.getRank(totalXP);
+    const stats = XpCalculator.getGlobalStats(history, mangas, sites);
 
     const totalMangasStat = document.getElementById('totalMangasStat');
     const readsTodayStat = document.getElementById('readsTodayStat');
     const readsThisWeekStat = document.getElementById('readsThisWeekStat');
     const totalReadsStat = document.getElementById('totalReadsStat');
     const totalXpStat = document.getElementById('totalXpStat');
+    const readingTimeStat = document.getElementById('readingTimeStat');
 
-    if (totalMangasStat) totalMangasStat.textContent = totalMangas;
-    if (readsTodayStat) readsTodayStat.textContent = counts.todayCount;
-    if (readsThisWeekStat) readsThisWeekStat.textContent = counts.weekCount;
-    if (totalReadsStat) totalReadsStat.textContent = counts.totalCount;
+    if (totalMangasStat) totalMangasStat.textContent = stats.totalMangas;
+    if (readsTodayStat) readsTodayStat.textContent = stats.readsToday;
+    if (readsThisWeekStat) readsThisWeekStat.textContent = stats.readsThisWeek;
+    if (totalReadsStat) totalReadsStat.textContent = stats.totalReadings;
+
+    if (readingTimeStat) {
+      const mins = stats.totalReadingMinutes || 0;
+      if (mins >= 60) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        readingTimeStat.textContent = `${h}h ${m}m`;
+      } else {
+        readingTimeStat.textContent = `${mins}m`;
+      }
+    }
 
     if (totalXpStat) {
       totalXpStat.innerHTML = `
-        <span>${totalXP}</span> <span style="font-size: 13px; color: var(--primary-violet); font-weight: normal; margin-left: 2px;">XP</span>
+        <span>${stats.totalXP}</span> <span style="font-size: 13px; color: var(--primary-violet); font-weight: normal; margin-left: 2px;">XP</span>
         <div style="font-size: 12px; color: var(--primary-cyan); font-weight: 700; margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 6px;">
-          <img src="icons/patentes_icons/${currentRank.icon}" style="width: 16px; height: 16px; filter: drop-shadow(0 0 6px rgba(0, 210, 255, 0.6));" />
-          ${currentRank.patente}
+          <img src="icons/patentes_icons/${stats.rank.icon}" style="width: 16px; height: 16px; filter: drop-shadow(0 0 6px rgba(0, 210, 255, 0.6));" />
+          ${stats.rank.patente}
         </div>
       `;
     }
@@ -122,7 +132,8 @@ const StatsTab = {
     const mangaCounts = {};
     history.forEach(item => {
       if (item && item.title) {
-        mangaCounts[item.title] = (mangaCounts[item.title] || 0) + 1;
+        const count = parseInt(item.chaptersCount, 10) || 1;
+        mangaCounts[item.title] = (mangaCounts[item.title] || 0) + count;
       }
     });
 
@@ -277,7 +288,7 @@ const StatsTab = {
     this.manager.renderPatentesList();
   },
 
-  exportHistoryCSV() {
+  async exportHistoryCSV() {
     const data = StorageManager.getData();
     const history = data.history || [];
     const locale = typeof window.I18n !== 'undefined' ? window.I18n.getLocale() : 'pt-BR';
@@ -291,7 +302,8 @@ const StatsTab = {
       csv += `${title},${ch},${date},${url}\n`;
     });
 
-    this.manager.downloadFile(csv, `MangaTracker_History_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+    const fileName = await this.manager.getExportFileName('MangaTracker', 'csv');
+    this.manager.downloadFile(csv, fileName, 'text/csv;charset=utf-8;');
     this.manager.showNotification('Histórico exportado em CSV com sucesso!');
   }
 };

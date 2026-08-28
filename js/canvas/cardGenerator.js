@@ -47,15 +47,17 @@ const CardGenerator = {
     const counts = {};
     history.forEach(item => {
       if (!item || !item.readAt) return;
-      const readAt = new Date(item.readAt).getTime();
+      const readAt = new Date(item.endedAt || item.readAt).getTime();
       if (isNaN(readAt)) return;
 
-      if (readAt >= startOfThisWeek) weekCount++;
-      if (readAt >= oneMonthAgo) monthCount++;
-      if (readAt >= startOfYear) yearCount++;
+      const chCount = parseInt(item.chaptersCount, 10) || 1;
+
+      if (readAt >= startOfThisWeek) weekCount += chCount;
+      if (readAt >= oneMonthAgo) monthCount += chCount;
+      if (readAt >= startOfYear) yearCount += chCount;
 
       if (item.title) {
-        counts[item.title] = (counts[item.title] || 0) + 1;
+        counts[item.title] = (counts[item.title] || 0) + chCount;
       }
     });
 
@@ -70,9 +72,9 @@ const CardGenerator = {
       if (statusCounts.hasOwnProperty(s)) statusCounts[s]++;
     });
 
-    const scoreObj = XpCalculator.calculateReaderScore(history, mangas);
-    const totalXP = scoreObj.totalXP;
-    const rank = RankManager.getRank(totalXP);
+    const globalStats = XpCalculator.getGlobalStats(history, mangas, data.sites || []);
+    const totalXP = globalStats.totalXP;
+    const rank = globalStats.rank;
 
     // 2. Configuração do Canvas (500 x 750)
     const canvas = document.createElement('canvas');
@@ -207,14 +209,14 @@ const CardGenerator = {
     ctx.fillText(rank.descricao, 250, descY);
 
     // 7. Estatísticas Principais
-    const stats = [
+    const mainStats = [
       { label: isEnActive ? 'Monday to Sunday' : 'Segunda a Domingo', value: weekCount, color: '#00d2ff', title: isEnActive ? 'WEEKLY' : 'NA SEMANA' },
       { label: isEnActive ? 'Last 30 Days' : 'Últimos 30 Dias', value: monthCount, color: '#9d50bb', title: isEnActive ? 'MONTHLY' : 'NO MÊS' },
       { label: isEnActive ? 'Current Year' : 'Ano Atual', value: yearCount, color: '#f06292', title: isEnActive ? 'ANNUALLY' : 'NO ANO' }
     ];
 
     let currentY = 210;
-    stats.forEach(stat => {
+    mainStats.forEach(stat => {
       ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(255,255,255,0.6)';
       ctx.font = '10px Outfit, sans-serif';
@@ -316,13 +318,17 @@ const CardGenerator = {
     // 11. Disparo de Download
     try {
       const link = document.createElement('a');
-      const dateStr = String(now.getDate()).padStart(2, '0') +
-        String(now.getMonth() + 1).padStart(2, '0') +
-        String(now.getFullYear()).slice(-2) +
-        String(now.getHours()).padStart(2, '0') +
-        String(now.getMinutes()).padStart(2, '0') +
-        String(now.getSeconds()).padStart(2, '0');
-      link.download = `MangaTracker_${dateStr}_${readerName.replace(/\s+/g, '_')}.png`;
+      const pad = (n) => String(n).padStart(2, '0');
+      const y = now.getFullYear();
+      const m = pad(now.getMonth() + 1);
+      const d = pad(now.getDate());
+      const hh = pad(now.getHours());
+      const mm = pad(now.getMinutes());
+      const ts = `${y}.${m}.${d}_${hh}-${mm}`;
+      const safeNick = (readerName && readerName.trim() && readerName.trim() !== 'Leitor')
+        ? readerName.trim().replace(/[\\/:*?"<>|\s]+/g, '_')
+        : 'Backup';
+      link.download = `MTCARD_${safeNick}_${ts}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
       notify(t('notify_card_generated') || '🚀 Card gerado com sucesso!');

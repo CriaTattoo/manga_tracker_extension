@@ -269,6 +269,24 @@
   "settings_auto_detect_desc": {
     "message": "Automatically detects when you visit manga pages"
   },
+  "settings_floating_btn": {
+    "message": "Floating Button in Readers"
+  },
+  "settings_floating_btn_desc": {
+    "message": "Shows a draggable button with read status (Read/Unread) and 1-click marking on reading pages."
+  },
+  "settings_btn_reset_fab": {
+    "message": "🔄 Reset Screen Position"
+  },
+  "settings_fab_size_label": {
+    "message": "Button Size (40px to 120px):"
+  },
+  "confirm_delete_history_item": {
+    "message": "Do you want to remove this reading record from history?"
+  },
+  "notify_history_item_deleted": {
+    "message": "Reading record removed successfully!"
+  },
   "settings_paginate_default": {
     "message": "Default Pagination"
   },
@@ -292,6 +310,39 @@
   },
   "settings_history_limit_unlimited": {
     "message": "Unlimited"
+  },
+  "stats_card_reading_time": {
+    "message": "Reading Time"
+  },
+  "settings_session_timeout_label": {
+    "message": "Marathon Window (Sessions)"
+  },
+  "settings_session_timeout_desc": {
+    "message": "Inactivity timeout to group consecutive readings into the same session with duration calculation."
+  },
+  "settings_session_timeout_20": {
+    "message": "20 minutes"
+  },
+  "settings_session_timeout_30": {
+    "message": "30 minutes (Recommended)"
+  },
+  "settings_session_timeout_45": {
+    "message": "45 minutes"
+  },
+  "settings_session_timeout_60": {
+    "message": "60 minutes (1 hour)"
+  },
+  "settings_compaction_title": {
+    "message": "⚡ History Optimization & Compaction"
+  },
+  "settings_compaction_desc": {
+    "message": "Groups past continuous reading entries into marathon sessions and calculates durations, reducing file size by up to 80% without losing any chapter or XP."
+  },
+  "confirm_compact_history": {
+    "message": "Do you want to compact your reading history now? This will group consecutive readings into optimized sessions without losing any chapters or XP."
+  },
+  "notify_compact_history_done": {
+    "message": "History compacted successfully! Reduced from $1 to $2 entries ($3 lines saved)."
   },
   "settings_profile_header": {
     "message": "Reader Profile"
@@ -951,6 +1002,21 @@
   },
   "whats_new_title": {
     "message": "🚀 What's New"
+  },
+  "whats_new_v601_title": {
+    "message": "✨ What's New in v6.0.1"
+  },
+  "whats_new_v601_item1": {
+    "message": "🎯 <strong>Interactive Floating Action Button (FAB):</strong> Brand new circular 40px draggable button injected directly into authorized manga readers."
+  },
+  "whats_new_v601_item2": {
+    "message": "🟢🔴 <strong>Real-Time Visual Status:</strong> Instantly check whether the current chapter has been read (Green) or not (Red), plus view the latest recorded chapter."
+  },
+  "whats_new_v601_item3": {
+    "message": "⚡ <strong>1-Click Quick Mark:</strong> Click the floating button to mark the chapter as read without leaving your reading flow."
+  },
+  "whats_new_v601_item4": {
+    "message": "📍 <strong>Persistent Position:</strong> Drag the button anywhere on your screen; its position is saved automatically across tabs and reloads."
   },
   "whats_new_v600_title": {
     "message": "✨ What's New in v6.0.0"

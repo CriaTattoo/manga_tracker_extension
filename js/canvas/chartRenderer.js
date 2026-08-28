@@ -16,8 +16,8 @@ const ChartRenderer = {
 
     if (granularity === 'day') {
       slider.min = '1';
-      slider.max = '31';
-      if (parseInt(slider.value, 10) > 31 || parseInt(slider.value, 10) < 1) slider.value = '14';
+      slider.max = '90';
+      if (parseInt(slider.value, 10) > 90 || parseInt(slider.value, 10) < 1) slider.value = '30';
       badge.textContent = `${slider.value} ${isEn ? (slider.value === '1' ? 'day' : 'days') : (slider.value === '1' ? 'dia' : 'dias')}`;
     } else if (granularity === 'month') {
       slider.min = '1';
@@ -68,9 +68,9 @@ const ChartRenderer = {
         let count = 0;
         history.forEach(item => {
           if (!item || !item.readAt) return;
-          const t = new Date(item.readAt).getTime();
+          const t = new Date(item.endedAt || item.readAt).getTime();
           if (t >= startOfDay.getTime() && t <= endOfDay.getTime()) {
-            count += parseInt(item.chapters || item.capitulos || 1, 10) || 1;
+            count += parseInt(item.chaptersCount || (Array.isArray(item.chapters) ? item.chapters.length : null) || item.capitulos || 1, 10) || 1;
           }
         });
 
@@ -89,9 +89,9 @@ const ChartRenderer = {
         let count = 0;
         history.forEach(item => {
           if (!item || !item.readAt) return;
-          const t = new Date(item.readAt).getTime();
+          const t = new Date(item.endedAt || item.readAt).getTime();
           if (t >= startOfMonth.getTime() && t <= endOfMonth.getTime()) {
-            count += parseInt(item.chapters || item.capitulos || 1, 10) || 1;
+            count += parseInt(item.chaptersCount || (Array.isArray(item.chapters) ? item.chapters.length : null) || item.capitulos || 1, 10) || 1;
           }
         });
 
@@ -110,9 +110,9 @@ const ChartRenderer = {
         let count = 0;
         history.forEach(item => {
           if (!item || !item.readAt) return;
-          const t = new Date(item.readAt).getTime();
+          const t = new Date(item.endedAt || item.readAt).getTime();
           if (t >= startOfYear.getTime() && t <= endOfYear.getTime()) {
-            count += parseInt(item.chapters || item.capitulos || 1, 10) || 1;
+            count += parseInt(item.chaptersCount || (Array.isArray(item.chapters) ? item.chapters.length : null) || item.capitulos || 1, 10) || 1;
           }
         });
 
@@ -134,9 +134,9 @@ const ChartRenderer = {
         let count = 0;
         history.forEach(item => {
           if (!item || !item.readAt) return;
-          const t = new Date(item.readAt).getTime();
+          const t = new Date(item.endedAt || item.readAt).getTime();
           if (t >= startOfWeek.getTime() && t <= endOfWeek.getTime()) {
-            count += parseInt(item.chapters || item.capitulos || 1, 10) || 1;
+            count += parseInt(item.chaptersCount || (Array.isArray(item.chapters) ? item.chapters.length : null) || item.capitulos || 1, 10) || 1;
           }
         });
 
@@ -281,13 +281,15 @@ const ChartRenderer = {
     });
 
     // Nós / Pontos do Gráfico
+    const dotRadius = n > 45 ? 2.5 : 4.5;
+    const dotStroke = n > 45 ? 1.5 : 2.5;
     animatedPoints.forEach(p => {
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, dotRadius, 0, Math.PI * 2);
       ctx.fillStyle = '#0b0e14';
       ctx.fill();
       ctx.strokeStyle = '#00d2ff';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = dotStroke;
       ctx.stroke();
     });
 
