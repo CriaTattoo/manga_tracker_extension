@@ -1,4 +1,4 @@
-# 📚 Manga Tracker - Extensão para Chrome (v6.0.1 Modular Edition)
+# 📚 Manga Tracker - Extensão para Chrome (v6.0.2 Oficial)
 
 Uma extensão completa, moderna e premium para gerenciamento de leitura de mangás, manhwas e webtoons no navegador Chrome (e outros navegadores baseados em Chromium).
 
@@ -6,22 +6,28 @@ Uma extensão completa, moderna e premium para gerenciamento de leitura de mang�
 
 ## 🌐 Ecossistema Oficial
 - 🛍️ **Chrome Web Store**: [Instalar Manga Tracker Gratuitamente](https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj)
-- 🏠 **Site Oficial & Landing Page**: [https://criatattoo.com.br/manga_tracker/index.html](https://criatattoo.com.br/manga_tracker/index.html)
-- 🏆 **Ranking Comunitário Semanal**: [https://criatattoo.com.br/manga_tracker/ranking.html](https://criatattoo.com.br/manga_tracker/ranking.html)
+- 🏠 **Site Oficial & Landing Page**: [https://criatattoo.github.io/manga-tracker-site/index.html](https://criatattoo.github.io/manga-tracker-site/index.html)
+- 🏆 **Ranking Comunitário Semanal**: [https://criatattoo.github.io/manga-tracker-site/ranking.html](https://criatattoo.github.io/manga-tracker-site/ranking.html)
 - ☕ **Doação via PayPal**: [Apoiar o Projeto](https://www.paypal.com/donate/?business=cria.tattoo%40gmail.com&no_recurring=0&currency_code=BRL)
 
 ---
 
 ## ✨ Funcionalidades Principais
 
-### 🆕 Novidades da Versão 6.0.1
+### 🆕 Novidades da Versão 6.0.2
+- 🛡️ **Blindagem Rigorosa do FAB contra Falsos Positivos**:
+  - **Exibição Estrita**: O botão só aparece em sites catalogados ou obras salvas na biblioteca, impedindo aparição em jogos como Chess.com, YouTube ou sites genéricos.
+  - **Validação de Capítulos (`isValidChapter`)**: Rejeição de números exorbitantes (> 5000, SKUs, IDs de partida).
+  - **Blacklist de Rotas de Não-Mangá**: Bloqueio ativo em caminhos como `/game/`, `/video/`, `/user/`, `/product/`, `/cart/`, etc.
+  - **Toggle nas Configurações**: Nova opção *"Apenas em Sites Cadastrados"* para controle total.
+- 📐 **Grid Responsivo dos 6 Cards de Estatísticas**: Distribuição harmônica em **3x2 no Desktop**, **2x2x2 em Tablets** e **1 coluna no Mobile**.
+
+### 🚀 Destaques da Versão 6.0.1 (Universal Engine & FAB)
 - 🌐 **Universal Manga Engine v3**: Motor avançado com suporte a mais de **82 sites e scanlations** (PT-BR, ES, EN) e arquitetura de busca em 4 camadas com extração por slug canônico.
-- 🎯 **Botão Flutuante (FAB) Contextual**: Botão inteligente que permanece 100% oculto em páginas de perfil/sinopse e aparece somente em leitores ativos com indicador `CAP {número}` em Verde (Lido) ou Vermelho (Não Lido).
-- ⚡ **Marcação em Lote pelo FAB**: Detecção automática de capítulos pulados com prompt de confirmação de lote em 1 clique.
-- ⏱️ **Histórico em Maratonas & Ordenação Natural**: Agrupamento por janela de inatividade e ordenação numérica crescente precisa (`Cap. 163 ~ 174 (12 caps)`).
-- ⚡ **Ferramenta de Compactação do Histórico**: Otimização do `.json` antigo disponível em *Configurações* para reduzir o tamanho do arquivo em até 80%.
-- ⚡ **Compatibilidade com SPAs (React / Next.js)**: Suporte dinâmico a leitores modernos como **ToonLivre** com re-anexação contínua de DOM e clamping de tela.
-- 🧹 **Auto-Cura da Biblioteca**: Deduplicação e mesclagem automática de títulos para manter o acervo limpo e organizado.
+- 🎯 **Botão Flutuante (FAB) Contextual**: Indicador `CAP {número}` em Verde (Lido) ou Vermelho (Não Lido) com marcação em 1 clique.
+- ⚡ **Marcação em Lote pelo FAB**: Detecção de capítulos pulados com confirmação de backfill em lote.
+- ⏱️ **Histórico em Maratonas & Sessões Inteligentes**: Agrupamento por janela de inatividade (`Cap. 163 ~ 174 (12 caps)`).
+- 🧹 **Auto-Cura da Biblioteca**: Deduplicação e mesclagem automática de títulos.
 
 ### 🌟 Destaques da Versão 6.0.0 (Modular Edition)
 - 🧩 **Arquitetura 100% Modular**: Código totalmente desacoplado em módulos assíncronos especializados (`js/core/`, `js/modules/`, `js/canvas/`), garantindo carregamento instantâneo, manutenibilidade e zero vazamento de memória.
