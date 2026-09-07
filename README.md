@@ -1,4 +1,4 @@
-# 📚 Manga Tracker - Extensão para Chrome (v6.0.2 Oficial)
+# 📚 Manga Tracker - Extensão para Chrome (v6.0.3 Oficial)
 
 Uma extensão completa, moderna e premium para gerenciamento de leitura de mangás, manhwas e webtoons no navegador Chrome (e outros navegadores baseados em Chromium).
 
@@ -6,15 +6,21 @@ Uma extensão completa, moderna e premium para gerenciamento de leitura de mang�
 
 ## 🌐 Ecossistema Oficial
 - 🛍️ **Chrome Web Store**: [Instalar Manga Tracker Gratuitamente](https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj)
-- 🏠 **Site Oficial & Landing Page**: [https://criatattoo.github.io/manga-tracker-site/index.html](https://criatattoo.github.io/manga-tracker-site/index.html)
-- 🏆 **Ranking Comunitário Semanal**: [https://criatattoo.github.io/manga-tracker-site/ranking.html](https://criatattoo.github.io/manga-tracker-site/ranking.html)
+- 🏠 **Site Oficial & Landing Page**: [https://criatattoo.com.br/manga_tracker/](https://criatattoo.com.br/manga_tracker/)
+- 🏆 **Ranking Comunitário Semanal**: [https://criatattoo.com.br/manga_tracker/ranking.html](https://criatattoo.com.br/manga_tracker/ranking.html)
 - ☕ **Doação via PayPal**: [Apoiar o Projeto](https://www.paypal.com/donate/?business=cria.tattoo%40gmail.com&no_recurring=0&currency_code=BRL)
 
 ---
 
 ## ✨ Funcionalidades Principais
 
-### 🆕 Novidades da Versão 6.0.2
+### 🆕 Novidades da Versão 6.0.3
+- 🔒 **Conformidade Estrita com Políticas da Chrome Web Store (Principle of Least Privilege)**:
+  - **Permissões Fixas Delimitadas**: `host_permissions` e `content_scripts` restritos estritamente aos portais oficiais MangaPlus e Viz Media.
+  - **Arquitetura Opt-in 100% Nativa (`optional_host_permissions`)**: Suporte dinâmico a qualquer leitor/scanlation adicionado pelo usuário mediante permissão explícita em tempo de execução via `chrome.permissions.request`.
+  - **Injeção Modular Robusta**: Garantia de carregamento acoplado do `siteAdapters.js` em todos os registros dinâmicos de content script.
+
+### 🛡️ Destaques da Versão 6.0.2
 - 🛡️ **Blindagem Rigorosa do FAB contra Falsos Positivos**:
   - **Exibição Estrita**: O botão só aparece em sites catalogados ou obras salvas na biblioteca, impedindo aparição em jogos como Chess.com, YouTube ou sites genéricos.
   - **Validação de Capítulos (`isValidChapter`)**: Rejeição de números exorbitantes (> 5000, SKUs, IDs de partida).

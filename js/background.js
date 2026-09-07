@@ -39,7 +39,7 @@ async function registerOfficialSites() {
       await chrome.scripting.unregisterContentScripts({ ids: [pattern.id] }).catch(() => {});
       await chrome.scripting.registerContentScripts([{
         id: pattern.id,
-        js: ['js/content.js'],
+        js: ['js/core/siteAdapters.js', 'js/content.js'],
         matches: pattern.matches,
         runAt: 'document_idle'
       }]);
@@ -69,7 +69,7 @@ async function reRegisterUserSites() {
         await chrome.scripting.unregisterContentScripts({ ids: [scriptId] }).catch(() => {});
         await chrome.scripting.registerContentScripts([{
           id: scriptId,
-          js: ['js/content.js'],
+          js: ['js/core/siteAdapters.js', 'js/content.js'],
           matches: [origin],
           runAt: 'document_idle'
         }]);
@@ -186,7 +186,7 @@ async function registerDynamicSite(data) {
     await chrome.scripting.unregisterContentScripts({ ids: [scriptId] }).catch(() => {});
     await chrome.scripting.registerContentScripts([{
       id: scriptId,
-      js: ['js/content.js'],
+      js: ['js/core/siteAdapters.js', 'js/content.js'],
       matches: [origin],
       runAt: 'document_idle'
     }]);

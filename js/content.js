@@ -1,5 +1,5 @@
 // Manga Tracker - Personal Library Journal By: ZiggPony 2026
-// Content script injetado dinamicamente nos sites cadastrados (v6.0.2 - Universal Manga Engine v3)
+// Content script injetado dinamicamente nos sites cadastrados (v6.0.3 - Universal Manga Engine v3)
 
 (function () {
   if (window.mangaTrackerInjected) return;

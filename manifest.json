@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_ext_name__",
-  "version": "6.0.2",
+  "version": "6.0.3",
   "default_locale": "pt_BR",
   "description": "__MSG_ext_desc__",
   "permissions": [
@@ -12,14 +12,18 @@
     "scripting"
   ],
   "host_permissions": [
+    "https://*.mangaplus.shueisha.co.jp/*",
+    "https://*.viz.com/*"
+  ],
+  "optional_host_permissions": [
     "https://*/*",
     "http://*/*"
   ],
   "content_scripts": [
     {
       "matches": [
-        "https://*/*",
-        "http://*/*"
+        "https://*.mangaplus.shueisha.co.jp/*",
+        "https://*.viz.com/*"
       ],
       "js": [
         "js/core/siteAdapters.js",

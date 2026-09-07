@@ -5,6 +5,15 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [6.0.3] - 2026-09-07
+
+### Segurança e Conformidade (Chrome Web Store Least Privilege)
+- **Restrição de Host Permissions e Content Scripts Estáticos**:
+  - `host_permissions` e `content_scripts` estáticos delimitados exclusivamente aos portais oficiais padronizados (`MangaPlus` e `Viz Media`).
+  - Implementado `optional_host_permissions` (`https://*/*`, `http://*/*`) para suporte a opt-in dinâmico, permitindo que a extensão solicite acesso apenas aos domínios que o usuário cadastra explicitamente via `chrome.permissions.request`.
+  - Injeção dinâmica no `background.js` aprimorada para incluir `'js/core/siteAdapters.js'` em conjunto com `'js/content.js'` em todos os registros em tempo de execução.
+  - Alinhamento pleno entre a declaração de privacidade da Chrome Web Store e a arquitetura do manifesto.
+
 ## [6.0.2] - 2026-08-28
 
 ### Corrigido
