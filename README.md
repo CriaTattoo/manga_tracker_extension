@@ -1,4 +1,4 @@
-# 📚 Manga Tracker - Extensão para Chrome (v6.0.3 Oficial)
+# 📚 Manga Tracker - Extensão para Chrome (v6.0.4 Oficial)
 
 Uma extensão completa, moderna e premium para gerenciamento de leitura de mangás, manhwas e webtoons no navegador Chrome (e outros navegadores baseados em Chromium).
 
@@ -13,6 +13,12 @@ Uma extensão completa, moderna e premium para gerenciamento de leitura de mang�
 ---
 
 ## ✨ Funcionalidades Principais
+
+### 🆕 Novidades da Versão 6.0.4
+- Corrigido o registro dos leitores nos sites oficiais e nos sites adicionados pelo usuário.
+- Os novos envios ao ranking contêm métricas agregadas; títulos, capítulos recentes e sites de leitura não são publicados.
+- Importações JSON/XML inválidas são rejeitadas antes de substituir a biblioteca.
+- Valores importados são exibidos como texto seguro nas listas de sites e no histórico.
 
 ### 🆕 Novidades da Versão 6.0.3
 - 🔒 **Conformidade Estrita com Políticas da Chrome Web Store (Principle of Least Privilege)**:
@@ -83,7 +89,8 @@ Uma extensão completa, moderna e premium para gerenciamento de leitura de mang�
 
 - ✅ **Armazenamento 100% Local**: Seus dados de leitura pertencem a você e ficam salvos no seu próprio navegador/disco.
 - ✅ **Zero Telemetria Oculta**: Sem anúncios, sem rastreadores e sem coleta involuntária.
-- ✅ **Sincronização Segura**: O compartilhamento no ranking comunitário envia apenas totais agregados e XP, mantendo sua Tag ID em sigilo absoluto.
+- ✅ **Compartilhamento opcional no ranking**: Novos envios publicam o apelido, uma Tag ID pseudônima e métricas agregadas. Títulos de mangás, capítulos recentes e sites de leitura não são incluídos. A Tag ID é um identificador público do ranking, não uma senha ou segredo.
+- ℹ️ **Envios anteriores**: Dados detalhados publicados por versões anteriores podem continuar visíveis no ranking até serem removidos da base remota.
 
 ---
 

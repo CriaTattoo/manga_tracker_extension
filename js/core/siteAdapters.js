@@ -3,7 +3,7 @@
  * Adaptadores de Extração Heurística e Específica por Site (PT-BR, ES, EN)
  */
 
-const SiteAdapters = {
+var SiteAdapters = {
   // Padrões de limpeza de sufixos de sites e scanlations
   SITE_SUFFIXES: [
     '| MANGA Plus by SHUEISHA',

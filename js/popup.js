@@ -249,8 +249,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!currentTab || !currentTab.url) return;
 
       const parsedUrl = new URL(currentTab.url);
+      if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+        throw new Error('A página precisa usar HTTP ou HTTPS.');
+      }
       const hostname = parsedUrl.hostname.replace(/^www\./, '');
-      const origin = `https://*.${hostname}/*`;
+      const origin = `${parsedUrl.protocol}//${parsedUrl.hostname}/*`;
 
       const granted = await chrome.permissions.request({ origins: [origin] });
       if (!granted) {
@@ -267,10 +270,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         pattern: ''
       });
 
-      await chrome.runtime.sendMessage({
+      const response = await chrome.runtime.sendMessage({
         action: 'enableSite',
-        data: { siteId: newSite.id, origin: origin }
+        data: { siteId: newSite.id }
       });
+      if (!response?.success) {
+        await StorageManager.removeSite(newSite.id);
+        throw new Error(response?.error || 'Não foi possível ativar o rastreamento neste site.');
+      }
 
       showNotification(t("notify_site_enabled_success", [siteName]) || `Site "${siteName}" habilitado com sucesso!`);
       enableSiteBtn.style.display = 'none';

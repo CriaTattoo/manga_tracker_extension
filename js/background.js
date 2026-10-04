@@ -1,12 +1,12 @@
 // Manga Tracker - Personal Library Journal By: ZiggPony 2026
-// Background Service Worker (v6.0.1 Modular Edition)
+// Background Service Worker (v6.0.4 Modular Edition)
 
 let storageInitialized = false;
 
 chrome.runtime.onInstalled.addListener(async (details) => {
-  console.log('Manga Tracker - Personal Library Journal v6.0.1 instalado!');
+  console.log('Manga Tracker - Personal Library Journal v6.0.4 instalado!');
 
-  await registerOfficialSites();
+  await unregisterLegacyOfficialSites();
   await reRegisterUserSites();
 
   if (details.reason === 'install') {
@@ -24,31 +24,15 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   }
 });
 
+async function unregisterLegacyOfficialSites() {
+  await chrome.scripting.unregisterContentScripts({
+    ids: ['official_mangaplus', 'official_viz']
+  }).catch(() => {});
+}
+
 chrome.runtime.onStartup.addListener(async () => {
   await reRegisterUserSites();
 });
-
-async function registerOfficialSites() {
-  const officialPatterns = [
-    { id: 'official_mangaplus', matches: ['https://*.mangaplus.shueisha.co.jp/*'] },
-    { id: 'official_viz', matches: ['https://*.viz.com/*'] }
-  ];
-
-  for (const pattern of officialPatterns) {
-    try {
-      await chrome.scripting.unregisterContentScripts({ ids: [pattern.id] }).catch(() => {});
-      await chrome.scripting.registerContentScripts([{
-        id: pattern.id,
-        js: ['js/core/siteAdapters.js', 'js/content.js'],
-        matches: pattern.matches,
-        runAt: 'document_idle'
-      }]);
-      console.log(`Script registrado para: ${pattern.id}`);
-    } catch (e) {
-      console.log(`Erro ao registrar script oficial ${pattern.id}:`, e);
-    }
-  }
-}
 
 async function reRegisterUserSites() {
   try {
@@ -59,20 +43,7 @@ async function reRegisterUserSites() {
 
     for (const site of sites) {
       try {
-        const parsedUrl = new URL(site.url);
-        const origin = `https://*.${parsedUrl.hostname.replace(/^www\./, '')}/*`;
-        const scriptId = `site_${site.id}`;
-
-        const hasPermission = await chrome.permissions.contains({ origins: [origin] });
-        if (!hasPermission) continue;
-
-        await chrome.scripting.unregisterContentScripts({ ids: [scriptId] }).catch(() => {});
-        await chrome.scripting.registerContentScripts([{
-          id: scriptId,
-          js: ['js/core/siteAdapters.js', 'js/content.js'],
-          matches: [origin],
-          runAt: 'document_idle'
-        }]);
+        await registerDynamicSite({ siteId: site.id });
         console.log(`Script re-registrado para site do usuário: ${site.name}`);
       } catch (e) {
         console.log(`Erro ao re-registrar site ${site.name}:`, e);
@@ -150,11 +121,6 @@ async function handleMessage(message, sender, sendResponse) {
     await initStorage();
 
     switch (message.action) {
-      case 'mangaDetected':
-        await handleMangaDetection(message.data, sender);
-        sendResponse({ success: true });
-        break;
-
       case 'enableSite':
         await registerDynamicSite(message.data);
         sendResponse({ success: true });
@@ -179,22 +145,27 @@ async function handleMessage(message, sender, sendResponse) {
 }
 
 async function registerDynamicSite(data) {
-  try {
-    const scriptId = `site_${data.siteId}`;
-    const origin = data.origin;
+  const result = await chrome.storage.local.get(['mangaData']);
+  const site = result.mangaData?.sites?.find(item => item.id === data?.siteId && !item.isNative);
+  if (!site?.url) throw new Error('Site cadastrado não encontrado.');
 
-    await chrome.scripting.unregisterContentScripts({ ids: [scriptId] }).catch(() => {});
-    await chrome.scripting.registerContentScripts([{
-      id: scriptId,
-      js: ['js/core/siteAdapters.js', 'js/content.js'],
-      matches: [origin],
-      runAt: 'document_idle'
-    }]);
-
-    console.log(`Script dinâmico registrado: ${scriptId} para ${origin}`);
-  } catch (error) {
-    console.error('Erro ao registrar script dinâmico:', error);
+  const parsedUrl = new URL(site.url);
+  if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+    throw new Error('O site precisa usar HTTP ou HTTPS.');
   }
+  const origin = `${parsedUrl.protocol}//${parsedUrl.hostname}/*`;
+  const hasPermission = await chrome.permissions.contains({ origins: [origin] });
+  if (!hasPermission) throw new Error('A permissão para este site não está ativa.');
+
+  const scriptId = `site_${site.id}`;
+  await chrome.scripting.unregisterContentScripts({ ids: [scriptId] }).catch(() => {});
+  await chrome.scripting.registerContentScripts([{
+    id: scriptId,
+    js: ['js/core/siteAdapters.js', 'js/content.js'],
+    matches: [origin],
+    runAt: 'document_idle'
+  }]);
+  console.log(`Script dinâmico registrado: ${scriptId} para ${origin}`);
 }
 
 async function unregisterDynamicSite(siteId) {
@@ -204,43 +175,6 @@ async function unregisterDynamicSite(siteId) {
     console.log(`Script dinâmico desregistrado: ${scriptId}`);
   } catch (error) {
     console.log('Erro ao desregistrar script dinâmico:', error);
-  }
-}
-
-async function handleMangaDetection(data, sender) {
-  try {
-    const result = await chrome.storage.local.get(['mangaData']);
-    const mangaData = result.mangaData;
-
-    if (!mangaData || !mangaData.settings?.autoDetect) return;
-    if (!data.url || !mangaData.sites || !Array.isArray(mangaData.sites)) return;
-
-    const site = mangaData.sites.find(s => s.url && data.url.includes(s.url));
-    if (!site) return;
-
-    if (!mangaData.mangas || !Array.isArray(mangaData.mangas)) {
-      mangaData.mangas = [];
-    }
-
-    let existingManga = mangaData.mangas.find(m => {
-      const urlsToCheck = [];
-      if (m.url && m.url !== '###' && !m.url.startsWith('#') && m.url.startsWith('http')) urlsToCheck.push(m.url);
-      if (m.lastChapterUrl && m.lastChapterUrl !== '###' && !m.lastChapterUrl.startsWith('#') && m.lastChapterUrl.startsWith('http')) urlsToCheck.push(m.lastChapterUrl);
-      if (m.sites && Array.isArray(m.sites)) {
-        m.sites.forEach(s => {
-          if (s.url && s.url !== '###' && !s.url.startsWith('#') && s.url.startsWith('http')) urlsToCheck.push(s.url);
-        });
-      }
-      return urlsToCheck.some(u => data.url.includes(u) || u.includes(data.url));
-    });
-
-    if (!existingManga && data.title) {
-      try {
-        existingManga = mangaData.mangas.find(m => m.title && m.title.toLowerCase().trim() === data.title.toLowerCase().trim());
-      } catch (e) {}
-    }
-  } catch (error) {
-    console.error('Erro ao processar detecção de mangá:', error);
   }
 }
 

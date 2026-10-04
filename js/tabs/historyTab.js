@@ -209,19 +209,32 @@ const HistoryTab = {
         drawer = document.createElement('div');
         drawer.style.cssText = 'display: none; width: 100%; margin-top: 6px; padding: 10px 14px; background: rgba(0,0,0,0.25); border-radius: 8px; border: 1px solid rgba(255,255,255,0.06); font-size: 12px; color: var(--text-dim);';
         
-        drawer.innerHTML = `
-          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
-            <span><strong>Capítulo Inicial:</strong> Cap. ${fromCap}</span>
-            <span><strong>Último Capítulo:</strong> Cap. ${toCap}</span>
-            <span><strong>Total de Capítulos:</strong> ${totalCount}</span>
-            <span><strong>Duração da Sessão:</strong> ${durText}</span>
-          </div>
-          ${sortedCaps.length > 0 && sortedCaps.length <= 100 ? `
-            <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;">
-              ${sortedCaps.map(c => `<span style="background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-size: 11px;">Cap. ${c}</span>`).join('')}
-            </div>
-          ` : ''}
-        `;
+        const detailsRow = document.createElement('div');
+        detailsRow.style.cssText = 'display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;';
+        const appendDetail = (label, value) => {
+          const detail = document.createElement('span');
+          const labelElement = document.createElement('strong');
+          labelElement.textContent = `${label}:`;
+          detail.append(labelElement, document.createTextNode(` ${value}`));
+          detailsRow.appendChild(detail);
+        };
+        appendDetail('Capítulo Inicial', `Cap. ${fromCap}`);
+        appendDetail('Último Capítulo', `Cap. ${toCap}`);
+        appendDetail('Total de Capítulos', totalCount);
+        appendDetail('Duração da Sessão', durText);
+        drawer.appendChild(detailsRow);
+
+        if (sortedCaps.length > 0 && sortedCaps.length <= 100) {
+          const chaptersRow = document.createElement('div');
+          chaptersRow.style.cssText = 'display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;';
+          sortedCaps.forEach(chapter => {
+            const chapterTag = document.createElement('span');
+            chapterTag.style.cssText = 'background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-size: 11px;';
+            chapterTag.textContent = `Cap. ${chapter}`;
+            chaptersRow.appendChild(chapterTag);
+          });
+          drawer.appendChild(chaptersRow);
+        }
 
         toggleDetailsBtn.addEventListener('click', (e) => {
           e.stopPropagation();

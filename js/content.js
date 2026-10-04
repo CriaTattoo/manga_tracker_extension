@@ -1,5 +1,5 @@
 // Manga Tracker - Personal Library Journal By: ZiggPony 2026
-// Content script injetado dinamicamente nos sites cadastrados (v6.0.3 - Universal Manga Engine v3)
+// Content script injetado dinamicamente nos sites cadastrados (v6.0.4 - Universal Manga Engine v3)
 
 (function () {
   if (window.mangaTrackerInjected) return;
@@ -249,25 +249,8 @@
     return id === null || id === undefined ? '' : String(id);
   }
 
-  async function notifyDetection() {
-    if (!isExtensionValid()) {
-      cleanupOrphanedScript();
-      return;
-    }
-    const storage = await safeStorageGet(['mangaData']);
-    const mangaData = storage.mangaData || { sites: [], mangas: [] };
-    const sites = Array.isArray(mangaData.sites) ? mangaData.sites : [];
-    const isRegistered = (typeof SiteAdapters !== 'undefined' && typeof SiteAdapters.isSiteRegistered === 'function')
-      ? SiteAdapters.isSiteRegistered(window.location.href, sites)
-      : false;
-
-    const info = extractMangaInfo();
-    if (info.isMangaPage && (isRegistered || findManga(mangaData.mangas || [], info.url, info.title))) {
-      await safeSendMessage({
-        action: 'mangaDetected',
-        data: info
-      });
-    }
+  function notifyDetection() {
+    // O próprio FAB confere site, obra e capítulo no storage local.
     updateFloatingButton();
   }
 

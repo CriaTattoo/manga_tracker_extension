@@ -838,9 +838,64 @@ exported_at: ${new Date().toISOString()}
     return md;
   },
 
+  prepareImportedData(imported) {
+    if (!imported || typeof imported !== 'object' || Array.isArray(imported)) {
+      throw new Error('O backup precisa conter um objeto Manga Tracker.');
+    }
+
+    const collections = ['sites', 'mangas', 'history'];
+    if (!collections.some(key => Object.prototype.hasOwnProperty.call(imported, key))) {
+      throw new Error('O backup não contém as listas de sites, mangás ou histórico.');
+    }
+
+    for (const key of collections) {
+      if (imported[key] !== undefined && !Array.isArray(imported[key])) {
+        throw new Error(`A lista "${key}" do backup é inválida.`);
+      }
+      if ((imported[key] || []).some(item => !item || typeof item !== 'object' || Array.isArray(item))) {
+        throw new Error(`Há um registro inválido na lista "${key}".`);
+      }
+    }
+
+    if (imported.settings !== undefined && (!imported.settings || typeof imported.settings !== 'object' || Array.isArray(imported.settings))) {
+      throw new Error('As configurações do backup são inválidas.');
+    }
+
+    const data = {
+      ...imported,
+      sites: imported.sites || [],
+      mangas: imported.mangas || [],
+      history: imported.history || [],
+      settings: {
+        autoDetect: true,
+        notifications: true,
+        enableFloatingButton: true,
+        floatingButtonOnlyRegistered: true,
+        floatingButtonSize: 40,
+        sessionInactivityMinutes: 30,
+        historyLimit: '5000',
+        defaultItemsPerPage: '24',
+        mangaSortBy: 'readCount',
+        mangaSortOrder: 'desc',
+        ...imported.settings
+      }
+    };
+
+    if (data.sites.some(site => typeof site.name !== 'string' || typeof site.url !== 'string')) {
+      throw new Error('Todo site do backup precisa ter nome e URL em texto.');
+    }
+    if (data.mangas.some(manga => typeof manga.title !== 'string')) {
+      throw new Error('Todo mangá do backup precisa ter título em texto.');
+    }
+    if (data.mangas.some(manga => manga.sites !== undefined && !Array.isArray(manga.sites))) {
+      throw new Error('Um mangá contém uma lista de canais inválida.');
+    }
+    return data;
+  },
+
   async importData(jsonData) {
     try {
-      const imported = JSON.parse(jsonData);
+      const imported = this.prepareImportedData(JSON.parse(jsonData));
       this.data = imported;
       await chrome.storage.local.set({ fileHandle: true });
       this.fileHandle = true;
@@ -883,6 +938,8 @@ exported_at: ${new Date().toISOString()}
 
   xmlToObj(node) {
     if (node.children.length === 0) {
+      if (['mangas', 'sites', 'history'].includes(node.nodeName)) return [];
+      if (node.nodeName === 'settings') return {};
       return node.textContent;
     }
 
@@ -928,7 +985,7 @@ exported_at: ${new Date().toISOString()}
       const root = xmlDoc.getElementsByTagName('MangaTrackerData')[0];
       if (!root) throw new Error("Nó base MangaTrackerData não encontrado");
 
-      this.data = this.xmlToObj(root);
+      this.data = this.prepareImportedData(this.xmlToObj(root));
       await chrome.storage.local.set({ fileHandle: true });
       this.fileHandle = true;
       await this.saveData();

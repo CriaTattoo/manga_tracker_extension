@@ -111,7 +111,6 @@ const RankingSync = {
   extractWeeklySnapshot(history = [], mangas = []) {
     const week = this.getCurrentWeekRange();
     const daysCount = { seg: 0, ter: 0, qua: 0, qui: 0, sex: 0, sab: 0, dom: 0 };
-    const mangaMap = new Map();
     let totalWeeklyCaps = 0;
 
     const dayKeys = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
@@ -131,21 +130,13 @@ const RankingSync = {
           daysCount[dayKey] += caps;
         }
 
-        const title = item.title || item.mangaTitle || item.mangaName || item.titulo || item.manga || 'Mangá';
-        mangaMap.set(title, (mangaMap.get(title) || 0) + caps);
       }
     });
-
-    const topMangas = Array.from(mangaMap.entries())
-      .map(([title, chapters]) => ({ title, chapters }))
-      .sort((a, b) => b.chapters - a.chapters)
-      .slice(0, 5);
 
     return {
       week,
       totalWeeklyCaps,
-      daysCount,
-      topMangas
+      daysCount
     };
   },
 
@@ -169,31 +160,13 @@ const RankingSync = {
     const snapshot = this.extractWeeklySnapshot(history, mangas);
     
     let totalHistoryCaps = 0;
-    const allTimeMangaMap = new Map();
 
     (history || []).forEach(item => {
       const caps = parseInt(item.chaptersCount || (Array.isArray(item.chapters) ? item.chapters.length : null) || item.chapters || item.capitulos || 1, 10) || 1;
       totalHistoryCaps += caps;
-      const title = item.title || item.mangaTitle || item.mangaName || item.titulo || item.manga || 'Mangá';
-      allTimeMangaMap.set(title, (allTimeMangaMap.get(title) || 0) + caps);
     });
 
-    const topMangasTotal = Array.from(allTimeMangaMap.entries())
-      .map(([title, chapters]) => ({ title, chapters }))
-      .sort((a, b) => b.chapters - a.chapters)
-      .slice(0, 5);
-
-    const ultimasLeituras = [...(history || [])]
-      .filter(item => item && (item.readAt || item.date || item.data))
-      .sort((a, b) => new Date(b.readAt || b.date || b.data).getTime() - new Date(a.readAt || a.date || a.data).getTime())
-      .slice(0, 10)
-      .map(item => ({
-        title: item.title || item.mangaTitle || item.mangaName || item.titulo || item.manga || 'Mangá',
-        chapter: item.chapter || item.capitulo || '1',
-        readAt: item.readAt || item.date || item.data,
-        siteName: item.siteName || item.site || ''
-      }));
-
+    // Os novos envios contêm apenas métricas agregadas, sem títulos ou detalhes de leitura.
     const payload = {
       tag_id: tagId,
       nickname: nickname || 'Reader',
@@ -208,9 +181,9 @@ const RankingSync = {
       capitulos_semana: snapshot.totalWeeklyCaps,
       total_capitulos: totalHistoryCaps,
       detalhamento_dias: snapshot.daysCount,
-      top_mangas: snapshot.topMangas,
-      top_mangas_total: topMangasTotal,
-      ultimas_leituras: ultimasLeituras
+      top_mangas: [],
+      top_mangas_total: [],
+      ultimas_leituras: []
     };
 
     // 1. Garantir mt_leitores

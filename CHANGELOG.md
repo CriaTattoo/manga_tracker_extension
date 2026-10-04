@@ -5,6 +5,16 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [6.0.4] - 2026-10-04
+
+### Corrigido
+- Removido o registro duplicado de scripts dos sites oficiais; o manifesto é a única fonte para esses sites.
+- O popup e o gerenciador agora pedem permissão para a origem exata, registram o script imediatamente e restauram os registros usando a mesma origem.
+- Removido o envio de eventos de detecção sem efeito ao background.
+- Imports JSON/XML agora validam listas, registros e configurações antes de substituir os dados existentes.
+- URLs importadas e valores do histórico são inseridos como texto e links HTTP/HTTPS validados.
+- Novos envios ao ranking mantêm apenas métricas agregadas e limpam os campos detalhados da semana atual.
+
 ## [6.0.3] - 2026-09-07
 
 ### Segurança e Conformidade (Chrome Web Store Least Privilege)

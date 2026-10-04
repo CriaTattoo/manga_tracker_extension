@@ -323,7 +323,7 @@ const MangasTab = {
         const isPrimary = s.isPrimary || (s.siteId === manga.siteId && s.url === manga.url);
         const isManual = s.url && s.url.includes('manual-reading.invalid');
 
-        if (isManual) {
+        if (isManual || !SiteAdapters.isSafeUrl(s.url)) {
           const span = document.createElement('span');
           span.className = 'channel-tag';
           span.style.opacity = '0.5';
@@ -331,7 +331,7 @@ const MangasTab = {
           channelsRow.appendChild(span);
         } else {
           const link = document.createElement('a');
-          link.href = s.url;
+          link.href = new URL(s.url).href;
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
           link.className = 'channel-tag';

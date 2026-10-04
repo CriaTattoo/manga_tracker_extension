@@ -154,8 +154,19 @@ const SitesTab = {
       const urlDiv = document.createElement('div');
       if (site.url && site.url.includes('manual-reading.invalid')) {
         urlDiv.innerHTML = `<span style="font-size: 12px; color: var(--text-dim); opacity: 0.6;">${t('notify_manual_reading_no_link') || 'Leitura Manual (Sem Link)'}</span>`;
+      } else if (SiteAdapters.isSafeUrl(site.url)) {
+        const link = document.createElement('a');
+        link.className = 'site-url-link';
+        link.href = new URL(site.url).href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = site.url;
+        urlDiv.appendChild(link);
       } else {
-        urlDiv.innerHTML = `<a href="${site.url}" target="_blank" rel="noopener noreferrer" class="site-url-link">${site.url}</a>`;
+        const invalidUrl = document.createElement('span');
+        invalidUrl.className = 'site-url-link';
+        invalidUrl.textContent = site.url || '';
+        urlDiv.appendChild(invalidUrl);
       }
 
       const siteFooter = document.createElement('div');
@@ -163,10 +174,11 @@ const SitesTab = {
 
       const visitBtn = document.createElement('a');
       visitBtn.className = 'btn btn-secondary';
-      visitBtn.href = site.url && !site.url.includes('manual-reading.invalid') ? site.url : '#';
+      const canVisit = SiteAdapters.isSafeUrl(site.url) && !site.url.includes('manual-reading.invalid');
+      visitBtn.href = canVisit ? new URL(site.url).href : '#';
       visitBtn.target = '_blank';
       visitBtn.textContent = '🌐 ' + (t('card_btn_open') || 'Visitar');
-      if (site.url && site.url.includes('manual-reading.invalid')) {
+      if (!canVisit) {
         visitBtn.style.opacity = '0.4';
         visitBtn.style.pointerEvents = 'none';
       }
@@ -223,14 +235,19 @@ const SitesTab = {
     // Solicitar permissão dinâmica para o novo site
     try {
       const urlObj = new URL(url);
-      const originPattern = `${urlObj.origin}/*`;
+      const originPattern = `${urlObj.protocol}//${urlObj.hostname}/*`;
 
       const granted = await chrome.permissions.request({
         origins: [originPattern]
       });
 
       if (granted) {
-        await StorageManager.addSite({ name, url, pattern, language });
+        const site = await StorageManager.addSite({ name, url: urlObj.origin, pattern, language });
+        const response = await chrome.runtime.sendMessage({ action: 'enableSite', data: { siteId: site.id } });
+        if (!response?.success) {
+          await StorageManager.removeSite(site.id);
+          throw new Error(response?.error || 'Não foi possível ativar o rastreamento neste site.');
+        }
         this.manager.closeModal(addSiteModal);
         await this.loadSites();
         this.manager.showNotification(t('site_added_success') || 'Site adicionado!');
@@ -253,6 +270,11 @@ const SitesTab = {
     const confirmMsg = t('notify_confirm_remove_site') || 'Tem certeza que deseja remover este site?';
     if (!confirm(confirmMsg)) return;
 
+    try {
+      await chrome.runtime.sendMessage({ action: 'disableSite', data: { siteId } });
+    } catch (e) {
+      console.warn('SitesTab: Não foi possível remover o script do site:', e);
+    }
     await StorageManager.removeSite(siteId);
     await this.loadSites();
     this.manager.showNotification(t('site_removed_success') || 'Site removido!');
