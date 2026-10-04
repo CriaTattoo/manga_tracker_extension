@@ -285,7 +285,7 @@ const SettingsTab = {
     const historyCompactionInfo = document.getElementById('historyCompactionInfo');
     if (historyCompactionInfo) {
       const hist = data.history || [];
-      const totalCaps = hist.reduce((acc, h) => acc + (parseInt(h.chaptersCount, 10) || 1), 0);
+      const totalCaps = hist.reduce((acc, h) => acc + XpCalculator.getChapterCount(h), 0);
       historyCompactionInfo.textContent = `${hist.length} registros no histórico (${totalCaps} capítulos contabilizados no total)`;
     }
 

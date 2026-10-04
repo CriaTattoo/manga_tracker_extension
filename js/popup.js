@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           if (chapterOnUrl && markAsReadBtn) {
             markAsReadBtn.style.display = 'block';
 
-            if (manga.lastChapterRead && (parseFloat(manga.lastChapterRead) >= parseFloat(chapterOnUrl) || manga.lastChapterRead === chapterOnUrl)) {
+            if (SiteAdapters.isChapterRead(manga, data.history, chapterOnUrl)) {
               markAsReadBtn.className = 'btn btn-success';
               const chAlreadyReadTxt = t("popup_chapter_already_read") || "Capítulo Já Lido";
               markAsReadBtn.innerHTML = `✓ ${chAlreadyReadTxt}`;

@@ -97,9 +97,9 @@ const RankingSync = {
     sunday.setHours(23, 59, 59, 999);
 
     return {
-      semanaChave: monday.toISOString().slice(0, 10), // ex: '2026-08-17'
-      semanaInicio: monday.toISOString().slice(0, 10),
-      semanaFim: sunday.toISOString().slice(0, 10),
+      semanaChave: XpCalculator.toLocalDateKey(monday),
+      semanaInicio: XpCalculator.toLocalDateKey(monday),
+      semanaFim: XpCalculator.toLocalDateKey(sunday),
       mondayMs: monday.getTime(),
       sundayMs: sunday.getTime()
     };
@@ -115,13 +115,13 @@ const RankingSync = {
 
     const dayKeys = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 
+    const nowTime = Date.now();
     (history || []).forEach(item => {
-      if (!item) return;
-      const readDate = new Date(item.endedAt || item.readAt || item.date || item.data || item.timestamp);
-      const time = readDate.getTime();
+      const time = XpCalculator.getReadTimestamp(item);
+      const readDate = new Date(time);
 
-      if (!isNaN(time) && time >= week.mondayMs && time <= week.sundayMs) {
-        const caps = parseInt(item.chaptersCount || (Array.isArray(item.chapters) ? item.chapters.length : null) || item.chapters || item.capitulos || 1, 10) || 1;
+      if (Number.isFinite(time) && time <= nowTime && time >= week.mondayMs && time <= week.sundayMs) {
+        const caps = XpCalculator.getChapterCount(item);
         totalWeeklyCaps += caps;
 
         const dayIdx = readDate.getDay();
@@ -161,8 +161,11 @@ const RankingSync = {
     
     let totalHistoryCaps = 0;
 
+    const nowTime = Date.now();
     (history || []).forEach(item => {
-      const caps = parseInt(item.chaptersCount || (Array.isArray(item.chapters) ? item.chapters.length : null) || item.chapters || item.capitulos || 1, 10) || 1;
+      const timestamp = XpCalculator.getReadTimestamp(item);
+      if (!Number.isFinite(timestamp) || timestamp > nowTime) return;
+      const caps = XpCalculator.getChapterCount(item);
       totalHistoryCaps += caps;
     });
 

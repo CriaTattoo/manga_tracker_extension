@@ -249,11 +249,6 @@
     return id === null || id === undefined ? '' : String(id);
   }
 
-  function notifyDetection() {
-    // O próprio FAB confere site, obra e capítulo no storage local.
-    updateFloatingButton();
-  }
-
   // Elementos do Botão Flutuante (FAB)
   let fabContainer = null;
   let fabButton = null;
@@ -706,32 +701,8 @@
     const currentCap = info.chapter || '--';
     const lastCapRead = existingManga && existingManga.lastChapterRead ? existingManga.lastChapterRead : '--';
 
-    // Verificar se o capítulo atual já foi lido
-    let isRead = false;
-    if (info.chapter && existingManga) {
-      const curNum = parseFloat(info.chapter);
-      const lastReadNum = parseFloat(existingManga.lastChapterRead);
-
-      if (!isNaN(curNum) && !isNaN(lastReadNum) && lastReadNum >= curNum) {
-        isRead = true;
-      } else if (String(existingManga.lastChapterRead) === String(info.chapter)) {
-        isRead = true;
-      } else if (history.some(h => {
-        const isMatch = normalizeMangaId(h.mangaId) === normalizeMangaId(existingManga.id) ||
-                        (h.title && existingManga.title && h.title.trim().toLowerCase() === existingManga.title.trim().toLowerCase());
-        if (!isMatch) return false;
-        if (h.firstChapter && h.lastChapter) {
-          const f = parseFloat(h.firstChapter);
-          const l = parseFloat(h.lastChapter);
-          if (!isNaN(f) && !isNaN(l) && !isNaN(curNum) && curNum >= f && curNum <= l) return true;
-        }
-        if (String(h.chapter) === String(info.chapter)) return true;
-        if (Array.isArray(h.chapters) && h.chapters.includes(String(info.chapter))) return true;
-        return false;
-      })) {
-        isRead = true;
-      }
-    }
+    const isRead = typeof SiteAdapters.isChapterRead === 'function' &&
+      SiteAdapters.isChapterRead(existingManga, history, info.chapter);
 
     // Aplicar tamanho configurado (40px a 120px)
     const btnSize = Math.max(40, Math.min(120, parseInt(mangaData.settings?.floatingButtonSize) || 40));
@@ -900,8 +871,7 @@
       let targetSession = null;
       if (mangaData.history && mangaData.history.length > 0) {
         const topEntry = mangaData.history[0];
-        const isSameManga = (existingManga.id && topEntry.mangaId === existingManga.id) ||
-                            (existingManga.title && topEntry.title && existingManga.title.trim().toLowerCase() === topEntry.title.trim().toLowerCase());
+        const isSameManga = SiteAdapters.isSameManga(existingManga, topEntry);
 
         if (isSameManga && !topEntry.isBatch) {
           const topLastTime = new Date(topEntry.endedAt || topEntry.readAt).getTime();
@@ -951,6 +921,14 @@
       }
     }
 
+    const historyLimit = mangaData.settings?.historyLimit || '5000';
+    if (historyLimit !== 'unlimited') {
+      const maxEntries = parseInt(historyLimit, 10) || 5000;
+      if (mangaData.history.length > maxEntries) {
+        mangaData.history = mangaData.history.slice(0, maxEntries);
+      }
+    }
+
     await safeStorageSet({ mangaData });
     await safeSendMessage({ action: 'mangaMarkedAsRead', data: { manga: existingManga, chapter, url: pageUrl } });
   }
@@ -975,7 +953,6 @@
       cleanupOrphanedScript();
       return;
     }
-    notifyDetection();
     updateFloatingButton();
   }
 

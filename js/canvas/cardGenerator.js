@@ -46,11 +46,10 @@ const CardGenerator = {
 
     const counts = {};
     history.forEach(item => {
-      if (!item || !item.readAt) return;
-      const readAt = new Date(item.endedAt || item.readAt).getTime();
-      if (isNaN(readAt)) return;
+      const readAt = XpCalculator.getReadTimestamp(item);
+      if (!Number.isFinite(readAt) || readAt > now.getTime()) return;
 
-      const chCount = parseInt(item.chaptersCount, 10) || 1;
+      const chCount = XpCalculator.getChapterCount(item);
 
       if (readAt >= startOfThisWeek) weekCount += chCount;
       if (readAt >= oneMonthAgo) monthCount += chCount;

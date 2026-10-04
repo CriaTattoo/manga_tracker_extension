@@ -4,6 +4,51 @@
  */
 
 const ChartRenderer = {
+  historyBucketCache: new WeakMap(),
+
+  getHistoryBucketCounts(history, granularity) {
+    const source = Array.isArray(history) ? history : [];
+    const now = new Date();
+    const dateKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+    const cached = this.historyBucketCache.get(source);
+    if (cached && cached.dateKey === dateKey && Date.now() - cached.cachedAt < 60_000 && cached.byGranularity.has(granularity)) {
+      return cached.byGranularity.get(granularity);
+    }
+
+    const counts = new Map();
+    source.forEach(item => {
+      const timestamp = XpCalculator.getReadTimestamp(item);
+      if (!Number.isFinite(timestamp) || timestamp > now.getTime()) return;
+      const readDate = new Date(timestamp);
+
+      let bucketStart;
+      if (granularity === 'day') {
+        bucketStart = new Date(readDate.getFullYear(), readDate.getMonth(), readDate.getDate());
+      } else if (granularity === 'month') {
+        bucketStart = new Date(readDate.getFullYear(), readDate.getMonth(), 1);
+      } else if (granularity === 'year') {
+        bucketStart = new Date(readDate.getFullYear(), 0, 1);
+      } else {
+        bucketStart = XpCalculator.getMondayOfWeek(readDate);
+      }
+
+      const key = bucketStart.getTime();
+      counts.set(key, (counts.get(key) || 0) + XpCalculator.getChapterCount(item));
+    });
+
+    const entry = cached && cached.dateKey === dateKey
+      ? cached
+      : { dateKey, cachedAt: Date.now(), byGranularity: new Map() };
+    entry.cachedAt = Date.now();
+    entry.byGranularity.set(granularity, counts);
+    this.historyBucketCache.set(source, entry);
+    return counts;
+  },
+
+  invalidateHistoryCache(history) {
+    if (Array.isArray(history)) this.historyBucketCache.delete(history);
+  },
+
   /**
    * Helper para atualizar os limites e texto do slider dinâmico
    */
@@ -17,23 +62,27 @@ const ChartRenderer = {
     if (granularity === 'day') {
       slider.min = '1';
       slider.max = '90';
-      if (parseInt(slider.value, 10) > 90 || parseInt(slider.value, 10) < 1) slider.value = '30';
+      const value = parseInt(slider.value, 10);
+      if (!Number.isFinite(value) || value > 90 || value < 1) slider.value = '30';
       badge.textContent = `${slider.value} ${isEn ? (slider.value === '1' ? 'day' : 'days') : (slider.value === '1' ? 'dia' : 'dias')}`;
     } else if (granularity === 'month') {
       slider.min = '1';
       slider.max = '36';
-      if (parseInt(slider.value, 10) > 36 || parseInt(slider.value, 10) < 1) slider.value = '12';
+      const value = parseInt(slider.value, 10);
+      if (!Number.isFinite(value) || value > 36 || value < 1) slider.value = '12';
       badge.textContent = `${slider.value} ${isEn ? (slider.value === '1' ? 'month' : 'months') : (slider.value === '1' ? 'mês' : 'meses')}`;
     } else if (granularity === 'year') {
       slider.min = '1';
       slider.max = '5';
-      if (parseInt(slider.value, 10) > 5 || parseInt(slider.value, 10) < 1) slider.value = '3';
+      const value = parseInt(slider.value, 10);
+      if (!Number.isFinite(value) || value > 5 || value < 1) slider.value = '3';
       badge.textContent = `${slider.value} ${isEn ? (slider.value === '1' ? 'year' : 'years') : (slider.value === '1' ? 'ano' : 'anos')}`;
     } else {
       // week
       slider.min = '1';
       slider.max = '60';
-      if (parseInt(slider.value, 10) > 60 || parseInt(slider.value, 10) < 1) slider.value = '12';
+      const value = parseInt(slider.value, 10);
+      if (!Number.isFinite(value) || value > 60 || value < 1) slider.value = '12';
       badge.textContent = `${slider.value} ${isEn ? (slider.value === '1' ? 'week' : 'weeks') : (slider.value === '1' ? 'semana' : 'semanas')}`;
     }
   },
@@ -41,7 +90,7 @@ const ChartRenderer = {
   /**
    * Renderiza o gráfico vetorial no canvas com base na granularidade e alcance selecionados
    */
-  renderWeeklyReadsChart(canvas, weeksData, historyData) {
+  renderWeeklyReadsChart(canvas, historyData) {
     if (!canvas) return;
 
     const locale = typeof window.I18n !== 'undefined' ? window.I18n.getLocale() : 'pt-BR';
@@ -51,13 +100,14 @@ const ChartRenderer = {
     const granularity = granularitySelect ? granularitySelect.value : 'week';
 
     const rangeSlider = document.getElementById('chartRangeSlider');
-    const rangeCount = rangeSlider ? parseInt(rangeSlider.value, 10) : 12;
-
     this.updateSliderConfig(granularity);
+    const configuredRange = rangeSlider ? parseInt(rangeSlider.value, 10) : 12;
+    const rangeCount = Number.isFinite(configuredRange) && configuredRange > 0 ? configuredRange : 12;
 
     let chartPoints = [];
     const now = new Date();
-    const history = historyData || [];
+    const history = Array.isArray(historyData) ? historyData : [];
+    const countsByBucket = this.getHistoryBucketCounts(history, granularity);
 
     if (granularity === 'day') {
       for (let i = rangeCount - 1; i >= 0; i--) {
@@ -65,14 +115,7 @@ const ChartRenderer = {
         const startOfDay = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
         const endOfDay = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
 
-        let count = 0;
-        history.forEach(item => {
-          if (!item || !item.readAt) return;
-          const t = new Date(item.endedAt || item.readAt).getTime();
-          if (t >= startOfDay.getTime() && t <= endOfDay.getTime()) {
-            count += parseInt(item.chaptersCount || (Array.isArray(item.chapters) ? item.chapters.length : null) || item.capitulos || 1, 10) || 1;
-          }
-        });
+        const count = countsByBucket.get(startOfDay.getTime()) || 0;
 
         const label = d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
         const tooltipTitle = d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -86,14 +129,7 @@ const ChartRenderer = {
         const startOfMonth = new Date(d.getFullYear(), d.getMonth(), 1, 0, 0, 0, 0);
         const endOfMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59, 999);
 
-        let count = 0;
-        history.forEach(item => {
-          if (!item || !item.readAt) return;
-          const t = new Date(item.endedAt || item.readAt).getTime();
-          if (t >= startOfMonth.getTime() && t <= endOfMonth.getTime()) {
-            count += parseInt(item.chaptersCount || (Array.isArray(item.chapters) ? item.chapters.length : null) || item.capitulos || 1, 10) || 1;
-          }
-        });
+        const count = countsByBucket.get(startOfMonth.getTime()) || 0;
 
         const label = d.toLocaleDateString(locale, { month: 'short', year: '2-digit' }).replace('.', '');
         const tooltipTitle = d.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
@@ -107,14 +143,7 @@ const ChartRenderer = {
         const startOfYear = new Date(yearVal, 0, 1, 0, 0, 0, 0);
         const endOfYear = new Date(yearVal, 11, 31, 23, 59, 59, 999);
 
-        let count = 0;
-        history.forEach(item => {
-          if (!item || !item.readAt) return;
-          const t = new Date(item.endedAt || item.readAt).getTime();
-          if (t >= startOfYear.getTime() && t <= endOfYear.getTime()) {
-            count += parseInt(item.chaptersCount || (Array.isArray(item.chapters) ? item.chapters.length : null) || item.capitulos || 1, 10) || 1;
-          }
-        });
+        const count = countsByBucket.get(startOfYear.getTime()) || 0;
 
         const label = String(yearVal);
         const tooltipTitle = isEnLang ? `Year ${yearVal}` : `Ano ${yearVal}`;
@@ -127,18 +156,13 @@ const ChartRenderer = {
       const currentMonday = XpCalculator.getMondayOfWeek(now);
 
       for (let i = rangeCount - 1; i >= 0; i--) {
-        const startOfWeek = new Date(currentMonday.getTime() - (i * 7 * 24 * 60 * 60 * 1000));
-        const endOfWeek = new Date(startOfWeek.getTime() + (6 * 24 * 60 * 60 * 1000));
+        const startOfWeek = new Date(currentMonday);
+        startOfWeek.setDate(startOfWeek.getDate() - i * 7);
+        const endOfWeek = new Date(startOfWeek);
+        endOfWeek.setDate(endOfWeek.getDate() + 6);
         endOfWeek.setHours(23, 59, 59, 999);
 
-        let count = 0;
-        history.forEach(item => {
-          if (!item || !item.readAt) return;
-          const t = new Date(item.endedAt || item.readAt).getTime();
-          if (t >= startOfWeek.getTime() && t <= endOfWeek.getTime()) {
-            count += parseInt(item.chaptersCount || (Array.isArray(item.chapters) ? item.chapters.length : null) || item.capitulos || 1, 10) || 1;
-          }
-        });
+        const count = countsByBucket.get(startOfWeek.getTime()) || 0;
 
         const label = startOfWeek.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
         const tooltipTitle = `${startOfWeek.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' })} — ${endOfWeek.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
@@ -372,7 +396,7 @@ const ChartRenderer = {
     ctx.restore();
   },
 
-  animateChart(canvas, weeksData, historyData) {
+  animateChart(canvas, historyData) {
     let percent = 0;
     const duration = 300;
     const start = performance.now();
@@ -383,7 +407,7 @@ const ChartRenderer = {
       percent = Math.min(1, elapsed / duration);
       canvas.dataset.animPercent = percent.toString();
 
-      self.renderWeeklyReadsChart(canvas, weeksData, historyData);
+      self.renderWeeklyReadsChart(canvas, historyData);
 
       if (percent < 1) {
         requestAnimationFrame(step);
@@ -392,20 +416,20 @@ const ChartRenderer = {
     requestAnimationFrame(step);
   },
 
-  setupListeners(canvas, getWeeksDataFn, getHistoryDataFn) {
+  setupListeners(canvas, getHistoryDataFn) {
     if (!canvas) return;
 
     canvas.addEventListener('mousemove', (e) => {
       const rect = canvas.getBoundingClientRect();
       canvas.dataset.mouseX = (e.clientX - rect.left).toString();
       canvas.dataset.mouseY = (e.clientY - rect.top).toString();
-      this.renderWeeklyReadsChart(canvas, getWeeksDataFn(), getHistoryDataFn());
+      this.renderWeeklyReadsChart(canvas, getHistoryDataFn());
     });
 
     canvas.addEventListener('mouseleave', () => {
       canvas.dataset.mouseX = '-1';
       canvas.dataset.mouseY = '-1';
-      this.renderWeeklyReadsChart(canvas, getWeeksDataFn(), getHistoryDataFn());
+      this.renderWeeklyReadsChart(canvas, getHistoryDataFn());
     });
 
     const chartGranularitySelect = document.getElementById('chartGranularitySelect');
@@ -414,21 +438,21 @@ const ChartRenderer = {
     chartGranularitySelect?.addEventListener('change', () => {
       delete canvas.dataset.animPercent;
       this.updateSliderConfig(chartGranularitySelect.value);
-      this.renderWeeklyReadsChart(canvas, getWeeksDataFn(), getHistoryDataFn());
+      this.renderWeeklyReadsChart(canvas, getHistoryDataFn());
     });
 
     chartRangeSlider?.addEventListener('input', () => {
       delete canvas.dataset.animPercent;
       const granularity = chartGranularitySelect ? chartGranularitySelect.value : 'week';
       this.updateSliderConfig(granularity);
-      this.renderWeeklyReadsChart(canvas, getWeeksDataFn(), getHistoryDataFn());
+      this.renderWeeklyReadsChart(canvas, getHistoryDataFn());
     });
 
     window.addEventListener('resize', () => {
       const activeTab = document.querySelector('.nav-tab.active');
       if (activeTab && activeTab.dataset.tab === 'stats') {
         delete canvas.dataset.animPercent;
-        this.renderWeeklyReadsChart(canvas, getWeeksDataFn(), getHistoryDataFn());
+        this.renderWeeklyReadsChart(canvas, getHistoryDataFn());
       }
     });
   }

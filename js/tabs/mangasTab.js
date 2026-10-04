@@ -101,7 +101,41 @@ const MangasTab = {
 
   getMangaReadCount(manga, history) {
     if (!manga || !Array.isArray(history)) return 0;
-    return history.reduce((total, entry) => entry.mangaId === manga.id ? total + 1 : total, 0);
+    const mangaId = manga.id === null || manga.id === undefined ? '' : String(manga.id);
+    const mangaTitle = String(manga.title || '').trim().toLowerCase();
+    const nowTime = Date.now();
+    return history.reduce((total, entry) => {
+      if (!entry) return total;
+      const timestamp = XpCalculator.getReadTimestamp(entry);
+      if (!Number.isFinite(timestamp) || timestamp > nowTime) return total;
+      const entryId = entry.mangaId === null || entry.mangaId === undefined ? '' : String(entry.mangaId);
+      const sameId = mangaId && entryId && entryId === mangaId;
+      const sameTitleFallback = (!mangaId || !entryId) && mangaTitle && String(entry.title || '').trim().toLowerCase() === mangaTitle;
+      return total + (sameId || sameTitleFallback ? XpCalculator.getChapterCount(entry) : 0);
+    }, 0);
+  },
+
+  buildReadCountIndexes(history) {
+    const countsById = new Map();
+    const countsByLegacyTitle = new Map();
+    const countsByTitle = new Map();
+    const nowTime = Date.now();
+
+    (Array.isArray(history) ? history : []).forEach(entry => {
+      if (!entry) return;
+      const timestamp = XpCalculator.getReadTimestamp(entry);
+      if (!Number.isFinite(timestamp) || timestamp > nowTime) return;
+      const title = String(entry.title || '').trim().toLowerCase();
+      if (title) countsByTitle.set(title, (countsByTitle.get(title) || 0) + XpCalculator.getChapterCount(entry));
+      if (entry.mangaId !== null && entry.mangaId !== undefined && String(entry.mangaId) !== '') {
+        const id = String(entry.mangaId);
+        countsById.set(id, (countsById.get(id) || 0) + XpCalculator.getChapterCount(entry));
+      } else if (entry.title) {
+        countsByLegacyTitle.set(title, (countsByLegacyTitle.get(title) || 0) + XpCalculator.getChapterCount(entry));
+      }
+    });
+
+    return { countsById, countsByLegacyTitle, countsByTitle };
   },
 
   sortMangas(mangas, history) {
@@ -110,14 +144,22 @@ const MangasTab = {
     const by = settings.mangaSortBy || 'readCount';
     const order = settings.mangaSortOrder || 'desc';
     const factor = order === 'asc' ? 1 : -1;
+    const readCounts = by === 'readCount' ? this.buildReadCountIndexes(history) : null;
+    const getReadCount = manga => {
+      const id = manga.id === null || manga.id === undefined ? '' : String(manga.id);
+      const title = String(manga.title || '').trim().toLowerCase();
+      return id
+        ? (readCounts.countsById.get(id) || 0) + (readCounts.countsByLegacyTitle.get(title) || 0)
+        : (readCounts.countsByTitle.get(title) || 0);
+    };
 
     return [...mangas].sort((a, b) => {
       let valueA = 0;
       let valueB = 0;
 
       if (by === 'readCount') {
-        valueA = this.getMangaReadCount(a, history);
-        valueB = this.getMangaReadCount(b, history);
+        valueA = getReadCount(a);
+        valueB = getReadCount(b);
       } else if (by === 'date') {
         valueA = new Date(a.lastReadAt || a.addedAt || 0).getTime() || 0;
         valueB = new Date(b.lastReadAt || b.addedAt || 0).getTime() || 0;

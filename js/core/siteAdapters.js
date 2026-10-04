@@ -177,6 +177,55 @@ var SiteAdapters = {
     return true;
   },
 
+  isSameManga(manga, entry) {
+    if (!manga || !entry) return false;
+    const getId = record => {
+      const value = record.mangaId !== null && record.mangaId !== undefined ? record.mangaId : record.id;
+      return value === null || value === undefined ? '' : String(value).trim();
+    };
+    const mangaId = getId(manga);
+    const entryId = getId(entry);
+    if (mangaId && entryId) return mangaId === entryId;
+
+    const mangaTitle = String(manga.title || '').trim().toLowerCase();
+    const entryTitle = String(entry.title || '').trim().toLowerCase();
+    return Boolean(mangaTitle && entryTitle && mangaTitle === entryTitle);
+  },
+
+  isChapterRead(manga, history, chapter) {
+    if (!manga || !this.isValidChapter(chapter)) return false;
+
+    const target = String(chapter).trim().replace(',', '.');
+    const matchesChapter = value => {
+      if (value === null || value === undefined || value === '') return false;
+      const candidate = String(value).trim().replace(',', '.');
+      if (candidate === target) return true;
+      const targetNumber = Number(target);
+      const candidateNumber = Number(candidate);
+      return Number.isFinite(targetNumber) && Number.isFinite(candidateNumber) && targetNumber === candidateNumber;
+    };
+
+    if (matchesChapter(manga.lastChapterRead)) return true;
+
+    return (Array.isArray(history) ? history : []).some(entry => {
+      if (!this.isSameManga(manga, entry)) return false;
+
+      if (Array.isArray(entry.chapters) && entry.chapters.some(matchesChapter)) return true;
+      if (matchesChapter(entry.chapter) || matchesChapter(entry.firstChapter) || matchesChapter(entry.lastChapter)) return true;
+
+      if (entry.isBatch && entry.firstChapter !== undefined && entry.lastChapter !== undefined) {
+        const first = Number(String(entry.firstChapter).replace(',', '.'));
+        const last = Number(String(entry.lastChapter).replace(',', '.'));
+        const current = Number(target);
+        if (Number.isFinite(first) && Number.isFinite(last) && Number.isFinite(current) &&
+            current >= Math.min(first, last) && current <= Math.max(first, last)) {
+          return true;
+        }
+      }
+      return false;
+    });
+  },
+
   /**
    * Verifica se a URL pertence a um site registrado/habilitado no sistema
    */

@@ -455,8 +455,7 @@ const StorageManager = {
     let targetSession = null;
     if (this.data.history.length > 0) {
       const topEntry = this.data.history[0];
-      const isSameManga = (entry.mangaId && topEntry.mangaId === entry.mangaId) ||
-                          (entry.title && topEntry.title && entry.title.trim().toLowerCase() === topEntry.title.trim().toLowerCase());
+      const isSameManga = SiteAdapters.isSameManga(entry, topEntry);
 
       if (isSameManga && !topEntry.isBatch) {
         const topLastTime = new Date(topEntry.endedAt || topEntry.readAt).getTime();
@@ -631,7 +630,7 @@ const StorageManager = {
       const readAtTime = new Date(item.readAt || Date.now()).getTime();
       const chStr = String(item.lastChapter || item.chapter || '1');
       const itemChapters = Array.isArray(item.chapters) ? item.chapters : (item.firstChapter && item.lastChapter ? [item.firstChapter, item.lastChapter] : [chStr]);
-      const itemChCount = parseInt(item.chaptersCount, 10) || itemChapters.length || 1;
+      const itemChCount = XpCalculator.getChapterCount(item) || itemChapters.length || 1;
 
       if (!currentSession) {
         currentSession = {
@@ -653,8 +652,7 @@ const StorageManager = {
       }
 
       // Verifica se o item atual pertence à mesma obra
-      const isSameManga = (item.mangaId && currentSession.mangaId === item.mangaId) ||
-                          (item.title && currentSession.title && item.title.trim().toLowerCase() === item.title.trim().toLowerCase());
+      const isSameManga = SiteAdapters.isSameManga(item, currentSession);
 
       const currentSessionEndTime = new Date(currentSession.endedAt).getTime();
       const timeDiff = Math.abs(readAtTime - currentSessionEndTime);

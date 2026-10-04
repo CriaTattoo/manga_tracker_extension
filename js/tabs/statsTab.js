@@ -58,7 +58,6 @@ const StatsTab = {
     if (weeklyChartCanvas) {
       ChartRenderer.setupListeners(
         weeklyChartCanvas,
-        () => XpCalculator.getWeeksData(StorageManager.getData().history),
         () => StorageManager.getData().history
       );
     }
@@ -71,6 +70,7 @@ const StatsTab = {
     const sites = data.sites || [];
 
     const stats = XpCalculator.getGlobalStats(history, mangas, sites);
+    ChartRenderer.invalidateHistoryCache(history);
 
     const totalMangasStat = document.getElementById('totalMangasStat');
     const readsTodayStat = document.getElementById('readsTodayStat');
@@ -118,7 +118,6 @@ const StatsTab = {
       requestAnimationFrame(() => {
         ChartRenderer.renderWeeklyReadsChart(
           weeklyChartCanvas,
-          XpCalculator.getWeeksData(history),
           history
         );
       });
@@ -130,9 +129,12 @@ const StatsTab = {
     if (!topMangasList) return;
 
     const mangaCounts = {};
+    const nowTime = Date.now();
     history.forEach(item => {
       if (item && item.title) {
-        const count = parseInt(item.chaptersCount, 10) || 1;
+        const timestamp = XpCalculator.getReadTimestamp(item);
+        if (!Number.isFinite(timestamp) || timestamp > nowTime) return;
+        const count = XpCalculator.getChapterCount(item);
         mangaCounts[item.title] = (mangaCounts[item.title] || 0) + count;
       }
     });

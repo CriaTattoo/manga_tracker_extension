@@ -25,24 +25,63 @@ const XpCalculator = {
     return new Date(d.getFullYear(), d.getMonth(), diff, 0, 0, 0, 0);
   },
 
+  toLocalDateKey(date) {
+    const pad = value => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  },
+
+  getChapterCount(item) {
+    if (!item) return 0;
+    const candidates = [
+      item.chaptersCount,
+      Array.isArray(item.chapters) ? item.chapters.length : item.chapters,
+      item.capitulos
+    ];
+    for (const value of candidates) {
+      const count = parseInt(value, 10);
+      if (Number.isFinite(count) && count > 0) return count;
+    }
+    if (item.firstChapter !== undefined && item.firstChapter !== null &&
+        item.lastChapter !== undefined && item.lastChapter !== null &&
+        String(item.firstChapter) !== String(item.lastChapter)) {
+      return 2;
+    }
+    return 1;
+  },
+
+  getReadTimestamp(item) {
+    if (!item) return NaN;
+    const candidates = [item.endedAt, item.readAt, item.date, item.data, item.timestamp];
+    for (const value of candidates) {
+      if (!value) continue;
+      const timestamp = new Date(value).getTime();
+      if (Number.isFinite(timestamp)) return timestamp;
+    }
+    return NaN;
+  },
+
   /**
    * Calcula o XP total, XP semanal e detalhamento de faixas de capítulos
    */
   calculateReaderScore(history = [], mangas = []) {
     const now = new Date();
     const monday0 = this.getMondayOfWeek(now);
-    const monday1 = new Date(monday0.getTime() - 7 * 24 * 60 * 60 * 1000);
-    const monday2 = new Date(monday0.getTime() - 14 * 24 * 60 * 60 * 1000);
-    const monday3 = new Date(monday0.getTime() - 21 * 24 * 60 * 60 * 1000);
-    const monday4 = new Date(monday0.getTime() - 28 * 24 * 60 * 60 * 1000);
+    const getMondayOffset = weeks => {
+      const monday = new Date(monday0);
+      monday.setDate(monday.getDate() - weeks * 7);
+      return monday;
+    };
+    const monday1 = getMondayOffset(1);
+    const monday2 = getMondayOffset(2);
+    const monday3 = getMondayOffset(3);
+    const monday4 = getMondayOffset(4);
 
     let c0 = 0, c1 = 0, c2 = 0, c3 = 0, c4 = 0, cOther = 0;
 
     (history || []).forEach(item => {
-      if (!item || !item.readAt) return;
-      const readTime = new Date(item.endedAt || item.readAt).getTime();
-      if (isNaN(readTime)) return;
-      const chCount = parseInt(item.chaptersCount, 10) || 1;
+      const readTime = this.getReadTimestamp(item);
+      if (!Number.isFinite(readTime) || readTime > now.getTime()) return;
+      const chCount = this.getChapterCount(item);
 
       if (readTime >= monday0.getTime()) {
         c0 += chCount;
@@ -95,11 +134,12 @@ const XpCalculator = {
   getWeeksData(history = []) {
     const weeksData = {};
 
+    const nowTime = Date.now();
     (history || []).forEach(item => {
-      if (!item || !item.readAt) return;
-      const date = new Date(item.endedAt || item.readAt);
-      if (isNaN(date.getTime())) return;
-      const chCount = parseInt(item.chaptersCount, 10) || 1;
+      const timestamp = this.getReadTimestamp(item);
+      if (!Number.isFinite(timestamp) || timestamp > nowTime) return;
+      const date = new Date(timestamp);
+      const chCount = this.getChapterCount(item);
 
       const day = date.getDay();
       const monday = this.getMondayOfWeek(date);
@@ -132,22 +172,25 @@ const XpCalculator = {
     if (!history || history.length === 0) return [];
 
     const existingWeeks = this.getWeeksData(history);
-    const validHistoryTimes = history
-      .map(item => item && (item.endedAt || item.readAt) ? new Date(item.endedAt || item.readAt).getTime() : NaN)
-      .filter(t => !isNaN(t));
-
-    if (validHistoryTimes.length === 0) return [];
-
-    const earliestTime = Math.min(...validHistoryTimes);
+    let earliestTime = Infinity;
+    const nowTime = Date.now();
+    history.forEach(item => {
+      const time = this.getReadTimestamp(item);
+      if (Number.isFinite(time) && time <= nowTime && time < earliestTime) earliestTime = time;
+    });
+    if (!Number.isFinite(earliestTime)) return [];
     const now = new Date();
     const firstMonday = this.getMondayOfWeek(new Date(earliestTime));
     const currentMonday = this.getMondayOfWeek(now);
 
-    const weeksDiff = Math.max(0, Math.round((currentMonday.getTime() - firstMonday.getTime()) / (7 * 24 * 60 * 60 * 1000)));
+    const firstCalendarDay = Date.UTC(firstMonday.getFullYear(), firstMonday.getMonth(), firstMonday.getDate());
+    const currentCalendarDay = Date.UTC(currentMonday.getFullYear(), currentMonday.getMonth(), currentMonday.getDate());
+    const weeksDiff = Math.max(0, Math.round((currentCalendarDay - firstCalendarDay) / (7 * 24 * 60 * 60 * 1000)));
     const continuousWeeks = [];
 
     for (let i = 0; i <= weeksDiff; i++) {
-      const monday = new Date(currentMonday.getTime() - (i * 7 * 24 * 60 * 60 * 1000));
+      const monday = new Date(currentMonday);
+      monday.setDate(monday.getDate() - i * 7);
       const weekKey = monday.getTime();
 
       if (existingWeeks[weekKey]) {
@@ -176,7 +219,9 @@ const XpCalculator = {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const startOfThisWeek = this.getMondayOfWeek(now).getTime();
-    const startOfLastWeek = startOfThisWeek - (7 * 24 * 60 * 60 * 1000);
+    const lastWeekDate = new Date(startOfThisWeek);
+    lastWeekDate.setDate(lastWeekDate.getDate() - 7);
+    const startOfLastWeek = lastWeekDate.getTime();
     const endOfLastWeek = startOfThisWeek - 1;
 
     let todayCount = 0;
@@ -186,10 +231,9 @@ const XpCalculator = {
     let totalReadingMinutes = 0;
 
     (history || []).forEach(item => {
-      if (!item || !item.readAt) return;
-      const readAt = new Date(item.endedAt || item.readAt).getTime();
-      if (isNaN(readAt)) return;
-      const chCount = parseInt(item.chaptersCount, 10) || 1;
+      const readAt = this.getReadTimestamp(item);
+      if (!Number.isFinite(readAt) || readAt > now.getTime()) return;
+      const chCount = this.getChapterCount(item);
       const dur = parseInt(item.durationMinutes, 10) || 0;
 
       totalChaptersCount += chCount;

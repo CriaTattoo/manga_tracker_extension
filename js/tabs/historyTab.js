@@ -146,7 +146,7 @@ const HistoryTab = {
 
         const fromCap = sortedCaps.length > 0 ? sortedCaps[0] : (item.firstChapter || item.chapter);
         const toCap = sortedCaps.length > 0 ? sortedCaps[sortedCaps.length - 1] : (item.lastChapter || item.chapter);
-        const totalCount = item.chaptersCount || (sortedCaps.length > 0 ? sortedCaps.length : 1);
+        const totalCount = XpCalculator.getChapterCount(item);
 
         chapterPill.textContent = `Cap. ${fromCap} ~ ${toCap} (${totalCount} caps)`;
         chapterPill.style.background = 'linear-gradient(135deg, rgba(0, 210, 255, 0.2), rgba(157, 80, 187, 0.3))';
@@ -198,7 +198,7 @@ const HistoryTab = {
 
         const fromCap = sortedCaps.length > 0 ? sortedCaps[0] : (item.firstChapter || item.chapter);
         const toCap = sortedCaps.length > 0 ? sortedCaps[sortedCaps.length - 1] : (item.lastChapter || item.chapter);
-        const totalCount = item.chaptersCount || (sortedCaps.length > 0 ? sortedCaps.length : 1);
+        const totalCount = XpCalculator.getChapterCount(item);
         const durText = item.durationMinutes ? `${item.durationMinutes} minutos` : 'Instantâneo (Marcação em lote)';
 
         const toggleDetailsBtn = document.createElement('button');

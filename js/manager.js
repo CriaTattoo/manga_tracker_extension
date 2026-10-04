@@ -5,6 +5,9 @@
 const MangaManager = {
   currentTab: 'mangas',
   paginationLimit: '24',
+  rankingHudCache: null,
+  rankingHudCacheAt: 0,
+  rankingHudRequest: null,
   currentPages: {
     mangas: 1,
     sites: 1,
@@ -155,16 +158,10 @@ const MangaManager = {
     });
 
     // Re-aplicar traduções quando o idioma for alterado
-    window.addEventListener('languageChanged', () => {
-      this.updateHeroHUD();
-      this.refreshCurrentTab();
-    });
+    window.addEventListener('languageChanged', () => this.refreshCurrentTab());
 
     // Sincronização reativa instantânea em tempo real
-    window.addEventListener('mangaDataChanged', async () => {
-      await this.updateHeroHUD();
-      this.refreshCurrentTab();
-    });
+    window.addEventListener('mangaDataChanged', () => this.refreshCurrentTab());
   },
 
   async updateHeroHUD() {
@@ -226,7 +223,7 @@ const MangaManager = {
     }
   },
 
-  async updateLiveRankingHUD() {
+  async updateLiveRankingHUD(forceRefresh = false) {
     const rankingHudIcon = document.getElementById('rankingHudIcon');
     const rankingHudTitle = document.getElementById('rankingHudTitle');
     const rankingHudBadge = document.getElementById('rankingHudBadge');
@@ -236,7 +233,22 @@ const MangaManager = {
     if (!rankingHudIcon || typeof RankingSync === 'undefined') return;
 
     try {
-      const myRank = await RankingSync.getMyCurrentRank();
+      let myRank;
+      if (!forceRefresh && Date.now() - this.rankingHudCacheAt < 60_000) {
+        myRank = this.rankingHudCache;
+      } else if (!forceRefresh && this.rankingHudRequest) {
+        myRank = await this.rankingHudRequest;
+      } else {
+        const request = RankingSync.getMyCurrentRank();
+        this.rankingHudRequest = request;
+        try {
+          myRank = await request;
+          this.rankingHudCache = myRank;
+          this.rankingHudCacheAt = Date.now();
+        } finally {
+          if (this.rankingHudRequest === request) this.rankingHudRequest = null;
+        }
+      }
       if (myRank) {
         let medal = '🎖️';
         let badgeText = `${myRank.position}º Lugar`;
@@ -530,7 +542,8 @@ const MangaManager = {
       const result = await RankingSync.uploadCurrentWeek(mangas, history, nick);
       if (result.success) {
         this.showNotification(`Publicado com sucesso! Tag ID: ${result.tagId}`);
-        await this.updateLiveRankingHUD();
+        this.rankingHudCacheAt = 0;
+        await this.updateLiveRankingHUD(true);
         
         if (confirm('Leituras sincronizadas com sucesso!\nDeseja abrir a página do seu perfil no ranking agora?')) {
           window.open(result.profileUrl, '_blank');
