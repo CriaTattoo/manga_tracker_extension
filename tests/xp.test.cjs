@@ -191,3 +191,54 @@ test('chart filter syncs with settings, survives reload and keeps real reads in 
   assert.equal(settingsHideBookmarks.checked, true);
   verify(1);
 });
+
+test('day details use local session end, selected title and chart bookmark preference', () => {
+  const { tab, store } = setup();
+  const sat = new Date(2026, 11, 26, 23, 59, 59, 999);
+  const sun = new Date(2026, 11, 27);
+  const row = { title: 'Test', mangaId: 'a', readAt: sat.toISOString(), chapter: '71' };
+  store.data = { settings: {}, mangas: [{id:'a',title:'Test'}, {id:'b',title:'Other'}], history: [
+    row, { ...row, endedAt: sun.toISOString(), chaptersCount: 4 },
+    { ...row, origin: 'checkpoint', chaptersCount: 70 }, { ...row, mangaId: 'b' }
+  ], xpArchive: [{readAt:sun.toISOString(), chaptersCount: 5}] };
+  const days = (from,to) => tab.readingDays(tab.chartRows(tab.filteredData()),from,to);
+  assert.equal(days(sun)[0].count, 9);
+  tab.selectedMangaId = 'a';
+  assert.equal(days(sat)[0].count, 1);
+  assert.equal(days(sun)[0].count, 4);
+  assert.equal(days(new Date(2026,11,25)).length, 0);
+  store.data.settings.hideChartBookmarks = false;
+  assert.deepEqual(Array.from(days(sat,sun),d => d.count), [4,71]);
+});
+
+test('chart clicks target the same point as hover and ignore outside clicks', () => {
+  const { chart } = setup();
+  const canvas = {};
+  const points = [{x:45},{x:145},{x:245}];
+  chart.plots.set(canvas, { points, left:45, right:245, top:30, bottom:230 });
+  assert.equal(chart.pointAt(canvas, 100, 90), points[1]);
+  assert.equal(chart.pointAt(canvas, 245, 230), points[2]);
+  assert.equal(chart.pointAt(canvas, 10, 90), null);
+  assert.equal(chart.pointAt(canvas, 145, 250), null);
+});
+
+test('weekly day click opens a dialog showing only that day, with chapter labels', () => {
+  const { tab, context } = setup();
+  const nodes = [];
+  const create = tag => {
+    const node = { tag, style: {}, setAttribute() {}, append() {}, appendChild() {}, replaceChildren() {},
+      addEventListener(name, fn) { this[name] = fn; }, showModal() { this.open = true; } };
+    nodes.push(node);
+    return node;
+  };
+  context.window = { I18n: { isEn: () => true, getLocale: () => 'en' } };
+  context.document = { body:create('body'), createElement:create, getElementById: () => create('div') };
+  tab.renderWeeklyXpAccordion([
+    { readAt: new Date(2026,11,27,13), title:'Sunday', chapters:['7','8'] },
+    { readAt: new Date(2026,11,26,13), title:'Saturday', chapter:'6' }
+  ], []);
+  nodes.filter(n => n.tag === 'button' && n.className.includes('active')).at(-1).click();
+  assert.ok(nodes.find(n => n.tag === 'dialog').open);
+  assert.deepEqual(nodes.filter(n => n.tag === 'b').map(n => n.textContent), ['Sunday']);
+  assert.ok(nodes.some(n => n.tag === 'p' && n.textContent.includes('7, 8')));
+});

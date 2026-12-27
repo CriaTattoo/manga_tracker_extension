@@ -4,6 +4,14 @@
  */
 
 const ChartRenderer = {
+  plots: new WeakMap(),
+
+  pointAt(canvas, x, y) {
+    const plot = this.plots.get(canvas);
+    if (!plot || x < plot.left - 6 || x > plot.right + 6 || y < plot.top - 6 || y > plot.bottom + 6) return null;
+    return plot.points.reduce((best, p) => Math.abs(p.x - x) < Math.abs(best.x - x) ? p : best);
+  },
+
   historyBucketCache: new WeakMap(),
 
   getHistoryBucketCounts(history, granularity) {
@@ -321,18 +329,10 @@ const ChartRenderer = {
     const mouseX = parseFloat(canvas.dataset.mouseX || '-1');
     const mouseY = parseFloat(canvas.dataset.mouseY || '-1');
 
-    if (mouseX >= padding.left && mouseX <= padding.left + chartWidth && mouseY >= padding.top && mouseY <= padding.top + chartHeight) {
-      let closestPoint = animatedPoints[0];
-      let minDistance = Math.abs(mouseX - closestPoint.x);
-
-      animatedPoints.forEach(p => {
-        const dist = Math.abs(mouseX - p.x);
-        if (dist < minDistance) {
-          minDistance = dist;
-          closestPoint = p;
-        }
-      });
-
+    this.plots.set(canvas, { points: animatedPoints, left: padding.left, right: padding.left + chartWidth,
+      top: padding.top, bottom: padding.top + chartHeight });
+    const closestPoint = this.pointAt(canvas, mouseX, mouseY);
+    if (closestPoint) {
       // Linha Guia Vertical
       ctx.beginPath();
       ctx.setLineDash([4, 4]);
@@ -416,8 +416,14 @@ const ChartRenderer = {
     requestAnimationFrame(step);
   },
 
-  setupListeners(canvas, getHistoryDataFn) {
+  setupListeners(canvas, getHistoryDataFn, onPeriod) {
     if (!canvas) return;
+
+    canvas.addEventListener('click', e => {
+      const rect = canvas.getBoundingClientRect();
+      const point = this.pointAt(canvas, e.clientX - rect.left, e.clientY - rect.top);
+      if (point && onPeriod) onPeriod(point.data, getHistoryDataFn());
+    });
 
     canvas.addEventListener('mousemove', (e) => {
       const rect = canvas.getBoundingClientRect();

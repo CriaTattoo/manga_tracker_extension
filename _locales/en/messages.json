@@ -228,7 +228,7 @@
     "message": "Readings Evolution"
   },
   "stats_reads_evolution_desc": {
-    "message": "Track your reading progress over time."
+    "message": "Click a chart point or a day in the weekly history to see chapters."
   },
   "chart_granularity_day": {
     "message": "📅 Day"

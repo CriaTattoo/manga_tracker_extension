@@ -2194,3 +2194,16 @@ input:checked + .slider:before {
 #originReview article { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 0; border-top:1px solid var(--glass-border); }
 #originReview span { flex:1 1 240px; overflow-wrap:anywhere; }
 #originReview button { font-size:13px; padding:8px 12px; }
+
+.weekly-heatmap-cell, #weeklyChart { cursor:pointer; font:inherit; }
+.weekly-heatmap-cell:hover, .weekly-heatmap-cell:focus-visible { border-color:var(--primary-cyan); }
+#readingDay { margin:auto; width:min(520px,94vw); max-height:85vh; padding:22px; border:1px solid var(--glass-border-glow); border-radius:18px; color:var(--text-main); background:var(--bg-surface); }
+#readingDay[open] { display:flex; flex-direction:column; gap:15px; }
+#readingDay::backdrop { background:#02050bce; backdrop-filter:blur(5px); }
+#readingDay header { display:flex; align-items:center; justify-content:space-between; }
+#readingDay h2 { font-size:20px; }
+#readingDay button { background:transparent; border:0; color:inherit; font-size:26px; cursor:pointer; width:36px; }
+#readingDay strong { color:var(--primary-cyan); font-size:14px; }
+#readingDay section { overflow:auto; }
+#readingDay article { display:grid; grid-template-columns:1fr auto; gap:6px 14px; padding:14px 0; border-top:1px solid var(--glass-border); overflow-wrap:anywhere; }
+#readingDay p { grid-column:1/-1; font-size:13px; color:var(--text-dim); }

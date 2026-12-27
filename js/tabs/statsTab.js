@@ -197,7 +197,8 @@ const StatsTab = {
     if (weeklyChartCanvas) {
       ChartRenderer.setupListeners(
         weeklyChartCanvas,
-        () => this.chartHistory || []
+        () => this.chartHistory || [],
+        ({ start, end }, rows) => this.openReadingDay(rows, start, end)
       );
     }
   },
@@ -389,6 +390,93 @@ const StatsTab = {
     document.getElementById('xpStatementNote').textContent = notes.join(' ');
   },
 
+  readingDays(rows, start, end = start) {
+    const from = new Date(start).setHours(0, 0, 0, 0);
+    const until = new Date(end).setHours(23, 59, 59, 999);
+    const days = new Map();
+    for (const row of rows) {
+      const time = XpCalculator.getReadTimestamp(row);
+      if (!Number.isFinite(time) || time < from || time > until || time > Date.now()) continue;
+      const key = new Date(time).setHours(0, 0, 0, 0);
+      if (!days.has(key)) days.set(key, { date: new Date(key), count: 0, entries: [] });
+      const day = days.get(key);
+      const count = XpCalculator.getChapterCount(row);
+      day.count += count;
+      day.entries.push({ row, time, count });
+    }
+    return [...days.values()].sort((a,b) => b.date - a.date);
+  },
+
+  openReadingDay(rows, start, end = start) {
+    const days = this.readingDays(rows, start, end);
+    const en = window.I18n.isEn();
+    const locale = window.I18n.getLocale();
+    const dialog = document.createElement('dialog');
+    dialog.id = 'readingDay';
+    dialog.setAttribute('aria-labelledby', 'readingDayTitle');
+    const add = (parent, tag, text) => {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      parent.append(node);
+      return node;
+    };
+    const header = add(dialog, 'header');
+    add(header, 'h2', en ? 'Daily reading' : 'Leituras do dia').id = 'readingDayTitle';
+    const close = add(header, 'button', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', en ? 'Close' : 'Fechar');
+    close.onclick = () => dialog.close();
+    const format = d => d.toLocaleDateString(locale, { dateStyle: 'full' });
+    const unit = en ? ' ch.' : ' cap.';
+    const dateLabel = day => format(day.date) + ' · ' + day.count + unit;
+    let select;
+    if (days.length > 1) {
+      select = add(dialog, 'select');
+      select.className = 'select-pill';
+      select.setAttribute('aria-label', en ? 'Reading date' : 'Dia de leitura');
+      days.forEach((day, i) => select.add(new Option(dateLabel(day), i)));
+    } else {
+      const range = start.toLocaleDateString(locale) + ' – ' + end.toLocaleDateString(locale);
+      add(dialog, 'strong', days.length ? dateLabel(days[0]) : (+start === +end ? format(start) : range));
+    }
+    const list = add(dialog, 'section');
+    const show = day => {
+      list.replaceChildren();
+      if (!day) {
+        add(list, 'p', en ? 'No readings in this period.' : 'Nenhuma leitura nesse período.');
+        return;
+      }
+      for (const { row, time, count } of day.entries.slice().sort((a,b) => b.time - a.time)) {
+        const card = add(list, 'article');
+        add(card, 'b', row.title || (en ? 'Archived readings' : 'Leituras arquivadas'));
+        add(card, 'strong', count + unit);
+        const labels = XpCalculator.chapterLabels(row);
+        const details = [];
+        if (row.origin === 'checkpoint') details.push(en ? 'Bookmark' : 'Ponto de parada');
+        if (labels.length) {
+          const chapters = row.isBatch ? labels.join('–') : labels.join(', ');
+          details.push((en ? 'Ch. ' : 'Cap. ') + chapters);
+        }
+        if (!labels.length || (!row.isBatch && count > labels.length))
+          details.push(en ? 'Some chapter numbers unavailable' : 'Numeração incompleta no histórico');
+        if (row.title) details.push(new Date(time).toLocaleTimeString(locale, {hour:'2-digit',minute:'2-digit'}));
+        add(card, 'p', details.join(' · '));
+      }
+      list.scrollTop = 0;
+    };
+    if (select) select.onchange = () => show(days[select.selectedIndex]);
+    show(days[0]);
+    dialog.onclose = () => dialog.remove();
+    dialog.onclick = event => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    };
+    document.body.append(dialog);
+    dialog.showModal();
+  },
+
   renderWeeklyXpAccordion(history, mangas) {
     const weeklyXpList = document.getElementById('weeklyXpList');
     if (!weeklyXpList) return;
@@ -451,7 +539,13 @@ const StatsTab = {
 
       dayKeys.forEach((key, dayIdx) => {
         const dayCount = w.days[key] || 0;
-        const dayCell = document.createElement('div');
+        const dayCell = document.createElement('button');
+        dayCell.type = 'button';
+        const date = new Date(w.start);
+        date.setDate(date.getDate() + dayIdx);
+        dayCell.title = (isEn ? 'View readings · ' : 'Ver leituras · ') + date.toLocaleDateString(locale);
+        dayCell.setAttribute('aria-label', dayCell.title + ' · ' + dayCount);
+        dayCell.addEventListener('click', () => this.openReadingDay(history, date));
         dayCell.className = `weekly-heatmap-cell ${dayCount > 0 ? 'active' : ''}`;
 
         const nameSpan = document.createElement('span');
