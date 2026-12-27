@@ -90,7 +90,16 @@ const SettingsTab = {
       if (!confirm(confirmMsg)) return;
 
       this.manager.showNotification('Compactando histórico...');
-      const res = await StorageManager.compactLegacyHistory();
+      let res;
+      try {
+        res = await StorageManager.compactLegacyHistory();
+      } catch (error) {
+        console.error(error);
+        this.manager.showNotification(window.I18n.isEn()
+          ? 'Compaction cancelled. Your history was preserved.'
+          : 'Compactação cancelada. Seu histórico foi preservado.', true);
+        return;
+      }
 
       const doneMsg = t('notify_compact_history_done', [String(res.beforeCount), String(res.afterCount), String(res.savedCount)]) || 
         `Histórico compactado com sucesso! Reduzido de ${res.beforeCount} para ${res.afterCount} registros (${res.savedCount} linhas economizadas).`;
@@ -285,7 +294,7 @@ const SettingsTab = {
     const historyCompactionInfo = document.getElementById('historyCompactionInfo');
     if (historyCompactionInfo) {
       const hist = data.history || [];
-      const totalCaps = hist.reduce((acc, h) => acc + XpCalculator.getChapterCount(h), 0);
+      const totalCaps = XpCalculator.getReadingCounts(XpCalculator.scoringHistory(data)).totalCount;
       historyCompactionInfo.textContent = `${hist.length} registros no histórico (${totalCaps} capítulos contabilizados no total)`;
     }
 

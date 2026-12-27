@@ -1,10 +1,10 @@
 // Manga Tracker - Personal Library Journal By: ZiggPony 2026
-// Background Service Worker (v6.0.4 Modular Edition)
+// Background Service Worker (v6.0.5 Modular Edition)
 
 let storageInitialized = false;
 
 chrome.runtime.onInstalled.addListener(async (details) => {
-  console.log('Manga Tracker - Personal Library Journal v6.0.4 instalado!');
+  console.log('Manga Tracker - Personal Library Journal v6.0.5 instalado!');
 
   await unregisterLegacyOfficialSites();
   await reRegisterUserSites();
@@ -118,7 +118,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 async function handleMessage(message, sender, sendResponse) {
   try {
-    await initStorage();
+    if (message.action === 'restoreSites') {
+      await reRegisterUserSites();
+      sendResponse({ success: true });
+      return;
+    }
+    if (message.action !== 'enableSite') await initStorage();
 
     switch (message.action) {
       case 'enableSite':
@@ -158,13 +163,17 @@ async function registerDynamicSite(data) {
   if (!hasPermission) throw new Error('A permissão para este site não está ativa.');
 
   const scriptId = `site_${site.id}`;
-  await chrome.scripting.unregisterContentScripts({ ids: [scriptId] }).catch(() => {});
-  await chrome.scripting.registerContentScripts([{
+  const [existing] = await chrome.scripting.getRegisteredContentScripts({ ids: [scriptId] });
+  const script = {
     id: scriptId,
-    js: ['js/core/siteAdapters.js', 'js/content.js'],
+    js: ['js/core/siteAdapters.js', 'js/core/xpCalculator.js', 'js/content.js'],
     matches: [origin],
+    persistAcrossSessions: true,
     runAt: 'document_idle'
-  }]);
+  };
+  if (!existing) await chrome.scripting.registerContentScripts([script]);
+  else if (existing.matches.join() !== origin || existing.js.join() !== script.js.join() || !existing.persistAcrossSessions)
+    await chrome.scripting.updateContentScripts([script]);
   console.log(`Script dinâmico registrado: ${scriptId} para ${origin}`);
 }
 

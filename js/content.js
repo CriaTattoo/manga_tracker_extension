@@ -1,5 +1,5 @@
 // Manga Tracker - Personal Library Journal By: ZiggPony 2026
-// Content script injetado dinamicamente nos sites cadastrados (v6.0.4 - Universal Manga Engine v3)
+// Content script injetado dinamicamente nos sites cadastrados (v6.0.5 - Universal Manga Engine v3)
 
 (function () {
   if (window.mangaTrackerInjected) return;
@@ -271,6 +271,9 @@
       return;
     }
 
+    // Remove inert elements left by an earlier extension context after reload.
+    document.getElementById('mtFabContainer')?.remove();
+    document.getElementById('mt-fab-styles')?.remove();
     // Injeta estilos CSS específicos do FAB
     const styleEl = document.createElement('style');
     styleEl.id = 'mt-fab-styles';
@@ -619,6 +622,7 @@
       // Busca atualizada e precisa da obra no banco
       const existingManga = findManga(mangas, pageUrl, info.title);
 
+      if (pageUrl !== window.location.href || SiteAdapters.isCurrentChapterConfirmed(existingManga, currentChapter)) return;
       const mangaToMark = existingManga || {
         id: Date.now().toString(),
         title: info.title || document.title || 'Mangá',
@@ -683,8 +687,6 @@
     createFloatingButton();
     if (fabContainer) fabContainer.style.display = 'block';
 
-    const history = mangaData.history || [];
-
     // Localizar mangá no storage usando o motor de 4 camadas (já obtido)
     currentDetectedData = {
       info: info,
@@ -701,8 +703,7 @@
     const currentCap = info.chapter || '--';
     const lastCapRead = existingManga && existingManga.lastChapterRead ? existingManga.lastChapterRead : '--';
 
-    const isRead = typeof SiteAdapters.isChapterRead === 'function' &&
-      SiteAdapters.isChapterRead(existingManga, history, info.chapter);
+    const isRead = SiteAdapters.isCurrentChapterConfirmed(existingManga, currentCap);
 
     // Aplicar tamanho configurado (40px a 120px)
     const btnSize = Math.max(40, Math.min(120, parseInt(mangaData.settings?.floatingButtonSize) || 40));
@@ -714,6 +715,7 @@
 
       const labelEl = fabButton.querySelector('.mt-fab-label');
       if (labelEl) {
+        labelEl.textContent = !isRead && lastCapRead !== '--' ? 'ÚLT.' : 'CAP';
         labelEl.style.fontSize = `${Math.max(8, Math.round(8 * scale))}px`;
       }
 
@@ -730,7 +732,9 @@
     }
 
     if (chapterTextEl) {
-      chapterTextEl.textContent = info.chapter || (lastCapRead !== '--' ? lastCapRead : '--');
+      chapterTextEl.textContent = isRead || lastCapRead === '--' ? currentCap : lastCapRead;
+      fabButton.setAttribute('aria-label', isRead ? 'Capítulo ' + currentCap + ' confirmado'
+        : 'Último lido ' + lastCapRead + '. Marcar capítulo ' + currentCap + ' como lido');
     }
 
     if (tooltipTitle) tooltipTitle.textContent = info.title || (existingManga ? existingManga.title : 'Manga Tracker');
@@ -873,7 +877,7 @@
         const topEntry = mangaData.history[0];
         const isSameManga = SiteAdapters.isSameManga(existingManga, topEntry);
 
-        if (isSameManga && !topEntry.isBatch) {
+        if (isSameManga && !topEntry.isBatch && XpCalculator.sameReadingDay(topEntry, { readAt: nowIso })) {
           const topLastTime = new Date(topEntry.endedAt || topEntry.readAt).getTime();
           if (Math.abs(nowTime - topLastTime) <= timeoutMs) {
             targetSession = topEntry;
@@ -882,20 +886,15 @@
       }
 
       if (targetSession) {
-        const chaptersList = Array.isArray(targetSession.chapters) ? targetSession.chapters : [targetSession.firstChapter || targetSession.chapter];
+        const chaptersList = XpCalculator.chapterLabels(targetSession);
         if (!chaptersList.includes(chStr)) {
+          const previousCount = XpCalculator.getChapterCount(targetSession);
           chaptersList.push(chStr);
-          chaptersList.sort((a, b) => {
-            const numA = parseFloat(a);
-            const numB = parseFloat(b);
-            if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
-            return String(a).localeCompare(String(b), undefined, { numeric: true });
-          });
           targetSession.chapters = chaptersList;
-          targetSession.chaptersCount = chaptersList.length;
+          targetSession.chaptersCount = previousCount + 1;
           targetSession.firstChapter = chaptersList[0];
-          targetSession.lastChapter = chaptersList[chaptersList.length - 1];
         }
+        targetSession.lastChapter = chStr;
         targetSession.chapter = chStr;
         targetSession.url = pageUrl;
         targetSession.endedAt = nowIso;
@@ -925,7 +924,7 @@
     if (historyLimit !== 'unlimited') {
       const maxEntries = parseInt(historyLimit, 10) || 5000;
       if (mangaData.history.length > maxEntries) {
-        mangaData.history = mangaData.history.slice(0, maxEntries);
+        XpCalculator.limitHistory(mangaData, maxEntries);
       }
     }
 
@@ -966,6 +965,7 @@
     setTimeout(triggerDetection, 1200);
   }
 
+  let lastTitle = document.title;
   let lastUrl = window.location.href;
   const urlCheck = () => {
     if (!isExtensionValid()) {
@@ -973,10 +973,15 @@
       return;
     }
     const currentUrl = window.location.href;
-    if (currentUrl !== lastUrl) {
+    if (currentUrl !== lastUrl || document.title !== lastTitle) {
+      lastTitle = document.title;
       lastUrl = currentUrl;
+      triggerDetection();
       setTimeout(triggerDetection, 300);
       setTimeout(triggerDetection, 800);
+    } else if (fabContainer && document.body && !fabContainer.isConnected) {
+      document.body.appendChild(fabContainer);
+      triggerDetection();
     }
   };
 
@@ -988,6 +993,7 @@
     } catch (e) {}
   }
 
+  window.addEventListener('pageshow', triggerDetection);
   window.addEventListener('popstate', urlCheck);
   window.addEventListener('hashchange', urlCheck);
   pollInterval = setInterval(urlCheck, 1000);

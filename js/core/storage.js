@@ -99,6 +99,8 @@ const StorageManager = {
         mangaData.mangas = Array.isArray(mangaData.mangas) ? mangaData.mangas : [];
         mangaData.history = Array.isArray(mangaData.history) ? mangaData.history : [];
 
+        mangaData.history.forEach(item => XpCalculator.normalizeEntry(item));
+
         // Migração 1: Suporte a múltiplos canais de leitura por mangá
         mangaData.mangas.forEach(m => {
           if (!m.sites || !Array.isArray(m.sites)) {
@@ -457,7 +459,7 @@ const StorageManager = {
       const topEntry = this.data.history[0];
       const isSameManga = SiteAdapters.isSameManga(entry, topEntry);
 
-      if (isSameManga && !topEntry.isBatch) {
+      if (isSameManga && !topEntry.isBatch && XpCalculator.sameReadingDay(topEntry, { readAt: nowIso })) {
         const topLastTime = new Date(topEntry.endedAt || topEntry.readAt).getTime();
         const timeDiff = Math.abs(nowTime - topLastTime);
 
@@ -470,11 +472,12 @@ const StorageManager = {
 
     if (targetSession) {
       // Agrupa na sessão existente
-      const chaptersList = Array.isArray(targetSession.chapters) ? targetSession.chapters : [targetSession.firstChapter || targetSession.chapter];
+      const chaptersList = XpCalculator.chapterLabels(targetSession);
       if (!chaptersList.includes(chStr)) {
+        const previousCount = XpCalculator.getChapterCount(targetSession);
         chaptersList.push(chStr);
         targetSession.chapters = chaptersList;
-        targetSession.chaptersCount = chaptersList.length;
+        targetSession.chaptersCount = previousCount + 1;
       }
 
       targetSession.lastChapter = chStr;
@@ -520,7 +523,7 @@ const StorageManager = {
     if (limitSetting !== 'unlimited') {
       const maxEntries = parseInt(limitSetting, 10) || 5000;
       if (this.data.history.length > maxEntries) {
-        this.data.history = this.data.history.slice(0, maxEntries);
+        XpCalculator.limitHistory(this.data, maxEntries);
       }
     }
 
@@ -568,7 +571,7 @@ const StorageManager = {
     if (limitSetting !== 'unlimited') {
       const maxEntries = parseInt(limitSetting, 10) || 5000;
       if (this.data.history.length > maxEntries) {
-        this.data.history = this.data.history.slice(0, maxEntries);
+        XpCalculator.limitHistory(this.data, maxEntries);
       }
     }
 
@@ -616,7 +619,7 @@ const StorageManager = {
     const timeoutMs = timeoutMin * 60 * 1000;
 
     // 1. Ordena do mais antigo para o mais recente para construir as sessões cronologicamente
-    const sorted = [...this.data.history].sort((a, b) => {
+    const sorted = this.data.history.map(item => XpCalculator.normalizeEntry({ ...item })).sort((a, b) => {
       const ta = new Date(a.readAt || 0).getTime();
       const tb = new Date(b.readAt || 0).getTime();
       return ta - tb;
@@ -627,95 +630,44 @@ const StorageManager = {
 
     for (const item of sorted) {
       if (!item) continue;
-      const readAtTime = new Date(item.readAt || Date.now()).getTime();
-      const chStr = String(item.lastChapter || item.chapter || '1');
-      const itemChapters = Array.isArray(item.chapters) ? item.chapters : (item.firstChapter && item.lastChapter ? [item.firstChapter, item.lastChapter] : [chStr]);
-      const itemChCount = XpCalculator.getChapterCount(item) || itemChapters.length || 1;
-
-      if (!currentSession) {
-        currentSession = {
-          id: item.id || `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-          mangaId: item.mangaId || null,
-          title: item.title || 'Mangá',
-          firstChapter: String(item.firstChapter || item.chapter || chStr),
-          lastChapter: chStr,
-          chapter: chStr,
-          chapters: [...new Set(itemChapters)],
-          chaptersCount: itemChCount,
-          url: item.url || '',
-          readAt: item.readAt,
-          endedAt: item.endedAt || item.readAt,
-          durationMinutes: parseInt(item.durationMinutes, 10) || 0,
-          isBatch: !!item.isBatch
-        };
+      const canMerge = currentSession && !currentSession.isBatch && !item.isBatch &&
+        SiteAdapters.isSameManga(item, currentSession) &&
+        XpCalculator.sameReadingDay(item, currentSession) &&
+        Math.abs(new Date(item.readAt).getTime() - XpCalculator.getReadTimestamp(currentSession)) <= timeoutMs;
+      if (!canMerge) {
+        currentSession = item;
+        compacted.push(item);
         continue;
       }
-
-      // Verifica se o item atual pertence à mesma obra
-      const isSameManga = SiteAdapters.isSameManga(item, currentSession);
-
-      const currentSessionEndTime = new Date(currentSession.endedAt).getTime();
-      const timeDiff = Math.abs(readAtTime - currentSessionEndTime);
-
-      // Se for a mesma obra e estiver dentro da janela de inatividade
-      if (isSameManga && timeDiff <= timeoutMs && !currentSession.isBatch && !item.isBatch) {
-        itemChapters.forEach(c => {
-          if (!currentSession.chapters.includes(c)) currentSession.chapters.push(c);
-        });
-        currentSession.chaptersCount = Math.max(currentSession.chaptersCount + itemChCount, currentSession.chapters.length);
-        currentSession.lastChapter = chStr;
-        currentSession.chapter = chStr;
+      // Separate sessions may include rereads. Only the label list is unique.
+      currentSession.chapters = [...new Set([...currentSession.chapters, ...item.chapters])];
+      currentSession.chaptersCount += item.chaptersCount;
+      currentSession.firstChapter ??= currentSession.chapter ?? currentSession.chapters[0];
+      if (XpCalculator.getReadTimestamp(item) >= XpCalculator.getReadTimestamp(currentSession)) {
+        currentSession.endedAt = item.endedAt;
+        currentSession.lastChapter = item.lastChapter ?? item.chapter ?? currentSession.lastChapter;
+        currentSession.chapter = currentSession.lastChapter;
         currentSession.url = item.url || currentSession.url;
-        currentSession.endedAt = item.endedAt || item.readAt;
-
-        const startTime = new Date(currentSession.readAt).getTime();
-        const endTime = new Date(currentSession.endedAt).getTime();
-        currentSession.durationMinutes = Math.max(0, Math.round((endTime - startTime) / (1000 * 60)));
-      } else {
-        compacted.push(currentSession);
-        currentSession = {
-          id: item.id || `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-          mangaId: item.mangaId || null,
-          title: item.title || 'Mangá',
-          firstChapter: String(item.firstChapter || item.chapter || chStr),
-          lastChapter: chStr,
-          chapter: chStr,
-          chapters: [...new Set(itemChapters)],
-          chaptersCount: itemChCount,
-          url: item.url || '',
-          readAt: item.readAt,
-          endedAt: item.endedAt || item.readAt,
-          durationMinutes: parseInt(item.durationMinutes, 10) || 0,
-          isBatch: !!item.isBatch
-        };
       }
+      const elapsed = XpCalculator.getReadTimestamp(currentSession) - new Date(currentSession.readAt).getTime();
+      currentSession.durationMinutes = Math.max(0, Math.round(elapsed / 60000));
     }
 
-    if (currentSession) {
-      compacted.push(currentSession);
-    }
-
-    // 2. Normaliza ordenação natural de capítulos de cada sessão
-    compacted.forEach(session => {
-      if (Array.isArray(session.chapters) && session.chapters.length > 0) {
-        session.chapters.sort((a, b) => {
-          const numA = parseFloat(a);
-          const numB = parseFloat(b);
-          if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
-          return String(a).localeCompare(String(b), undefined, { numeric: true });
-        });
-        session.firstChapter = session.chapters[0];
-        session.lastChapter = session.chapters[session.chapters.length - 1];
-        session.chapter = session.lastChapter;
-      }
-    });
-
-    // 3. Reordena decrescente (mais recente primeiro)
+    // 2. Reordena decrescente (mais recente primeiro)
     compacted.sort((a, b) => new Date(b.endedAt || b.readAt).getTime() - new Date(a.endedAt || a.readAt).getTime());
 
+    const before = XpCalculator.calculateReaderScore(this.data.history);
+    const after = XpCalculator.calculateReaderScore(compacted);
+    if (before.bands.some((band, i) => band.count !== after.bands[i].count))
+      throw new Error('Compactação cancelada para preservar o XP.');
+    const original = this.data.history;
     this.data.history = compacted;
     this.recalculateAllMangasState();
-    await this.saveData();
+    if (!await this.saveData()) {
+      this.data.history = original;
+      this.recalculateAllMangasState();
+      throw new Error('Não foi possível salvar a compactação.');
+    }
 
     return {
       beforeCount,
@@ -754,7 +706,7 @@ const StorageManager = {
    * Exporta os dados em formato JSON assinado
    */
   exportData() {
-    const dataToExport = { ...this.data };
+    const dataToExport = { ...this.data, xpFormulaVersion: XpCalculator.formulaVersion };
     dataToExport.sites = dataToExport.sites.filter(site => !site.isNative || site.isActive);
 
     dataToExport._metadata = {
@@ -781,7 +733,7 @@ const StorageManager = {
     let md = `---
 type: manga-library
 total_mangas: ${mangas.length}
-total_reads: ${history.length}
+total_reads: ${XpCalculator.getReadingCounts(XpCalculator.scoringHistory(data)).totalCount}
 app: Manga Tracker - Personal Library Journal v${APP_VERSION}
 exported_at: ${new Date().toISOString()}
 ---
@@ -846,7 +798,7 @@ exported_at: ${new Date().toISOString()}
       throw new Error('O backup não contém as listas de sites, mangás ou histórico.');
     }
 
-    for (const key of collections) {
+    for (const key of [...collections, 'xpArchive']) {
       if (imported[key] !== undefined && !Array.isArray(imported[key])) {
         throw new Error(`A lista "${key}" do backup é inválida.`);
       }
@@ -888,17 +840,26 @@ exported_at: ${new Date().toISOString()}
     if (data.mangas.some(manga => manga.sites !== undefined && !Array.isArray(manga.sites))) {
       throw new Error('Um mangá contém uma lista de canais inválida.');
     }
+    data.history.forEach(item => XpCalculator.normalizeEntry(item));
+    for (const row of data.xpArchive || []) {
+      if (!Number.isFinite(new Date(row.readAt).getTime()) || !Number.isSafeInteger(row.chaptersCount) || row.chaptersCount < 1)
+        throw new Error('Resumo de XP inválido.');
+    }
     return data;
+  },
+
+  async saveImportedData() {
+    await chrome.storage.local.set({ fileHandle: true, mangaData: this.data });
+    this.fileHandle = true;
+    chrome.runtime?.sendMessage({ action: 'restoreSites' }).catch(console.warn);
+    return true;
   },
 
   async importData(jsonData) {
     try {
       const imported = this.prepareImportedData(JSON.parse(jsonData));
       this.data = imported;
-      await chrome.storage.local.set({ fileHandle: true });
-      this.fileHandle = true;
-      await this.saveData();
-      return true;
+      return await this.saveImportedData();
     } catch (error) {
       console.error('StorageManager.importData: Erro:', error);
       return false;
@@ -906,7 +867,11 @@ exported_at: ${new Date().toISOString()}
   },
 
   objToXml(obj, nodeName) {
-    let xml = `<${nodeName}>`;
+    if (obj === null || typeof obj !== 'object') {
+      const value = String(obj ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+      return '<' + nodeName + '>' + value + '</' + nodeName + '>';
+    }
+    let xml = '<' + nodeName + '>';
     for (let key in obj) {
       if (Array.isArray(obj[key])) {
         xml += `<${key}>`;
@@ -935,8 +900,10 @@ exported_at: ${new Date().toISOString()}
   },
 
   xmlToObj(node) {
+    if (node.nodeName === 'chapters' && (node.children.length || !node.textContent))
+      return Array.from(node.children, child => child.textContent).filter(Boolean);
     if (node.children.length === 0) {
-      if (['mangas', 'sites', 'history'].includes(node.nodeName)) return [];
+      if (['mangas', 'sites', 'history', 'xpArchive'].includes(node.nodeName)) return [];
       if (node.nodeName === 'settings') return {};
       return node.textContent;
     }
@@ -946,7 +913,7 @@ exported_at: ${new Date().toISOString()}
       let child = node.children[i];
       let nodeName = child.nodeName;
 
-      if (['mangas', 'sites', 'history'].includes(nodeName)) {
+      if (['mangas', 'sites', 'history', 'xpArchive'].includes(nodeName)) {
         obj[nodeName] = [];
         for (let j = 0; j < child.children.length; j++) {
           obj[nodeName].push(this.xmlToObj(child.children[j]));
@@ -955,6 +922,11 @@ exported_at: ${new Date().toISOString()}
         obj[nodeName] = this.xmlToObj(child);
       } else {
         let val = this.xmlToObj(child);
+        if (['title', 'name', 'url', 'id', 'mangaId', 'siteId', 'chapter', 'firstChapter', 'lastChapter'].includes(nodeName)) {
+          obj[nodeName] = val;
+          continue;
+        }
+        if (typeof val !== 'string') { obj[nodeName] = val; continue; }
         if (val === 'true') val = true;
         else if (val === 'false') val = false;
         else if (!isNaN(val) && val !== '') val = Number(val);
@@ -965,18 +937,18 @@ exported_at: ${new Date().toISOString()}
   },
 
   exportToXML() {
-    const dataToExport = { ...this.data };
+    const dataToExport = { ...this.data, xpFormulaVersion: XpCalculator.formulaVersion };
     dataToExport.sites = dataToExport.sites.filter(site => !site.isNative || site.isActive);
 
     const xmlComment = `<!--\n  Manga Tracker - Personal Library Journal v${APP_VERSION}\n  Chrome Web Store: https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR\n  GitHub: https://github.com/CriaTattoo/manga_tracker_extension\n  Exported on: ${new Date().toLocaleString()}\n-->\n`;
 
-    return xmlComment + `<?xml version="1.0" encoding="UTF-8"?>\n` + this.objToXml(dataToExport, 'MangaTrackerData');
+    return `<?xml version="1.0" encoding="UTF-8"?>\n` + xmlComment + this.objToXml(dataToExport, 'MangaTrackerData');
   },
 
   async importFromXML(xmlString) {
     try {
       const parser = new DOMParser();
-      const xmlDoc = parser.parseFromString(xmlString, "text/xml");
+      const xmlDoc = parser.parseFromString(xmlString.replace(/<\?xml[^?]*\?>/, ''), "text/xml");
       if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
         throw new Error("XML inválido");
       }
@@ -984,10 +956,7 @@ exported_at: ${new Date().toISOString()}
       if (!root) throw new Error("Nó base MangaTrackerData não encontrado");
 
       this.data = this.prepareImportedData(this.xmlToObj(root));
-      await chrome.storage.local.set({ fileHandle: true });
-      this.fileHandle = true;
-      await this.saveData();
-      return true;
+      return await this.saveImportedData();
     } catch (error) {
       console.error('StorageManager.importFromXML: Erro:', error);
       return false;

@@ -58,18 +58,19 @@ const StatsTab = {
     if (weeklyChartCanvas) {
       ChartRenderer.setupListeners(
         weeklyChartCanvas,
-        () => StorageManager.getData().history
+        () => XpCalculator.scoringHistory(StorageManager.getData())
       );
     }
   },
 
   async loadStats() {
     const data = StorageManager.getData();
-    const history = data.history || [];
+    const history = XpCalculator.scoringHistory(data);
     const mangas = data.mangas || [];
     const sites = data.sites || [];
 
     const stats = XpCalculator.getGlobalStats(history, mangas, sites);
+    this.renderXpStatement(stats, data);
     ChartRenderer.invalidateHistoryCache(history);
 
     const totalMangasStat = document.getElementById('totalMangasStat');
@@ -106,7 +107,7 @@ const StatsTab = {
     }
 
     // Top 10 Mangás
-    this.renderTopMangas(history);
+    this.renderTopMangas(data.history || []);
 
     // Histórico de XP Semanal (Accordion)
     this.renderWeeklyXpAccordion(history, mangas);
@@ -198,6 +199,53 @@ const StatsTab = {
     });
   },
 
+  renderXpStatement(stats, data) {
+    const en = window.I18n.isEn();
+    const format = new Intl.NumberFormat(window.I18n.getLocale()).format;
+    const rows = document.getElementById('xpStatementRows');
+    rows.replaceChildren();
+    document.getElementById('xpStatementTitle').textContent = en ? 'XP breakdown' : 'Demonstrativo de XP';
+    document.getElementById('xpStatementTotal').textContent = format(stats.totalXP) + ' XP';
+    const labels = en
+      ? ['This week', 'Last week', '2 weeks ago', '3 weeks ago', '4 weeks ago', '5+ weeks ago']
+      : ['Esta semana', 'Semana passada', 'Há 2 semanas', 'Há 3 semanas', 'Há 4 semanas', 'Há 5 semanas ou mais'];
+    const group = (title, total, names, values) => {
+      const section = document.createElement('section');
+      const addRow = (tag, ...cells) => {
+        const row = document.createElement(tag);
+        for (const text of cells) {
+          const cell = document.createElement('span');
+          cell.textContent = text;
+          row.append(cell);
+        }
+        section.append(row);
+      };
+      addRow('h4', title, format(total) + ' XP');
+      values.forEach(({ count, rate, xp }, i) =>
+        addRow('div', names[i], format(count) + ' × ' + rate, format(xp) + ' XP'));
+      rows.append(section);
+    };
+    group(en ? 'Chapters' : 'Capítulos', stats.readXP, labels, stats.bands);
+    group(en ? 'Library bonus' : 'Bônus da biblioteca', stats.libraryXP,
+      en ? ['Read', 'Plan to read'] : ['Lido', 'Vou ler'], stats.bonuses);
+    const notes = [en
+      ? 'Each Monday, chapters lose 1 XP down to a minimum of 3 XP. Library bonuses depend on current status.'
+      : 'A cada segunda-feira, o valor por capítulo diminui 1 XP até chegar a 3 XP. O bônus depende do status atual de cada obra.'];
+    const unlisted = (data.history || []).reduce((sum, item) => {
+      const time = XpCalculator.getReadTimestamp(item);
+      if (item.isBatch || !Number.isFinite(time) || time > Date.now()) return sum;
+      return sum + XpCalculator.getChapterCount(item) - XpCalculator.chapterLabels(item).length;
+    }, 0);
+    if (unlisted) notes.push(en
+      ? `Reads without a separate chapter number included in the total: ${format(unlisted)}.`
+      : `Leituras já incluídas no total sem número de capítulo individual na lista: ${format(unlisted)}.`);
+    const archived = XpCalculator.getReadingCounts(data.xpArchive || []).totalCount;
+    if (archived) notes.push(en
+      ? `Archived chapters included in the total: ${format(archived)}.`
+      : `Capítulos arquivados pelo limite de histórico já incluídos no total: ${format(archived)}.`);
+    document.getElementById('xpStatementNote').textContent = notes.join(' ');
+  },
+
   renderWeeklyXpAccordion(history, mangas) {
     const weeklyXpList = document.getElementById('weeklyXpList');
     if (!weeklyXpList) return;
@@ -236,7 +284,8 @@ const StatsTab = {
 
       const countBadge = document.createElement('span');
       countBadge.className = 'weekly-count-badge';
-      countBadge.textContent = isEn ? `⚡ ${w.count} ch.` : `⚡ ${w.count} cap.`;
+      const rate = XpCalculator.rates[Math.min(idx, XpCalculator.rates.length - 1)];
+      countBadge.textContent = `${w.count} ${isEn ? 'ch.' : 'cap.'} · ${w.count * rate} XP`;
 
       const chevron = document.createElement('span');
       chevron.className = 'weekly-chevron-icon';

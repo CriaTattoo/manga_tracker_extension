@@ -180,7 +180,7 @@ const RankingSync = {
       patente_nome: rankObj.patente || 'Iniciante',
       patente_icon: rankObj.icon || 'trash-can-solid-full.svg',
       total_xp: totalXP,
-      xp_semana: snapshot.totalWeeklyCaps * 8,
+      xp_semana: snapshot.totalWeeklyCaps * XpCalculator.rates[0],
       capitulos_semana: snapshot.totalWeeklyCaps,
       total_capitulos: totalHistoryCaps,
       detalhamento_dias: snapshot.daysCount,

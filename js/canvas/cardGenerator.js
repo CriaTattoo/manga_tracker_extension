@@ -31,7 +31,7 @@ const CardGenerator = {
     notify(t('notify_generating_card') || 'Gerando seu Manga Tracker Card...');
 
     const data = StorageManager.getData();
-    const history = data.history || [];
+    const history = XpCalculator.scoringHistory(data);
     const mangas = data.mangas || [];
     const now = new Date();
 

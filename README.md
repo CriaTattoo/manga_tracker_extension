@@ -1,4 +1,4 @@
-# 📚 Manga Tracker - Extensão para Chrome (v6.0.4 Oficial)
+# 📚 Manga Tracker - Extensão para Chrome (v6.0.5)
 
 Uma extensão completa, moderna e premium para gerenciamento de leitura de mangás, manhwas e webtoons no navegador Chrome (e outros navegadores baseados em Chromium).
 
@@ -14,7 +14,13 @@ Uma extensão completa, moderna e premium para gerenciamento de leitura de mang�
 
 ## ✨ Funcionalidades Principais
 
-### 🆕 Novidades da Versão 6.0.4
+### Novidades da versão 6.0.5
+
+- O botão flutuante mostra o último capítulo confirmado até você registrar o próximo.
+- O demonstrativo de XP detalha os pontos por capítulo e os bônus da biblioteca.
+- A compactação e os backups preservam a pontuação.
+
+### Novidades da versão 6.0.4
 - Corrigido o registro dos leitores nos sites oficiais e nos sites adicionados pelo usuário.
 - Os novos envios ao ranking contêm métricas agregadas; títulos, capítulos recentes e sites de leitura não são publicados.
 - Importações JSON/XML inválidas são rejeitadas antes de substituir a biblioteca.

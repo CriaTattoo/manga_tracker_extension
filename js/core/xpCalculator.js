@@ -14,7 +14,10 @@
  *     - Cada mangá com status "vou ler": +1 XP
  */
 
-const XpCalculator = {
+var XpCalculator = {
+  formulaVersion: 1,
+  rates: [8, 7, 6, 5, 4, 3],
+  libraryRates: [2, 1],
   /**
    * Obtém a segunda-feira correspondente à data informada (Início da semana)
    */
@@ -30,23 +33,66 @@ const XpCalculator = {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   },
 
+  // Keep recorded reads even when older compaction stored only unique labels.
+  chapterLabels(item) {
+    const labels = Array.isArray(item.chapters) && item.chapters.length
+      ? item.chapters : [item.firstChapter, item.lastChapter ?? item.chapter];
+    return [...new Set(labels.filter(c => typeof c === 'number' || typeof c === 'string')
+      .map(c => String(c).trim()).filter(Boolean))];
+  },
+
   getChapterCount(item) {
     if (!item) return 0;
-    const candidates = [
-      item.chaptersCount,
-      Array.isArray(item.chapters) ? item.chapters.length : item.chapters,
-      item.capitulos
-    ];
-    for (const value of candidates) {
-      const count = parseInt(value, 10);
-      if (Number.isFinite(count) && count > 0) return count;
+    const labels = this.chapterLabels(item);
+    for (const raw of [item.chaptersCount, item.chapters, item.capitulos]) {
+      if (typeof raw !== 'string' && typeof raw !== 'number') continue;
+      const n = Number(raw);
+      if (Number.isSafeInteger(n) && n > 0) return Math.max(n, labels.length);
     }
-    if (item.firstChapter !== undefined && item.firstChapter !== null &&
-        item.lastChapter !== undefined && item.lastChapter !== null &&
-        String(item.firstChapter) !== String(item.lastChapter)) {
-      return 2;
+    if (item.isBatch === true && String(item.firstChapter ?? '').trim() && String(item.lastChapter ?? '').trim()) {
+      const first = Number(item.firstChapter), last = Number(item.lastChapter);
+      if (Number.isSafeInteger(first) && first >= 0 && Number.isSafeInteger(last) && last >= first)
+        return Math.max(labels.length, last - first + 1);
     }
-    return 1;
+    return Math.max(1, labels.length, Array.isArray(item.chapters) ? item.chapters.length : 0);
+  },
+
+  normalizeEntry(item) {
+    if (typeof item.isBatch === 'string') item.isBatch = item.isBatch === 'true';
+    const chaptersCount = this.getChapterCount(item);
+    const timestamp = this.getReadTimestamp(item);
+    if (Number.isFinite(timestamp)) {
+      if (!Number.isFinite(new Date(item.readAt || NaN).getTime())) item.readAt = new Date(timestamp).toISOString();
+      if (!Number.isFinite(new Date(item.endedAt || NaN).getTime())) item.endedAt = new Date(timestamp).toISOString();
+    }
+    if (!item.isBatch) item.chapters = this.chapterLabels(item);
+    item.chaptersCount = chaptersCount;
+    return item;
+  },
+
+  sameReadingDay(a, b) {
+    const left = this.getReadTimestamp(a), right = this.getReadTimestamp(b);
+    return Number.isFinite(left) && Number.isFinite(right) && left <= Date.now() && right <= Date.now()
+      && this.toLocalDateKey(new Date(left)) === this.toLocalDateKey(new Date(right));
+  },
+
+  // Retain daily counts only when automatic pruning removes detailed sessions.
+  limitHistory(data, limit) {
+    if (!Number.isSafeInteger(limit) || limit < 1 || data.history.length <= limit) return;
+    const days = new Map();
+    const removed = data.history.splice(limit);
+    for (const item of [...(data.xpArchive || []), ...removed]) {
+      const time = this.getReadTimestamp(item);
+      if (!Number.isFinite(time) || time > Date.now()) continue;
+      const day = this.toLocalDateKey(new Date(time));
+      const count = days.get(day)?.chaptersCount || 0;
+      days.set(day, { readAt: new Date(time).toISOString(), chaptersCount: count + this.getChapterCount(item) });
+    }
+    data.xpArchive = [...days.values()];
+  },
+
+  scoringHistory(data) {
+    return data.xpArchive?.length ? [...(data.history || []), ...data.xpArchive] : data.history || [];
   },
 
   getReadTimestamp(item) {
@@ -98,7 +144,9 @@ const XpCalculator = {
       }
     });
 
-    const readXP = (c0 * 8) + (c1 * 7) + (c2 * 6) + (c3 * 5) + (c4 * 4) + (cOther * 3);
+    const bands = [c0, c1, c2, c3, c4, cOther].map((count, i) =>
+      ({ count, rate: this.rates[i], xp: count * this.rates[i] }));
+    const readXP = bands.reduce((sum, band) => sum + band.xp, 0);
 
     let lidoCount = 0;
     let vouLerCount = 0;
@@ -108,11 +156,13 @@ const XpCalculator = {
       if (m.status === 'vou ler') vouLerCount++;
     });
 
-    const libraryXP = (lidoCount * 2) + (vouLerCount * 1);
+    const bonuses = [lidoCount, vouLerCount].map((count, i) =>
+      ({ count, rate: this.libraryRates[i], xp: count * this.libraryRates[i] }));
+    const libraryXP = bonuses.reduce((sum, bonus) => sum + bonus.xp, 0);
 
     return {
       totalXP: readXP + libraryXP,
-      weeklyXP: c0 * 8,
+      weeklyXP: bands[0].xp, bands, bonuses,
       readXP,
       libraryXP,
       c0, c1, c2, c3, c4, cOther,
@@ -276,7 +326,7 @@ const XpCalculator = {
       readsLastWeek: counts.lastWeekCount,
       totalReadingMinutes: counts.totalReadingMinutes,
       totalXP: score.totalXP,
-      weeklyXP: score.weeklyXP,
+      weeklyXP: score.weeklyXP, bands: score.bands, bonuses: score.bonuses,
       readXP: score.readXP,
       libraryXP: score.libraryXP,
       c0: score.c0,

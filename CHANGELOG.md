@@ -5,6 +5,21 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [6.0.5] - Enviada para análise na Chrome Web Store
+
+### Adicionado
+- Demonstrativo de XP nas estatísticas com subtotais por semana, bônus da biblioteca e indicação de leituras sem número individual.
+- O limite automático do histórico mantém resumos diários de capítulos para preservar o XP.
+
+### Compatibilidade
+- A fórmula de XP por capítulo (versão 1) preserva contagens de sessões antigas, inclusive releituras sem número individual. A compactação respeita a data local e confere o XP antes de salvar.
+- Backups JSON e XML registram a versão da fórmula. O XML preserva a lista de capítulos.
+
+### Corrigido
+- O botão vermelho mostra o último capítulo confirmado até o clique. O popup segue a mesma posição, inclusive em releituras. Sites importados recuperam o botão nas próximas páginas quando autorizados.
+- Backups JSON e XML usam o padrão `MangaTrackerBKUP_ZiggPony_dia260726h2346`, omitindo o apelido quando não estiver definido.
+- Ao abrir o popup em uma aba já aberta de um site cadastrado, a extensão carrega o detector de capítulos junto com o botão flutuante e atualiza o botão imediatamente.
+
 ## [6.0.4] - 2026-10-04
 
 ### Corrigido

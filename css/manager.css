@@ -2089,3 +2089,17 @@ input:checked + .slider:before {
   color: #ffffff !important;
   box-shadow: 0 4px 18px rgba(0, 210, 255, 0.4);
 }
+
+/* Demonstrativo de XP */
+.xp-statement { margin-bottom: 24px; padding: 20px 24px; font-variant-numeric: tabular-nums; }
+.xp-statement summary { cursor: pointer; font-weight: 700; font-size: 17px; }
+.xp-statement summary::marker, .xp-statement strong { color: var(--primary-cyan); }
+.xp-statement strong { float: right; }
+#xpStatementRows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 18px 36px; margin-top: 18px; }
+#xpStatementRows h4, #xpStatementRows section div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
+#xpStatementRows h4 { color: var(--primary-cyan); font-size: 15px; }
+#xpStatementRows section + section h4 { color: var(--primary-violet); }
+#xpStatementRows section div { border-top: 1px solid var(--glass-border); font-size: 14px; }
+#xpStatementRows div span:nth-child(2) { margin-left: auto; color: var(--text-dim); white-space: nowrap; }
+#xpStatementRows div span:last-child { min-width: 72px; text-align: right; font-weight: 600; }
+#xpStatementNote { margin-top: 14px; color: var(--text-dim); line-height: 1.55; font-size: 13px; }

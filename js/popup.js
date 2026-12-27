@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const data = StorageManager.getData();
       if (statsSection) statsSection.style.display = 'block';
       
-      const stats = XpCalculator.getGlobalStats(data.history, data.mangas, data.sites);
+      const stats = XpCalculator.getGlobalStats(XpCalculator.scoringHistory(data), data.mangas, data.sites);
 
       if (totalMangas) totalMangas.textContent = stats.totalMangas;
       if (totalSites) totalSites.textContent = stats.totalSites;
@@ -133,7 +133,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const data = StorageManager.getData() || {};
       const sites = Array.isArray(data.sites) ? data.sites : [];
-      const site = sites.find(s => s && s.url && tab.url.includes(s.url));
+      const site = sites.find(s => {
+        try { return s?.url && new URL(s.url).origin === new URL(tab.url).origin; }
+        catch { return false; }
+      });
 
       hideMangaDetails();
       if (addManuallyBtn) addManuallyBtn.style.display = 'none';
@@ -148,9 +151,26 @@ document.addEventListener('DOMContentLoaded', async () => {
             try {
               await chrome.scripting.executeScript({
                 target: { tabId: tab.id },
-                files: ['js/content.js']
+                files: ['js/core/siteAdapters.js', 'js/core/xpCalculator.js', 'js/content.js']
               });
-            } catch (err) {}
+              await chrome.tabs.sendMessage(tab.id, { action: 'refreshFabState' });
+            } catch (err) {
+              console.warn('Não foi possível ativar o botão flutuante nesta aba.', err);
+            }
+          }
+        }
+
+        // Imported sites may have only temporary access to the active tab.
+        if (!site.isNative && enableSiteBtn) {
+          const url = new URL(tab.url);
+          const origin = url.protocol + '//' + url.hostname + '/*';
+          const granted = await chrome.permissions.contains({ origins: [origin] });
+          const result = granted && await chrome.runtime.sendMessage({
+            action: 'enableSite', data: { siteId: site.id }
+          }).catch(() => null);
+          if (!result?.success) {
+            enableSiteBtn.textContent = I18n.isEn() ? 'Keep button on next chapters' : 'Manter botão nos próximos capítulos';
+            enableSiteBtn.style.display = 'block';
           }
         }
 
@@ -169,7 +189,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           if (chapterOnUrl && markAsReadBtn) {
             markAsReadBtn.style.display = 'block';
 
-            if (SiteAdapters.isChapterRead(manga, data.history, chapterOnUrl)) {
+            markAsReadBtn.disabled = SiteAdapters.isCurrentChapterConfirmed(manga, chapterOnUrl);
+            if (markAsReadBtn.disabled) {
               markAsReadBtn.className = 'btn btn-success';
               const chAlreadyReadTxt = t("popup_chapter_already_read") || "Capítulo Já Lido";
               markAsReadBtn.innerHTML = `✓ ${chAlreadyReadTxt}`;
@@ -261,6 +282,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
+      const existing = StorageManager.getData().sites.find(site => {
+        try { return !site.isNative && new URL(site.url).origin === parsedUrl.origin; }
+        catch { return false; }
+      });
+      if (existing) {
+        const result = await chrome.runtime.sendMessage({ action: 'enableSite', data: { siteId: existing.id } });
+        if (!result?.success) throw new Error(result?.error);
+        await checkCurrentPage();
+        return;
+      }
+
       const siteName = prompt(t("prompt_site_name") || 'Nome do site:', hostname);
       if (!siteName) return;
 
@@ -346,6 +378,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
+      if (SiteAdapters.isCurrentChapterConfirmed(manga, chapter)) return;
       const readAtTs = new Date().toISOString();
       const prevLastCh = parseFloat(manga.lastChapterRead) || 0;
 

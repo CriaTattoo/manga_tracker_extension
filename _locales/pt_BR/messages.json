@@ -219,7 +219,7 @@
     "message": "Histórico de XP Semanais"
   },
   "stats_patentes_note": {
-    "message": "Seu histórico de pontos XP obtidos e a patente correspondente no final de cada semana."
+    "message": "Quanto cada semana de leitura contribui para o XP atual, de segunda a domingo."
   },
   "stats_top_mangas": {
     "message": "Top 10 Mangás Mais Lidos"
@@ -303,7 +303,7 @@
     "message": "Limite do Histórico de Leituras"
   },
   "settings_history_limit_desc": {
-    "message": "Controle quantos registros de leitura manter salvos localmente. O histórico alimenta o cálculo permanente de XP."
+    "message": "Ao atingir o limite, os registros mais antigos dão lugar a totais diários, sem títulos ou links, para manter o XP."
   },
   "settings_history_limit_1000": {
     "message": "1.000 registros"

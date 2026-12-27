@@ -219,7 +219,7 @@
     "message": "Weekly XP History"
   },
   "stats_patentes_note": {
-    "message": "Your accumulated weekly XP and corresponding rank at the end of each week."
+    "message": "Current XP from each week of reading, Monday to Sunday."
   },
   "stats_top_mangas": {
     "message": "Top 10 Most Read Manga"
@@ -303,7 +303,7 @@
     "message": "Reading History Limit"
   },
   "settings_history_limit_desc": {
-    "message": "Control how many reading entries to keep stored locally. Reading history powers permanent XP calculation."
+    "message": "At the limit, older entries are replaced by daily counts without titles or links to preserve XP."
   },
   "settings_history_limit_1000": {
     "message": "1,000 entries"

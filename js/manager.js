@@ -166,7 +166,7 @@ const MangaManager = {
 
   async updateHeroHUD() {
     const data = StorageManager.getData();
-    const history = Array.isArray(data.history) ? data.history : [];
+    const history = XpCalculator.scoringHistory(data);
     const mangas = Array.isArray(data.mangas) ? data.mangas : [];
     const sites = Array.isArray(data.sites) ? data.sites : [];
 
@@ -285,7 +285,7 @@ const MangaManager = {
     if (!container) return;
 
     const data = StorageManager.getData();
-    const scoreObj = XpCalculator.calculateReaderScore(data.history || [], data.mangas || []);
+    const scoreObj = XpCalculator.calculateReaderScore(XpCalculator.scoringHistory(data), data.mangas || []);
     const currentXP = scoreObj.totalXP;
     const currentRank = RankManager.getRank(currentXP);
     const allRanks = RankManager.getAllRanks ? RankManager.getAllRanks() : (RankManager.PATENTES || []);
@@ -432,7 +432,7 @@ const MangaManager = {
     }, 4000);
   },
 
-  getExportTimestamp() {
+  getExportTimestamp(isBackup = false) {
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const y = now.getFullYear();
@@ -440,11 +440,13 @@ const MangaManager = {
     const d = pad(now.getDate());
     const hh = pad(now.getHours());
     const mm = pad(now.getMinutes());
+    if (isBackup) return `dia${d}${m}${String(y).slice(-2)}h${hh}${mm}`;
     return `${y}.${m}.${d}_${hh}-${mm}`;
   },
 
   async getExportFileName(prefix = 'MangaTracker', ext = 'json') {
-    const ts = this.getExportTimestamp();
+    const isBackup = ext === 'json' || ext === 'xml';
+    const ts = this.getExportTimestamp(isBackup);
     let nick = '';
     try {
       const res = await chrome.storage.local.get(['readerNickname']);
@@ -460,6 +462,9 @@ const MangaManager = {
       }
     }
 
+    if (isBackup) {
+      return [`${prefix}BKUP`, nick, ts].filter(Boolean).join('_') + '.' + ext;
+    }
     const mid = nick || 'Backup';
     return `${prefix}_${mid}_${ts}.${ext}`;
   },
@@ -534,7 +539,7 @@ const MangaManager = {
       this.showNotification('Sincronizando com o Ranking Comunitário...');
       const data = StorageManager.getData() || {};
       const mangas = data.mangas || [];
-      const history = data.history || [];
+      const history = XpCalculator.scoringHistory(data);
       const settings = data.settings || {};
       const res = await chrome.storage.local.get(['readerNickname']);
       const nick = res.readerNickname || settings.nickname || 'Reader';
