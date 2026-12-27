@@ -691,8 +691,12 @@ const StorageManager = {
   },
 
   async updateSettings(settings) {
-    this.data.settings = { ...this.data.settings, ...settings };
-    await this.saveData();
+    const previous = this.data.settings;
+    const updated = { ...previous, ...settings };
+    this.data.settings = updated;
+    const saved = await this.saveData();
+    if (!saved && this.data.settings === updated) this.data.settings = previous;
+    return saved;
   },
 
   getData() {

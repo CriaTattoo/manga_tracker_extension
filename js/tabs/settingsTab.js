@@ -214,6 +214,7 @@ const SettingsTab = {
   },
 
   async loadSettings() {
+    StatsTab.syncChartControls();
     const data = StorageManager.getData();
     const settings = data.settings || {};
 

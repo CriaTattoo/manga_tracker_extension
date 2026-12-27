@@ -263,6 +263,9 @@
   "settings_title": {
     "message": "Configurações"
   },
+  "chart_hide_bookmarks": { "message": "Ocultar pontos de parada" },
+  "settings_chart_bookmarks": { "message": "Ocultar pontos de parada no gráfico" },
+  "settings_chart_bookmarks_desc": { "message": "Ao exibir, os capítulos aparecem na data do registro, sem alterar o XP ou as leituras do dia." },
   "settings_auto_detect": {
     "message": "Detecção Automática de Mangás"
   },

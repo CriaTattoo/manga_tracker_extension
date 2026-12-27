@@ -1210,6 +1210,17 @@ body {
   color: var(--text-dim);
 }
 
+.chart-bookmarks {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chart-bookmarks input { accent-color: var(--primary-cyan); width: 16px; height: 16px; }
+
 .chart-controls-group {
   display: flex;
   align-items: center;

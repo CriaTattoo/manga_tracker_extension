@@ -373,6 +373,10 @@
               <p class="chart-subtitle" data-i18n="stats_reads_evolution_desc">Acompanhe seu progresso ao longo dos dias, semanas, meses e anos.</p>
             </div>
             <div class="chart-controls-group">
+              <label class="chart-bookmarks">
+                <input type="checkbox" id="chartHideBookmarks" checked>
+                <span data-i18n="chart_hide_bookmarks">Ocultar pontos de parada</span>
+              </label>
               <select id="chartGranularitySelect" class="select-pill" title="Agrupar leituras por">
                 <option value="day" data-i18n="chart_granularity_day">📅 Dia</option>
                 <option value="week" selected data-i18n="chart_granularity_week">🗓️ Semana</option>
@@ -412,6 +416,19 @@
         </div>
 
         <div class="settings-bento-grid">
+          <div class="settings-card glass-panel">
+            <div class="settings-card-header">
+              <div>
+                <h3 id="bookmarkChartTitle" data-i18n="settings_chart_bookmarks">Ocultar pontos de parada no gráfico</h3>
+                <p class="settings-card-desc" data-i18n="settings_chart_bookmarks_desc">Ao exibir, os capítulos aparecem na data do registro, sem alterar o XP ou as leituras do dia.</p>
+              </div>
+              <label class="switch-toggle">
+                <input type="checkbox" id="settingsHideBookmarks" aria-labelledby="bookmarkChartTitle" checked>
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          </div>
+
           <!-- Detecção Automática -->
           <div class="settings-card glass-panel">
             <div class="settings-card-header">

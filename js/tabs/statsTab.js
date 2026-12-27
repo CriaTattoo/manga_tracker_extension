@@ -121,7 +121,29 @@ const StatsTab = {
     this.bindEvents();
   },
 
+  chartRows(data) {
+    return data.settings?.hideChartBookmarks === false
+      ? [...(data.history || []), ...(data.xpArchive || [])]
+      : XpCalculator.scoringHistory(data);
+  },
+
+  syncChartControls() {
+    const hidden = StorageManager.getData().settings?.hideChartBookmarks !== false;
+    for (const id of ['chartHideBookmarks', 'settingsHideBookmarks']) {
+      const input = document.getElementById(id);
+      if (input) input.checked = hidden;
+    }
+  },
+
   bindEvents() {
+    for (const id of ['chartHideBookmarks', 'settingsHideBookmarks']) {
+      document.getElementById(id)?.addEventListener('change', async event => {
+        const saved = await StorageManager.updateSettings({ hideChartBookmarks: event.target.checked });
+        this.syncChartControls();
+        if (!saved) this.manager.showNotification(window.I18n.isEn() ? 'Save failed' : 'Não foi possível salvar', true);
+        if (this.manager.currentTab === 'stats') await this.loadStats();
+      });
+    }
     document.getElementById('statsMangaFilter')?.addEventListener('change', event => {
       this.selectedMangaId = event.target.value;
       this.loadStats();
@@ -190,8 +212,9 @@ const StatsTab = {
 
     const stats = XpCalculator.getGlobalStats(history, mangas, sites);
     this.renderXpStatement(stats, data);
-    this.chartHistory = history;
-    ChartRenderer.invalidateHistoryCache(history);
+    this.syncChartControls();
+    this.chartHistory = this.chartRows(data);
+    ChartRenderer.invalidateHistoryCache(this.chartHistory);
 
     const totalMangasStat = document.getElementById('totalMangasStat');
     const readsTodayStat = document.getElementById('readsTodayStat');
@@ -239,7 +262,7 @@ const StatsTab = {
       requestAnimationFrame(() => {
         ChartRenderer.renderWeeklyReadsChart(
           weeklyChartCanvas,
-          history
+          this.chartHistory
         );
       });
     }

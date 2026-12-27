@@ -5,7 +5,7 @@ const { join } = require('node:path');
 const vm = require('node:vm');
 
 function setup() {
-  const files = ['core/siteAdapters', 'core/xpCalculator', 'core/readingOrigin', 'core/storage', 'tabs/statsTab'];
+  const files = ['core/siteAdapters', 'core/xpCalculator', 'core/readingOrigin', 'canvas/chartRenderer', 'core/storage', 'tabs/statsTab'];
   const source = files.map(f => readFileSync(join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
   const now = new Date(2026, 11, 28, 12).getTime();
   class Clock extends Date {
@@ -16,7 +16,7 @@ function setup() {
     Date: Clock, console, structuredClone, APP_VERSION: '6.0.6',
     chrome: { storage: { local: { set: async () => {} } } }
   };
-  return vm.runInNewContext(source + '\n;({ x: XpCalculator, store: StorageManager, tab: StatsTab, context: globalThis })', context);
+  return vm.runInNewContext(source + '\n;({ chart: ChartRenderer, x: XpCalculator, store: StorageManager, tab: StatsTab, context: globalThis })', context);
 }
 
 test('legacy counts, explicit batches, incomplete lists and repeated labels', () => {
@@ -156,4 +156,38 @@ test('statistics can reclassify, include and undo a bookmark without granting XP
   await nodes.button.at(-2).onclick();
   assert.equal(x.getReadingCounts(store.data.history).totalCount, 60);
   assert.ok(x.calculateReaderScore(store.data.history).readXP > 0);
+});
+
+test('chart filter syncs with settings, survives reload and keeps real reads in every period', async () => {
+  const { tab, chart, store, context, x } = setup();
+  const row = { readAt: '2026-01-01T12:00:00Z', mangaId: 'a', chaptersCount: 1 };
+  store.data = { settings: {}, mangas: [{id:'a'}, {id:'b'}], history: [
+    row, { ...row, chaptersCount: 70, origin: 'checkpoint' }, { ...row, mangaId:'b', chaptersCount: 3 }
+  ], xpArchive: [{ ...row, chaptersCount: 2 }] };
+  const control = () => ({ addEventListener(name, fn) { this[name] = fn; } });
+  const chartHideBookmarks = control(), settingsHideBookmarks = control();
+  context.document = { getElementById: id => ({chartHideBookmarks, settingsHideBookmarks})[id] };
+  let stored;
+  context.chrome.storage.local.set = async ({mangaData}) => { stored = structuredClone(mangaData); };
+  tab.manager = { currentTab: 'settings' };
+  tab.bindEvents();
+  const verify = expected => {
+    const history = tab.chartRows(tab.filteredData());
+    for (const period of ['day','week','month','year'])
+      assert.deepEqual([...chart.getHistoryBucketCounts(history, period).values()], [expected]);
+  };
+  tab.syncChartControls();
+  assert.equal(chartHideBookmarks.checked, true);
+  verify(6);
+  await settingsHideBookmarks.change({target:{checked:false}});
+  store.data = stored;
+  tab.syncChartControls();
+  assert.equal(chartHideBookmarks.checked, false);
+  verify(76);
+  tab.selectedMangaId = 'a';
+  verify(71);
+  assert.equal(x.getReadingCounts(x.scoringHistory(tab.filteredData())).totalCount, 1);
+  await chartHideBookmarks.change({target:{checked:true}});
+  assert.equal(settingsHideBookmarks.checked, true);
+  verify(1);
 });
