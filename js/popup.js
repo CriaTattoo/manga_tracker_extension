@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       
       const nickSetting = (data.settings && data.settings.nickname) ? data.settings.nickname : '';
       const localResult = await chrome.storage.local.get(['readerNickname']);
-      const nickname = nickSetting || localResult.readerNickname || (t("anonymous_reader") || 'Leitor Anônimo');
+      const nickname = localResult.readerNickname || nickSetting || (t("anonymous_reader") || 'Leitor Anônimo');
       const rank = stats.rank;
       
       const userRankContainer = document.getElementById('userRankContainer');
@@ -151,7 +151,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             try {
               await chrome.scripting.executeScript({
                 target: { tabId: tab.id },
-                files: ['js/core/siteAdapters.js', 'js/core/xpCalculator.js', 'js/content.js']
+                files: ['js/core/siteAdapters.js', 'js/core/xpCalculator.js', 'js/core/readingOrigin.js', 'js/content.js']
               });
               await chrome.tabs.sendMessage(tab.id, { action: 'refreshFabState' });
             } catch (err) {
@@ -336,12 +336,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
+      const chapter = SiteAdapters.extractChapter(currentTab.url, currentTab.title);
+      const existing = data.mangas.find(m => m.title.trim().toLowerCase() === title.trim().toLowerCase());
+      const tier = !existing && ReadingOrigin.tier(data, { title }, chapter);
+      let initial = null;
+      if (tier) {
+        const origin = await ReadingOrigin.ask({ title }, chapter, tier, I18n.isEn());
+        if (!origin) return;
+        await StorageManager.init();
+        initial = { chapter, origin };
+      }
       await StorageManager.addManga({
         title: title,
         url: currentTab.url,
         siteId: site.id,
         status: 'vou ler'
-      });
+      }, initial);
 
       showNotification(t("manga_added_success") || 'Mangá adicionado com sucesso!');
       await updateUI();
@@ -379,6 +389,21 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       if (SiteAdapters.isCurrentChapterConfirmed(manga, chapter)) return;
+      const tier = ReadingOrigin.tier(data, manga, chapter);
+      if (tier) {
+        const origin = await ReadingOrigin.ask(manga, chapter, tier, I18n.isEn());
+        if (!origin) return;
+        await StorageManager.init();
+        const fresh = StorageManager.getData();
+        const target = fresh.mangas.find(m => m.id === manga.id);
+        if (!target || !ReadingOrigin.tier(fresh, target, chapter)) return;
+        ReadingOrigin.record(fresh, target, chapter, currentTab.url, origin);
+        if (!await StorageManager.saveData()) throw Error('save');
+        await updateUI();
+        await checkCurrentPage();
+        await chrome.tabs.sendMessage(currentTab.id, { action: 'refreshFabState' }).catch(() => {});
+        return;
+      }
       const readAtTs = new Date().toISOString();
       const prevLastCh = parseFloat(manga.lastChapterRead) || 0;
 

@@ -86,37 +86,8 @@ const MangaManager = {
       globalFileInput?.click();
     });
 
-    globalFileInput?.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      const t = typeof window.t === 'function' ? window.t : (k => k);
-
-      reader.onload = async (event) => {
-        try {
-          const content = event.target.result;
-          let success = false;
-          if (file.name.endsWith('.xml')) {
-            success = await StorageManager.importFromXML(content);
-          } else {
-            success = await StorageManager.importData(content);
-          }
-
-          if (success) {
-            this.showNotification(t('notify_import_success') || 'Dados importados com sucesso!');
-            await this.loadAllData();
-            await this.updateHeroHUD();
-          } else {
-            this.showNotification(t('notify_import_error') || 'Erro ao importar dados.', true);
-          }
-        } catch (err) {
-          this.showNotification(t('notify_import_error') || 'Erro ao importar dados.', true);
-        }
-      };
-      reader.readAsText(file);
-      globalFileInput.value = '';
-    });
+    ImportDialog.init(this, globalFileInput);
+    ProgressDialog.init(this);
 
     const shareRankingBtn = document.getElementById('shareRankingBtn');
     shareRankingBtn?.addEventListener('click', () => this.handleShareRanking());
@@ -327,6 +298,7 @@ const MangaManager = {
   },
 
   async refreshCurrentTab() {
+    if (this.currentTab === 'mangas') ProgressDialog.refresh();
     await this.updateHeroHUD();
     switch (this.currentTab) {
       case 'mangas':
@@ -348,6 +320,7 @@ const MangaManager = {
   },
 
   async loadAllData() {
+    ProgressDialog.refresh();
     await MangasTab.loadMangas();
     await SitesTab.loadSites();
     await HistoryTab.loadHistory();

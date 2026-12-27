@@ -141,6 +141,10 @@
     <main class="main-workspace">
       <!-- 1. ABA MANGÁS -->
       <section id="mangasTab" class="tab-pane active">
+        <aside id="reviewBanner" hidden>
+          <span id="reviewQuestion"></span>
+          <button id="reviewOpen" class="btn btn-secondary"></button>
+        </aside>
         <!-- Action bar top -->
         <div class="pane-action-bar">
           <div class="search-box-container">
@@ -295,6 +299,11 @@
 
       <!-- 4. ABA ESTATÍSTICAS -->
       <section id="statsTab" class="tab-pane">
+        <label class="stats-filter">
+          <span id="statsMangaLabel">Mang&#225;</span>
+          <select id="statsMangaFilter" class="select-pill"></select>
+        </label>
+        <div id="originReview"></div>
         <div class="pane-action-bar">
           <h2 class="pane-title" data-i18n="stats_title">Estatísticas & Centro de Comando</h2>
           <div class="stats-export-actions">
@@ -553,6 +562,7 @@
               <button id="restoreBackupBtn" class="btn btn-info" data-i18n="settings_btn_restore_backup">⬆️ Restaurar Backup</button>
               <input type="file" id="backupFileInput" accept=".json,.xml" style="display: none;">
             </div>
+            <button id="recoverImport" class="btn btn-secondary" style="margin-top:12px" hidden></button>
           </div>
 
           <!-- Zona de Perigo -->
@@ -568,7 +578,7 @@
     <!-- Footer -->
     <footer class="app-footer">
       <div class="footer-content">
-        <p>Manga Tracker — Diário e Biblioteca Pessoal de Mangás • Versão 6.0.5</p>
+        <p>Manga Tracker — Diário e Biblioteca Pessoal de Mangás • Versão 6.0.6</p>
         <div class="footer-links">
           <a href="https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR" target="_blank" class="store-badge">🛍️ Chrome Web Store (Oficial)</a>
           <a href="https://criatattoo.com.br/manga_tracker/ranking.html" target="_blank">🏆 Ranking Comunitário</a>
@@ -806,12 +816,45 @@
   </div>
 
   <!-- Scripts Modulares -->
+  <dialog id="progressDialog" aria-labelledby="reviewHeading">
+    <h2 id="reviewHeading"></h2>
+    <p id="reviewExplanation"></p>
+    <div id="reviewList"></div>
+    <p id="reviewError" role="alert"></p>
+    <footer>
+      <button id="reviewCancel" class="btn btn-secondary"></button>
+      <button id="reviewSave" class="btn btn-primary" disabled></button>
+    </footer>
+  </dialog>
+  <dialog id="importPreview" aria-labelledby="importTitle">
+    <h2 id="importTitle"></h2>
+    <p id="importSource"></p>
+    <div class="import-options">
+      <label><input type="radio" name="importMode" value="merge"> <span id="mergeLabel"></span></label>
+      <label><input type="radio" name="importMode" value="replace"> <span id="replaceLabel"></span></label>
+    </div>
+    <p id="importPolicy"></p>
+    <table><thead id="importColumns"></thead><tbody id="importRows"></tbody></table>
+    <p id="importConflicts" role="status" hidden></p>
+    <p id="importProtection"></p>
+    <label id="replaceWarning"><input id="replaceConfirmed" type="checkbox"> <span id="replaceText"></span></label>
+    <p id="importError" role="alert"></p>
+    <footer>
+      <button id="cancelImport" class="btn btn-secondary"></button>
+      <button id="applyImport" class="btn btn-primary"></button>
+    </footer>
+  </dialog>
   <script src="js/core/version.js"></script>
   <script src="js/core/i18n.js"></script>
   <script src="js/core/ranks.js"></script>
   <script src="js/core/xpCalculator.js"></script>
   <script src="js/core/siteAdapters.js"></script>
+  <script src="js/core/readingOrigin.js"></script>
   <script src="js/core/storage.js"></script>
+  <script src="js/core/importBackup.js"></script>
+  <script src="js/importDialog.js"></script>
+  <script src="js/core/progressReview.js"></script>
+  <script src="js/progressDialog.js"></script>
   <script src="js/core/rankingSync.js"></script>
   <script src="js/canvas/chartRenderer.js"></script>
   <script src="js/canvas/cardGenerator.js"></script>

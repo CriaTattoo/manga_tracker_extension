@@ -3,12 +3,129 @@
  */
 
 const StatsTab = {
+  includeBookmarks: false,
+
+  visibleHistory(data) {
+    return (data.history || []).filter(row => this.includeBookmarks || row.origin !== 'checkpoint');
+  },
+
+  renderOrigins(data) {
+    const box = document.getElementById('originReview');
+    if (!box) return;
+    const en = window.I18n.isEn();
+    const scope = new Set(data.history || []);
+    const rows = ReadingOrigin.reviewRows(StorageManager.getData()).filter(r => scope.has(r.item));
+    const wasOpen = box.querySelector('details')?.open;
+    box.replaceChildren();
+    if (!rows.length) return;
+    const add = (parent, tag, text) => {
+      const el = document.createElement(tag);
+      if (text) el.textContent = text;
+      parent.append(el);
+      return el;
+    };
+    const count = XpCalculator.checkpointCount(data);
+    if (count) {
+      const label = add(box, 'label');
+      const toggle = add(label, 'input');
+      toggle.type = 'checkbox';
+      toggle.checked = this.includeBookmarks;
+      toggle.onchange = () => {
+        this.includeBookmarks = toggle.checked;
+        this.loadStats();
+      };
+      label.append((en ? ' Include prior chapters in totals and top manga' : ' Incluir capítulos dos pontos de parada no total e no ranking de obras') + ' (+' + count + ')');
+      add(box, 'p', en ? 'Bookmarks never earn reading XP or affect dated activity.' :
+        'Pontos de parada não geram XP de leitura nem entram nas leituras por dia ou semana.');
+    }
+    const pending = rows.filter(r => !r.item.origin);
+    const details = add(box, 'details');
+    details.open = !!wasOpen;
+    const summary = add(details, 'summary', pending.length
+      ? (en ? '⚠ Days above 50 chapters · Review sessions' : '⚠ Dias com mais de 50 capítulos · Revisar registros') + ' (' + pending.length + ')'
+      : (en ? 'Review saved choices' : 'Rever escolhas salvas'));
+    if (pending.length) summary.className = 'pending';
+    add(details, 'p', en ? 'Did you read these chapters that day or was this your place before Manga Tracker?'
+      : 'Você leu esses capítulos nesse dia ou já estava nesse ponto antes de usar o Manga Tracker?');
+    const list = add(details, 'section');
+    for (const {item, time, total, count} of [...pending, ...rows.filter(r => r.item.origin)]) {
+      const line = add(list, 'article');
+      const date = new Date(time).toLocaleDateString(window.I18n.getLocale());
+      const day = item.origin ? '' : ' (' + total + (en ? ' that day)' : ' no dia)');
+      const last = item.lastChapter ?? item.chapter ?? '—';
+      add(line, 'span', date + day + ' · ' + item.title + ' · Cap. ' + last + ' (' + count + ')');
+      for (const [value, text] of [['read', en ? 'Read that day' : 'Li nesse dia'], ['checkpoint', en ? 'Bookmark' : 'Ponto de parada']]) {
+        const selected = value === item.origin;
+        const btn = add(line, 'button', (selected ? '✓ ' : '') + text);
+        btn.className = selected ? 'btn btn-mark-read' : 'btn btn-secondary';
+        btn.disabled = selected;
+        btn.onclick = async () => {
+          const live = StorageManager.getData();
+          if (!live.history.includes(item)) return this.loadStats();
+          btn.disabled = true;
+          const previous = { origin: item.origin, originAt: item.originAt };
+          Object.assign(item, { origin: value, originAt: Date.now() });
+          if (!await StorageManager.saveData()) {
+            Object.assign(item, previous);
+            this.manager.showNotification(en ? 'Save failed' : 'Não foi possível salvar', true);
+          }
+          await this.manager.refreshCurrentTab();
+        };
+      }
+    }
+  },
+
+  selectedMangaId: '',
+
+  openManga(id) {
+    this.selectedMangaId = String(id);
+    this.manager.switchTab('stats');
+    document.getElementById('statsTab')?.scrollIntoView({ block: 'start' });
+  },
+
+  filteredData() {
+    const data = StorageManager.getData();
+    if (!this.selectedMangaId) return data;
+    const library = data.mangas || [];
+    const manga = library.find(m => String(m.id) === this.selectedMangaId);
+    if (!manga) {
+      this.selectedMangaId = '';
+      return data;
+    }
+    const ids = new Set(library.map(m => String(m.id)));
+    const key = item => String(item.title || '').trim().toLowerCase();
+    const title = key(manga);
+    const unique = title && library.filter(m => key(m) === title).length === 1;
+    const history = (data.history || []).filter(item =>
+      ids.has(String(item.mangaId)) ? String(item.mangaId) === this.selectedMangaId
+        : unique && key(item) === title
+    );
+    // Daily archive totals cannot be attributed to a single manga.
+    return { ...data, mangas: [manga], history, sites: manga.sites || [], xpArchive: [] };
+  },
+
+  renderFilter() {
+    const select = document.getElementById('statsMangaFilter');
+    if (!select) return;
+    const en = window.I18n.isEn();
+    document.getElementById('statsMangaLabel').textContent = en ? 'Manga' : 'Mang\u00e1';
+    const library = [...(StorageManager.getData().mangas || [])];
+    library.sort((a,b) => a.title.localeCompare(b.title, window.I18n.getLocale(), { numeric: true }));
+    select.replaceChildren(new Option(en ? 'All manga' : 'Todos os mang\u00e1s', ''),
+      ...library.map(m => new Option(m.title, m.id)));
+    select.value = this.selectedMangaId;
+  },
+
   init(manager) {
     this.manager = manager;
     this.bindEvents();
   },
 
   bindEvents() {
+    document.getElementById('statsMangaFilter')?.addEventListener('change', event => {
+      this.selectedMangaId = event.target.value;
+      this.loadStats();
+    });
     const exportStatsCardBtn = document.getElementById('exportStatsCardBtn');
     const statsCardModal = document.getElementById('statsCardModal');
     const generateCardBtn = document.getElementById('generateCardBtn');
@@ -23,7 +140,7 @@ const StatsTab = {
       const cardNicknameInput = document.getElementById('cardNicknameInput');
       if (cardNicknameInput) {
         const result = await chrome.storage.local.get(['readerNickname']);
-        cardNicknameInput.value = result.readerNickname || '';
+        cardNicknameInput.value = result.readerNickname || StorageManager.getData().settings.nickname || '';
       }
       this.manager.openModal(statsCardModal);
     });
@@ -31,9 +148,9 @@ const StatsTab = {
     generateCardBtn?.addEventListener('click', async () => {
       const cardNicknameInput = document.getElementById('cardNicknameInput');
       const nickname = cardNicknameInput?.value.trim() || 'Leitor';
-      await chrome.storage.local.set({ readerNickname: nickname });
+      await StorageManager.setNickname(nickname);
       this.manager.closeModal(statsCardModal);
-      await CardGenerator.generateCard(nickname, (msg, isErr) => this.manager.showNotification(msg, isErr));
+      await CardGenerator.generateCard(nickname, (msg, isErr) => this.manager.showNotification(msg, isErr), this.filteredData(), this.includeBookmarks);
     });
 
     cancelCardBtn?.addEventListener('click', () => this.manager.closeModal(statsCardModal));
@@ -47,7 +164,7 @@ const StatsTab = {
 
     exportStatsCsvBtn?.addEventListener('click', () => this.exportHistoryCSV());
     exportStatsMdBtn?.addEventListener('click', async () => {
-      const mdContent = StorageManager.exportToMarkdown();
+      const mdContent = StorageManager.exportToMarkdown(this.filteredData(), this.includeBookmarks);
       const fileName = await this.manager.getExportFileName('MangaTracker', 'md');
       this.manager.downloadFile(mdContent, fileName, 'text/markdown');
       const t = typeof window.t === 'function' ? window.t : (k => k);
@@ -58,19 +175,22 @@ const StatsTab = {
     if (weeklyChartCanvas) {
       ChartRenderer.setupListeners(
         weeklyChartCanvas,
-        () => XpCalculator.scoringHistory(StorageManager.getData())
+        () => this.chartHistory || []
       );
     }
   },
 
   async loadStats() {
-    const data = StorageManager.getData();
+    const data = this.filteredData();
+    this.renderFilter();
+    this.renderOrigins(data);
     const history = XpCalculator.scoringHistory(data);
     const mangas = data.mangas || [];
     const sites = data.sites || [];
 
     const stats = XpCalculator.getGlobalStats(history, mangas, sites);
     this.renderXpStatement(stats, data);
+    this.chartHistory = history;
     ChartRenderer.invalidateHistoryCache(history);
 
     const totalMangasStat = document.getElementById('totalMangasStat');
@@ -83,7 +203,7 @@ const StatsTab = {
     if (totalMangasStat) totalMangasStat.textContent = stats.totalMangas;
     if (readsTodayStat) readsTodayStat.textContent = stats.readsToday;
     if (readsThisWeekStat) readsThisWeekStat.textContent = stats.readsThisWeek;
-    if (totalReadsStat) totalReadsStat.textContent = stats.totalReadings;
+    if (totalReadsStat) totalReadsStat.textContent = stats.totalReadings + (this.includeBookmarks ? XpCalculator.checkpointCount(data) : 0);
 
     if (readingTimeStat) {
       const mins = stats.totalReadingMinutes || 0;
@@ -107,7 +227,7 @@ const StatsTab = {
     }
 
     // Top 10 Mangás
-    this.renderTopMangas(data.history || []);
+    this.renderTopMangas(this.visibleHistory(data));
 
     // Histórico de XP Semanal (Accordion)
     this.renderWeeklyXpAccordion(history, mangas);
@@ -233,7 +353,7 @@ const StatsTab = {
       : 'A cada segunda-feira, o valor por capítulo diminui 1 XP até chegar a 3 XP. O bônus depende do status atual de cada obra.'];
     const unlisted = (data.history || []).reduce((sum, item) => {
       const time = XpCalculator.getReadTimestamp(item);
-      if (item.isBatch || !Number.isFinite(time) || time > Date.now()) return sum;
+      if (item.origin === 'checkpoint' || item.isBatch || !Number.isFinite(time) || time > Date.now()) return sum;
       return sum + XpCalculator.getChapterCount(item) - XpCalculator.chapterLabels(item).length;
     }, 0);
     if (unlisted) notes.push(en
@@ -340,17 +460,17 @@ const StatsTab = {
   },
 
   async exportHistoryCSV() {
-    const data = StorageManager.getData();
-    const history = data.history || [];
+    const data = this.filteredData();
+    const history = this.visibleHistory(data);
     const locale = typeof window.I18n !== 'undefined' ? window.I18n.getLocale() : 'pt-BR';
 
-    let csv = '\uFEFFTítulo,Capítulo,Data de Leitura,URL\n';
+    let csv = '\uFEFFTítulo,Capítulo,Data de Registro,URL,Tipo,Quantidade\n';
     history.forEach(item => {
       const title = `"${(item.title || '').replace(/"/g, '""')}"`;
       const ch = `"${(item.chapter || '').toString().replace(/"/g, '""')}"`;
       const date = item.readAt ? new Date(item.readAt).toLocaleString(locale) : '';
       const url = `"${(item.url || '').replace(/"/g, '""')}"`;
-      csv += `${title},${ch},${date},${url}\n`;
+      csv += `${title},${ch},${date},${url},${item.origin === 'checkpoint' ? 'Ponto de parada' : 'Leitura'},${XpCalculator.getChapterCount(item)}\n`;
     });
 
     const fileName = await this.manager.getExportFileName('MangaTracker', 'csv');

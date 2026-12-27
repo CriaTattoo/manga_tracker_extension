@@ -37,7 +37,7 @@ test('reader follows explicit clicks across chapters even with an older reread',
     document, window, chrome, URL, console,
     setTimeout(fn) { start ??= fn; }, setInterval(fn) { poll = fn; }
   });
-  for (const file of ['core/siteAdapters', 'core/xpCalculator', 'content'])
+  for (const file of ['core/siteAdapters', 'core/xpCalculator', 'core/readingOrigin', 'content'])
     vm.runInContext(readFileSync(join(__dirname, '../js', file + '.js'), 'utf8'), context);
   const tick = () => new Promise(resolve => setImmediate(resolve));
   const click = () => nodes.mtFabButton.click({ preventDefault() {}, stopPropagation() {} });
@@ -67,4 +67,27 @@ test('reader follows explicit clicks across chapters even with an older reread',
   assert.equal(nodes.mtFabButton.className, 'fab-unread');
   assert.equal(nodes.mtFabChapterText.textContent, '143');
   assert.equal(writes, 1);
+
+  // A first mark can be cancelled, bookmarked and followed by a real read.
+  data.history = [];
+  data.mangas[0].lastChapterRead = null;
+  context.ReadingOrigin.ask = async () => null;
+  click();
+  await tick();
+  assert.equal(writes, 1);
+  context.ReadingOrigin.ask = async () => 'checkpoint';
+  click();
+  await tick();
+  assert.equal(writes, 2);
+  assert.equal(data.history[0].origin, 'checkpoint');
+  assert.equal(data.mangas[0].lastChapterRead, '144');
+  window.location.href = base + '145/';
+  poll();
+  await tick();
+  click();
+  await tick();
+  assert.equal(writes, 3);
+  assert.equal(data.history.length, 2);
+  assert.equal(data.history[0].chapter, '145');
+  assert.equal(data.history[0].chaptersCount, 1);
 });

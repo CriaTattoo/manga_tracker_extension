@@ -181,7 +181,7 @@ const MangasTab = {
   async loadMangas(filterText = '') {
     const data = StorageManager.getData();
     let mangas = data.mangas || [];
-    const history = data.history || [];
+    const history = (data.history || []).filter(row => row.origin !== 'checkpoint');
 
     if (filterText) {
       mangas = mangas.filter(m => m.title.toLowerCase().includes(filterText.toLowerCase()));
@@ -273,6 +273,14 @@ const MangasTab = {
       const mangaCard = document.createElement('div');
       mangaCard.className = 'manga-bento-card';
       mangaCard.dataset.id = manga.id;
+      mangaCard.tabIndex = 0;
+      mangaCard.title = (window.I18n.isEn() ? 'View stats - ' : 'Ver estat\u00edsticas - ') + manga.title;
+      mangaCard.addEventListener('click', event => {
+        if (!event.target.closest('a, button, input, select, textarea')) StatsTab.openManga(manga.id);
+      });
+      mangaCard.addEventListener('keydown', event => {
+        if (event.target === mangaCard && event.key === 'Enter') StatsTab.openManga(manga.id);
+      });
 
       // Header: Título + Obs + Pills
       const mangaHeader = document.createElement('div');

@@ -177,8 +177,38 @@ var SiteAdapters = {
     return true;
   },
 
-  isSameManga(manga, entry) {
+  // Use registered series links only. A saved chapter link can itself be corrupt.
+  seriesKey(url) {
+    const slug = this.extractCanonicalSlug(url);
+    return slug ? new URL(url).origin + '/' + slug : '';
+  },
+
+  seriesIndex(mangas) {
+    const owners = new Map();
+    const ids = new Map();
+    for (const manga of mangas) {
+      if (manga.id != null) ids.set(String(manga.id), manga);
+      for (const link of [manga.url, ...(manga.sites || []).map(site => site?.url)]) {
+        const key = this.seriesKey(link);
+        if (key) owners.set(key, owners.has(key) && owners.get(key) !== manga ? null : manga);
+      }
+    }
+    return { owners, ids };
+  },
+
+  conflictingOwner(row, index) {
+    if (!row?.url || !index) return null;
+    const owner = index.owners.get(this.seriesKey(row.url));
+    if (!owner) return null;
+    const claimed = index.ids.get(String(row.mangaId ?? row.id));
+    if (claimed) return claimed === owner ? null : owner;
+    return row.title && this.cleanTitle(row.title).toLowerCase() !== this.cleanTitle(owner.title).toLowerCase()
+      ? owner : null;
+  },
+
+  isSameManga(manga, entry, index) {
     if (!manga || !entry) return false;
+    if (this.conflictingOwner(manga, index) || this.conflictingOwner(entry, index)) return false;
     const getId = record => {
       const value = record.mangaId !== null && record.mangaId !== undefined ? record.mangaId : record.id;
       return value === null || value === undefined ? '' : String(value).trim();
@@ -324,8 +354,7 @@ var SiteAdapters = {
       let match = mangas.find(m => {
         const mUrl = this.normalizeUrl(m.url).toLowerCase();
         if (mUrl && (mUrl === normPageUrl || normPageUrl.startsWith(mUrl + '/'))) return true;
-        const lastUrl = this.normalizeUrl(m.lastChapterUrl).toLowerCase();
-        if (lastUrl && lastUrl === normPageUrl) return true;
+
         if (m.sites && Array.isArray(m.sites)) {
           return m.sites.some(s => {
             const sUrl = this.normalizeUrl(s.url).toLowerCase();
@@ -358,6 +387,12 @@ var SiteAdapters = {
         });
       });
       if (match) return match;
+    }
+
+    // Consult the last chapter only after every registered series has been checked.
+    if (normPageUrl) {
+      const previous = mangas.find(m => this.normalizeUrl(m.lastChapterUrl).toLowerCase() === normPageUrl);
+      if (previous) return previous;
     }
 
     // Camada 3: Correspondência por Título Limpo

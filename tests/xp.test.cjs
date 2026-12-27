@@ -5,7 +5,7 @@ const { join } = require('node:path');
 const vm = require('node:vm');
 
 function setup() {
-  const files = ['core/siteAdapters', 'core/xpCalculator', 'core/storage', 'tabs/statsTab'];
+  const files = ['core/siteAdapters', 'core/xpCalculator', 'core/readingOrigin', 'core/storage', 'tabs/statsTab'];
   const source = files.map(f => readFileSync(join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
   const now = new Date(2026, 11, 28, 12).getTime();
   class Clock extends Date {
@@ -13,7 +13,7 @@ function setup() {
     static now() { return now; }
   }
   const context = {
-    Date: Clock, console, APP_VERSION: '6.0.5',
+    Date: Clock, console, structuredClone, APP_VERSION: '6.0.6',
     chrome: { storage: { local: { set: async () => {} } } }
   };
   return vm.runInNewContext(source + '\n;({ x: XpCalculator, store: StorageManager, tab: StatsTab, context: globalThis })', context);
@@ -43,7 +43,7 @@ test('Monday boundary, compaction, pruning, decay and JSON round trip', async ()
   for (const minute of [-2, 3]) history.push({
     mangaId: 'm', chapter: '1', readAt: new Date(2026, 11, 28, 0, minute).toISOString()
   });
-  await store.importData(JSON.stringify({ history, mangas: [{ title: 'A', status: 'lido' }] }));
+  store.data = store.parseBackup(JSON.stringify({ history, mangas: [{ title: 'A', status: 'lido' }] })).data;
   const score = () => x.calculateReaderScore(x.scoringHistory(store.data), store.data.mangas);
   assert.equal(score().totalXP, 50);
   assert.equal(score().weeklyXP, 16);
@@ -55,7 +55,7 @@ test('Monday boundary, compaction, pruning, decay and JSON round trip', async ()
   assert.deepEqual(score(), before);
   x.limitHistory(store.data, 1);
   assert.deepEqual(score(), before);
-  assert(await store.importData(store.exportData()));
+  store.data = store.parseBackup(store.exportData()).data;
   assert.deepEqual(score(), before);
   assert.equal(store.data.xpFormulaVersion, x.formulaVersion);
 });
@@ -63,7 +63,7 @@ test('Monday boundary, compaction, pruning, decay and JSON round trip', async ()
 test('a new chapter preserves the previous total even if older labels are missing', async () => {
   const { store } = setup();
   const entry = { mangaId: 'm', chapter: '2', readAt: '2026-11-01T12:00:00Z' };
-  await store.importData(JSON.stringify({ history: [{ ...entry, chaptersCount: 8 }] }));
+  store.data = store.parseBackup(JSON.stringify({ history: [{ ...entry, chaptersCount: 8 }] })).data;
   await store.addToHistory({ ...entry, chapter: '3' });
   assert.equal(store.data.history[0].chaptersCount, 9);
 });
@@ -88,4 +88,72 @@ test('statement matches the badge and discloses unlisted reads in both languages
     const groups = elements.xpStatementRows.children;
     assert.deepEqual(groups.map(g => g.children[0].children[1].textContent), ['54 XP', '3 XP']);
   }
+});
+
+test('card opens scoped stats, respects IDs and excludes anonymous archive', () => {
+  const { tab, store, context, x } = setup();
+  const data = store.data = {
+    mangas: [{ id: 'a', title: 'One Piece' }, { id: 'b', title: 'Urek' }],
+    history: [{ mangaId: 'a', title: 'Old' }, { title: ' one piece ' },
+      { mangaId: 'b', title: 'One Piece' }, { title: 'Urek' }],
+    xpArchive: [{ chaptersCount: 20 }]
+  };
+  context.document = { getElementById: () => null };
+  let active;
+  tab.manager = { switchTab: name => { active = name; } };
+  tab.openManga('a');
+  assert.equal(active, 'stats');
+  const scope = tab.filteredData();
+  assert.deepEqual(scope.history, data.history.slice(0, 2));
+  assert.equal(scope.mangas.length, 1);
+  assert.equal(x.scoringHistory(scope).length, 2);
+  assert.equal(data.history.length, 4);
+  tab.selectedMangaId = '';
+  assert.equal(tab.filteredData(), data);
+  assert.equal(x.scoringHistory(data).length, 5);
+});
+
+test('selector switches manga and resets when selection disappears', () => {
+  const { tab, store, context } = setup();
+  store.data = { mangas: [{ id: 2, title: 'Urek' }], history: [] };
+  let change;
+  context.document = { getElementById: id => id === 'statsMangaFilter'
+    ? { addEventListener: (_, fn) => { change = fn; } } : null };
+  let scope;
+  tab.loadStats = () => { scope = tab.filteredData(); };
+  tab.bindEvents();
+  change({ target: { value: '2' } });
+  assert.equal(scope.mangas[0].title, 'Urek');
+  assert.equal(scope.history.length, 0);
+  store.data.mangas = [];
+  assert.equal(tab.filteredData(), store.data);
+  assert.equal(tab.selectedMangaId, '');
+});
+
+test('statistics can reclassify, include and undo a bookmark without granting XP on toggle', async () => {
+  const { tab, context, store, x } = setup();
+  const nodes = {};
+  const create = tag => {
+    const node = { append() {}, replaceChildren() {}, querySelector: () => null };
+    (nodes[tag] ??= []).push(node);
+    return node;
+  };
+  context.window = { I18n: { isEn: () => true, getLocale: () => 'en' } };
+  context.document = { getElementById: () => create('div'), createElement: create };
+  store.data = { history: [{ title: 'Test', chapter: '60', chaptersCount: 60, readAt: '2025-01-01' }] };
+  const render = () => tab.renderOrigins(store.data);
+  tab.manager = { refreshCurrentTab: render };
+  tab.loadStats = render;
+  render();
+  assert.equal(nodes.summary[0].className, 'pending');
+  await nodes.button[1].onclick();
+  assert.equal(tab.visibleHistory(store.data).length, 0);
+  assert.equal(nodes.summary[1].className, undefined);
+  nodes.input[0].checked = true;
+  nodes.input[0].onchange();
+  assert.equal(tab.visibleHistory(store.data).length, 1);
+  assert.equal(x.calculateReaderScore(store.data.history).readXP, 0);
+  await nodes.button.at(-2).onclick();
+  assert.equal(x.getReadingCounts(store.data.history).totalCount, 60);
+  assert.ok(x.calculateReaderScore(store.data.history).readXP > 0);
 });

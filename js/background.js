@@ -1,10 +1,10 @@
 // Manga Tracker - Personal Library Journal By: ZiggPony 2026
-// Background Service Worker (v6.0.5 Modular Edition)
+// Background Service Worker (v6.0.6 Modular Edition)
 
 let storageInitialized = false;
 
 chrome.runtime.onInstalled.addListener(async (details) => {
-  console.log('Manga Tracker - Personal Library Journal v6.0.5 instalado!');
+  console.log('Manga Tracker - Personal Library Journal v6.0.6 instalado!');
 
   await unregisterLegacyOfficialSites();
   await reRegisterUserSites();
@@ -40,6 +40,20 @@ async function reRegisterUserSites() {
     if (!result.mangaData || !result.mangaData.sites) return;
 
     const sites = result.mangaData.sites.filter(s => !s.isNative && s.url);
+
+    // Replacement may remove sites or reuse an ID for a different origin.
+    const registered = await chrome.scripting.getRegisteredContentScripts();
+    const expected = new Map(sites.map(site => ['site_' + site.id, site]));
+    for (const script of registered.filter(entry => entry.id.startsWith('site_'))) {
+      const site = expected.get(script.id);
+      let origin;
+      try {
+        const url = new URL(site?.url);
+        origin = url.protocol + '//' + url.hostname + '/*';
+      } catch {}
+      if (!origin || script.matches.join() !== origin)
+        await chrome.scripting.unregisterContentScripts({ ids: [script.id] }).catch(console.warn);
+    }
 
     for (const site of sites) {
       try {
@@ -166,7 +180,7 @@ async function registerDynamicSite(data) {
   const [existing] = await chrome.scripting.getRegisteredContentScripts({ ids: [scriptId] });
   const script = {
     id: scriptId,
-    js: ['js/core/siteAdapters.js', 'js/core/xpCalculator.js', 'js/content.js'],
+    js: ['js/core/siteAdapters.js', 'js/core/xpCalculator.js', 'js/core/readingOrigin.js', 'js/content.js'],
     matches: [origin],
     persistAcrossSessions: true,
     runAt: 'document_idle'

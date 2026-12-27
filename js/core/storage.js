@@ -3,6 +3,7 @@
  */
 
 const StorageManager = {
+  backupSchemaVersion: 1,
   fileHandle: null,
   data: {
     sites: [],
@@ -28,7 +29,8 @@ const StorageManager = {
   async init() {
     try {
       await this.loadData();
-      const result = await chrome.storage.local.get(['fileHandle']);
+      const result = await chrome.storage.local.get(['fileHandle', 'readerNickname']);
+      if (result.readerNickname) this.data.settings.nickname = result.readerNickname;
       if (result.fileHandle) {
         this.fileHandle = result.fileHandle;
       }
@@ -118,7 +120,7 @@ const StorageManager = {
 
         // Migração 2: Deduplicação e mesclagem de mangás por título limpo
         const mergedMangas = [];
-        const mangaMap = {};
+        const mangaMap = Object.create(null);
         let wasMerged = false;
 
         mangaData.mangas.forEach(manga => {
@@ -216,7 +218,7 @@ const StorageManager = {
         mangaData.settings = { ...defaultSettings, ...(mangaData.settings || {}) };
 
         this.data = mangaData;
-        this.recalculateAllMangasState();
+        this.recalculateAllMangasState(true);
 
         if (wasMerged) {
           await this.saveData();
@@ -232,49 +234,52 @@ const StorageManager = {
   /**
    * Registra sites oficiais nativos (MangaPlus, Viz e Manual Reading)
    */
+  addNativeSites(data) {
+    const officialSites = [
+      {
+        id: 'official_mangaplus',
+        name: 'Manga Plus (Shueisha)',
+        url: 'https://mangaplus.shueisha.co.jp',
+        isNative: true,
+        isActive: true,
+        isFavorite: false,
+        language: 'Inglês/Português'
+      },
+      {
+        id: 'official_viz',
+        name: 'Viz Media',
+        url: 'https://www.viz.com',
+        isNative: true,
+        isActive: true,
+        isFavorite: false,
+        language: 'Inglês'
+      },
+      {
+        id: 'official_manual',
+        name: 'SEM SITE',
+        url: 'https://manual-reading.invalid',
+        isNative: true,
+        isActive: true,
+        isFavorite: false,
+        language: 'N/A'
+      }
+    ];
+
+    officialSites.forEach(official => {
+      const existing = data.sites.find(s => s.id === official.id);
+      if (!existing) {
+        data.sites.push({
+          ...official,
+          pattern: '',
+          addedAt: new Date().toISOString()
+        });
+      }
+    });
+  },
+
   async loadNativeSites() {
     try {
-      const officialSites = [
-        {
-          id: 'official_mangaplus',
-          name: 'Manga Plus (Shueisha)',
-          url: 'https://mangaplus.shueisha.co.jp',
-          isNative: true,
-          isActive: true,
-          isFavorite: false,
-          language: 'Inglês/Português'
-        },
-        {
-          id: 'official_viz',
-          name: 'Viz Media',
-          url: 'https://www.viz.com',
-          isNative: true,
-          isActive: true,
-          isFavorite: false,
-          language: 'Inglês'
-        },
-        {
-          id: 'official_manual',
-          name: 'SEM SITE',
-          url: 'https://manual-reading.invalid',
-          isNative: true,
-          isActive: true,
-          isFavorite: false,
-          language: 'N/A'
-        }
-      ];
-
-      officialSites.forEach(official => {
-        const existing = this.data.sites.find(s => s.id === official.id);
-        if (!existing) {
-          this.data.sites.push({
-            ...official,
-            pattern: '',
-            addedAt: new Date().toISOString()
-          });
-        }
-      });
-
+      this.addNativeSites(this.data);
       await this.saveData();
     } catch (e) {
       console.error('StorageManager.loadNativeSites: Erro:', e);
@@ -323,7 +328,7 @@ const StorageManager = {
     return null;
   },
 
-  async addManga(manga) {
+  async addManga(manga, initial = null) {
     const existingManga = this.data.mangas.find(m =>
       m.title.toLowerCase().trim() === manga.title.toLowerCase().trim()
     );
@@ -375,6 +380,9 @@ const StorageManager = {
       addedAt: new Date().toISOString()
     };
 
+    if (initial && ReadingOrigin.tier(this.data, newManga, initial.chapter)) {
+      ReadingOrigin.record(this.data, newManga, initial.chapter, manga.url, initial.origin);
+    }
     this.data.mangas.push(newManga);
     await this.saveData();
     return newManga;
@@ -404,7 +412,7 @@ const StorageManager = {
    * Sincroniza com 100% de precisão o último capítulo lido, a data e a URL de um mangá
    * com base no histórico real restante (considerando sessões e capítulos individuais).
    */
-  syncMangaWithHistory(mangaId) {
+  syncMangaWithHistory(mangaId, preserveProgress = false) {
     if (!mangaId) return null;
     const manga = this.data.mangas.find(m => m.id === mangaId);
     if (!manga) return null;
@@ -414,16 +422,21 @@ const StorageManager = {
       (h.title && manga.title && h.title.trim().toLowerCase() === manga.title.trim().toLowerCase())
     );
 
+    const review = manga.progressReview;
+    if (review && String(manga.lastChapterRead ?? '') === String(review.chapter) &&
+        !mangaHistory.some(row => XpCalculator.getReadTimestamp(row) > review.through)) return manga;
+    if (review) delete manga.progressReview;
     if (mangaHistory.length > 0) {
       // Ordena por data decrescente (a leitura mais recente primeiro, avaliando endedAt ou readAt)
       mangaHistory.sort((a, b) => new Date(b.endedAt || b.readAt).getTime() - new Date(a.endedAt || a.readAt).getTime());
       const latest = mangaHistory[0];
+      if (preserveProgress && Date.parse(manga.lastReadAt) > XpCalculator.getReadTimestamp(latest)) return manga;
       manga.lastChapterRead = latest.lastChapter || latest.chapter;
       manga.lastReadAt = latest.endedAt || latest.readAt;
       if (latest.url && !latest.url.includes('manual-reading.invalid') && latest.url.startsWith('http')) {
         manga.lastChapterUrl = latest.url;
       }
-    } else {
+    } else if (!preserveProgress) {
       // Se não há histórico para este mangá, reverte o último lido
       manga.lastChapterRead = null;
       manga.lastReadAt = null;
@@ -435,10 +448,10 @@ const StorageManager = {
   /**
    * Recalcula o estado de todos os mangás contra o histórico
    */
-  recalculateAllMangasState() {
+  recalculateAllMangasState(preserveProgress = false) {
     if (!Array.isArray(this.data.mangas) || !Array.isArray(this.data.history)) return;
     this.data.mangas.forEach(manga => {
-      this.syncMangaWithHistory(manga.id);
+      this.syncMangaWithHistory(manga.id, preserveProgress);
     });
   },
 
@@ -457,9 +470,9 @@ const StorageManager = {
     let targetSession = null;
     if (this.data.history.length > 0) {
       const topEntry = this.data.history[0];
-      const isSameManga = SiteAdapters.isSameManga(entry, topEntry);
+      const isSameManga = SiteAdapters.isSameManga(entry, topEntry, SiteAdapters.seriesIndex(this.data.mangas));
 
-      if (isSameManga && !topEntry.isBatch && XpCalculator.sameReadingDay(topEntry, { readAt: nowIso })) {
+      if (isSameManga && !topEntry.isBatch && !topEntry.origin && XpCalculator.sameReadingDay(topEntry, { readAt: nowIso })) {
         const topLastTime = new Date(topEntry.endedAt || topEntry.readAt).getTime();
         const timeDiff = Math.abs(nowTime - topLastTime);
 
@@ -625,13 +638,14 @@ const StorageManager = {
       return ta - tb;
     });
 
+    const series = SiteAdapters.seriesIndex(this.data.mangas);
     const compacted = [];
     let currentSession = null;
 
     for (const item of sorted) {
       if (!item) continue;
-      const canMerge = currentSession && !currentSession.isBatch && !item.isBatch &&
-        SiteAdapters.isSameManga(item, currentSession) &&
+      const canMerge = currentSession && !currentSession.origin && !item.origin && !currentSession.isBatch && !item.isBatch &&
+        SiteAdapters.isSameManga(item, currentSession, series) &&
         XpCalculator.sameReadingDay(item, currentSession) &&
         Math.abs(new Date(item.readAt).getTime() - XpCalculator.getReadTimestamp(currentSession)) <= timeoutMs;
       if (!canMerge) {
@@ -685,7 +699,14 @@ const StorageManager = {
     return this.data;
   },
 
+  async setNickname(nickname) {
+    const mangaData = { ...this.data, settings: { ...this.data.settings, nickname } };
+    await chrome.storage.local.set({ readerNickname: nickname, mangaData });
+    this.data = mangaData;
+  },
+
   async clearAllData() {
+    await chrome.storage.local.remove(['preImportBackup', 'pendingImportBackup', 'preReviewBackup', 'pendingReviewBackup']);
     this.data = {
       sites: [],
       mangas: [],
@@ -702,14 +723,11 @@ const StorageManager = {
     await this.saveData();
   },
 
-  /**
-   * Exporta os dados em formato JSON assinado
-   */
-  exportData() {
-    const dataToExport = { ...this.data, xpFormulaVersion: XpCalculator.formulaVersion };
-    dataToExport.sites = dataToExport.sites.filter(site => !site.isNative || site.isActive);
-
+  // Extension releases, file layout and XP rules evolve independently.
+  buildBackup(source = this.data) {
+    const dataToExport = this.prepareImportedData(structuredClone(source));
     dataToExport._metadata = {
+      ...dataToExport._metadata,
       app_name: "Manga Tracker - Personal Library Journal",
       version: APP_VERSION,
       official_chrome_web_store_link: "https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR",
@@ -718,14 +736,17 @@ const StorageManager = {
       exported_at: new Date().toISOString()
     };
 
-    return JSON.stringify(dataToExport, null, 2);
+    return dataToExport;
+  },
+
+  exportData(source = this.data) {
+    return JSON.stringify(this.buildBackup(source), null, 2);
   },
 
   /**
    * Exporta a biblioteca para o formato Markdown (.md) estruturado com YAML Frontmatter (Obsidian)
    */
-  exportToMarkdown() {
-    const data = this.data;
+  exportToMarkdown(data = this.data, includeBookmarks = false) {
     const mangas = data.mangas || [];
     const history = data.history || [];
     const locale = typeof window.I18n !== 'undefined' ? window.I18n.getLocale() : 'pt-BR';
@@ -733,7 +754,7 @@ const StorageManager = {
     let md = `---
 type: manga-library
 total_mangas: ${mangas.length}
-total_reads: ${XpCalculator.getReadingCounts(XpCalculator.scoringHistory(data)).totalCount}
+total_reads: ${XpCalculator.getReadingCounts(XpCalculator.scoringHistory(data)).totalCount + (includeBookmarks ? XpCalculator.checkpointCount(data) : 0)}
 app: Manga Tracker - Personal Library Journal v${APP_VERSION}
 exported_at: ${new Date().toISOString()}
 ---
@@ -840,7 +861,41 @@ exported_at: ${new Date().toISOString()}
     if (data.mangas.some(manga => manga.sites !== undefined && !Array.isArray(manga.sites))) {
       throw new Error('Um mangá contém uma lista de canais inválida.');
     }
-    data.history.forEach(item => XpCalculator.normalizeEntry(item));
+    if (data.mangas.some(m => !m.title.trim() || m.sites?.some(channel => !channel || typeof channel !== 'object')) ||
+        data.history.some(row => !Number.isFinite(XpCalculator.getReadTimestamp(row)) ||
+          (row.title != null && typeof row.title !== 'string') || (row.url != null && typeof row.url !== 'string')) ||
+        (data.settings.nickname != null && typeof data.settings.nickname !== 'string'))
+      throw new Error('Dados de leitura inválidos.');
+    // Legacy backups sometimes stored the profile outside settings.
+    const nickname = data.readerNickname || data.settings.nickname || '';
+    if (typeof nickname !== 'string') throw new Error('Apelido inválido.');
+    data.settings.nickname = nickname.trim();
+    delete data.readerNickname;
+    data.xpArchive ??= [];
+    data.schemaVersion = this.backupSchemaVersion;
+    data.xpFormulaVersion = XpCalculator.formulaVersion;
+    const normalizeIds = row => {
+      for (const key of ['id', 'siteId', 'mangaId']) {
+        if (row[key] != null) row[key] = String(row[key]);
+      }
+    };
+    data.sites.forEach(normalizeIds);
+    for (const manga of data.mangas) {
+      normalizeIds(manga);
+      if (!manga.sites?.length) manga.sites = manga.siteId && manga.url
+        ? [{ siteId: manga.siteId, url: manga.url, isPrimary: true }] : [];
+      manga.sites.forEach(normalizeIds);
+    }
+    for (const item of data.history) {
+      normalizeIds(item);
+      XpCalculator.normalizeEntry(item);
+      item.readAt = new Date(item.readAt).toISOString();
+      item.endedAt = new Date(item.endedAt).toISOString();
+      item.isBatch = Boolean(item.isBatch);
+      for (const key of ['chapter', 'firstChapter', 'lastChapter']) {
+        if (item[key] != null) item[key] = String(item[key]);
+      }
+    }
     for (const row of data.xpArchive || []) {
       if (!Number.isFinite(new Date(row.readAt).getTime()) || !Number.isSafeInteger(row.chaptersCount) || row.chaptersCount < 1)
         throw new Error('Resumo de XP inválido.');
@@ -848,22 +903,19 @@ exported_at: ${new Date().toISOString()}
     return data;
   },
 
-  async saveImportedData() {
-    await chrome.storage.local.set({ fileHandle: true, mangaData: this.data });
-    this.fileHandle = true;
-    chrome.runtime?.sendMessage({ action: 'restoreSites' }).catch(console.warn);
-    return true;
-  },
-
-  async importData(jsonData) {
-    try {
-      const imported = this.prepareImportedData(JSON.parse(jsonData));
-      this.data = imported;
-      return await this.saveImportedData();
-    } catch (error) {
-      console.error('StorageManager.importData: Erro:', error);
-      return false;
-    }
+  parseBackup(content, xml = false) {
+    const raw = xml ? this.parseXML(content) : JSON.parse(content.replace(/^\uFEFF/, ''));
+    const sourceVersion = raw?.schemaVersion === undefined ? 0 : raw.schemaVersion;
+    if (!Number.isSafeInteger(sourceVersion) || sourceVersion < 0)
+      throw new Error('Versão de formato inválida.');
+    if (sourceVersion > this.backupSchemaVersion || raw?.xpFormulaVersion > XpCalculator.formulaVersion)
+      throw new Error('unsupported-version');
+    if (sourceVersion === 1 && (!raw.settings || raw.xpFormulaVersion !== XpCalculator.formulaVersion ||
+        !['sites', 'mangas', 'history', 'xpArchive'].every(key => Array.isArray(raw[key]))))
+      throw new Error('Backup incompleto.');
+    const full = ['sites', 'mangas', 'history'].every(key => Array.isArray(raw?.[key]));
+    const data = this.prepareImportedData(raw);
+    return { data, full, sourceVersion };
   },
 
   objToXml(obj, nodeName) {
@@ -912,6 +964,7 @@ exported_at: ${new Date().toISOString()}
     for (let i = 0; i < node.children.length; i++) {
       let child = node.children[i];
       let nodeName = child.nodeName;
+      if (['__proto__', 'constructor', 'prototype'].includes(nodeName)) throw new Error('XML inválido');
 
       if (['mangas', 'sites', 'history', 'xpArchive'].includes(nodeName)) {
         obj[nodeName] = [];
@@ -922,7 +975,7 @@ exported_at: ${new Date().toISOString()}
         obj[nodeName] = this.xmlToObj(child);
       } else {
         let val = this.xmlToObj(child);
-        if (['title', 'name', 'url', 'id', 'mangaId', 'siteId', 'chapter', 'firstChapter', 'lastChapter'].includes(nodeName)) {
+        if (['title', 'name', 'url', 'id', 'mangaId', 'siteId', 'chapter', 'firstChapter', 'lastChapter', 'nickname', 'confirmedGaps', 'dismissedGaps'].includes(nodeName)) {
           obj[nodeName] = val;
           continue;
         }
@@ -937,30 +990,18 @@ exported_at: ${new Date().toISOString()}
   },
 
   exportToXML() {
-    const dataToExport = { ...this.data, xpFormulaVersion: XpCalculator.formulaVersion };
-    dataToExport.sites = dataToExport.sites.filter(site => !site.isNative || site.isActive);
+    const dataToExport = this.buildBackup();
 
     const xmlComment = `<!--\n  Manga Tracker - Personal Library Journal v${APP_VERSION}\n  Chrome Web Store: https://chromewebstore.google.com/detail/manga-tracker-personal-li/elbdegdejebkjhimmalbgghlalkledgj?authuser=2&hl=pt-BR\n  GitHub: https://github.com/CriaTattoo/manga_tracker_extension\n  Exported on: ${new Date().toLocaleString()}\n-->\n`;
 
     return `<?xml version="1.0" encoding="UTF-8"?>\n` + xmlComment + this.objToXml(dataToExport, 'MangaTrackerData');
   },
 
-  async importFromXML(xmlString) {
-    try {
-      const parser = new DOMParser();
-      const xmlDoc = parser.parseFromString(xmlString.replace(/<\?xml[^?]*\?>/, ''), "text/xml");
-      if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
-        throw new Error("XML inválido");
-      }
-      const root = xmlDoc.getElementsByTagName('MangaTrackerData')[0];
-      if (!root) throw new Error("Nó base MangaTrackerData não encontrado");
-
-      this.data = this.prepareImportedData(this.xmlToObj(root));
-      return await this.saveImportedData();
-    } catch (error) {
-      console.error('StorageManager.importFromXML: Erro:', error);
-      return false;
-    }
+  parseXML(xmlString) {
+    const xml = new DOMParser().parseFromString(xmlString.replace(/<\?xml[^?]*\?>/, ''), 'text/xml');
+    if (xml.getElementsByTagName('parsererror').length || xml.documentElement?.nodeName !== 'MangaTrackerData')
+      throw new Error('XML inválido');
+    return this.xmlToObj(xml.documentElement);
   },
 
   getData() {

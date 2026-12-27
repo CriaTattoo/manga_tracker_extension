@@ -5,6 +5,24 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [6.0.6] - Em desenvolvimento
+
+- O card da obra abre Estatísticas com filtro por mangá. A primeira marcação a partir do capítulo 15 permite registrar uma leitura ou guardar o ponto de parada.
+- Em Estatísticas, dias com mais de 50 capítulos podem ser revisados por registro. Pontos de parada são opcionais nos totais e não geram XP de leitura.
+
+- Alerta amarelo com contagem de obras pendentes. Intervalos confirmados e dispensados são salvos separadamente. A fila não reabre itens já revisados.
+
+- Revisão opcional de progresso por obra, com lacunas, links de outras sessões e limite editável de capítulos publicados. Ajustes confirmados preservam histórico e XP.
+
+- A prévia sinaliza sessões com links de outras obras. A identificação prioriza os endereços cadastrados e a compactação mantém sessões conflitantes separadas.
+
+- Formato de backup versionado, conversão de arquivos antigos e proteção contra versões futuras incompatíveis.
+
+- Prévia de JSON e XML com comparação de biblioteca, histórico, XP e apelido.
+- Mesclagem por padrão e substituição confirmada para backups completos.
+- Backup local verificado antes de gravar, recuperação nas configurações e cópia JSON para download.
+- Identificadores antigos de obras são conciliados durante a mesclagem. O popup e o gerenciador priorizam o mesmo apelido.
+
 ## [6.0.5] - Enviada para análise na Chrome Web Store
 
 ### Adicionado

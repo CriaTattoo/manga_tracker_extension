@@ -116,7 +116,7 @@ const SettingsTab = {
         this.manager.showNotification(t('notify_enter_profile_name') || 'Por favor, digite seu nome de leitor!', true);
         return;
       }
-      await chrome.storage.local.set({ readerNickname: nick });
+      await StorageManager.setNickname(nick);
       this.manager.showNotification(t('notify_save_profile_success') || 'Perfil de leitor atualizado!');
     });
 
@@ -155,40 +155,6 @@ const SettingsTab = {
 
     restoreBackupBtn?.addEventListener('click', () => {
       backupFileInput?.click();
-    });
-
-    backupFileInput?.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      const t = typeof window.t === 'function' ? window.t : (k => k);
-
-      reader.onload = async (event) => {
-        try {
-          const content = event.target.result;
-          let success = false;
-
-          if (file.name.endsWith('.xml')) {
-            success = await StorageManager.importFromXML(content);
-          } else {
-            success = await StorageManager.importData(content);
-          }
-
-          if (success) {
-            this.manager.showNotification(t('notify_import_success') || 'Dados importados com sucesso!');
-            await this.manager.loadAllData();
-          } else {
-            this.manager.showNotification(t('notify_import_error') || 'Erro ao importar dados.', true);
-          }
-        } catch (err) {
-          console.error('SettingsTab: Erro ao importar:', err);
-          this.manager.showNotification(t('notify_import_error') || 'Erro ao importar dados.', true);
-        }
-      };
-
-      reader.readAsText(file);
-      backupFileInput.value = '';
     });
 
     // Ranking Comunitário
@@ -301,7 +267,7 @@ const SettingsTab = {
     let currentNick = 'Reader';
     if (profileNicknameInput) {
       const result = await chrome.storage.local.get(['readerNickname']);
-      currentNick = result.readerNickname || '';
+      currentNick = result.readerNickname || settings.nickname || '';
       profileNicknameInput.value = currentNick;
     }
 

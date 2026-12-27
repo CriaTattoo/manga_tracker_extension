@@ -23,14 +23,13 @@ const CardGenerator = {
     return str.slice(0, num) + '...';
   },
 
-  async generateCard(readerName, showNotificationFn) {
+  async generateCard(readerName, showNotificationFn, data = StorageManager.getData(), includeBookmarks = false) {
     const notify = showNotificationFn || (() => {});
     const t = typeof window.t === 'function' ? window.t : (k => k);
     const isEnActive = typeof window.I18n !== 'undefined' ? window.I18n.isEn() : false;
 
     notify(t('notify_generating_card') || 'Gerando seu Manga Tracker Card...');
 
-    const data = StorageManager.getData();
     const history = XpCalculator.scoringHistory(data);
     const mangas = data.mangas || [];
     const now = new Date();
@@ -60,6 +59,12 @@ const CardGenerator = {
       }
     });
 
+    if (includeBookmarks) {
+      for (const row of data.history || []) {
+        if (row.origin === 'checkpoint' && row.title)
+          counts[row.title] = (counts[row.title] || 0) + XpCalculator.getChapterCount(row);
+      }
+    }
     const avgPerDay = (monthCount / 30).toFixed(1);
     const topMangas = Object.entries(counts)
       .sort((a, b) => b[1] - a[1])

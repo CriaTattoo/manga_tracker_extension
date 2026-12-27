@@ -1,4 +1,4 @@
-# 📚 Manga Tracker - Extensão para Chrome (v6.0.5)
+# 📚 Manga Tracker - Extensão para Chrome (v6.0.6 em desenvolvimento)
 
 Uma extensão completa, moderna e premium para gerenciamento de leitura de mangás, manhwas e webtoons no navegador Chrome (e outros navegadores baseados em Chromium).
 
@@ -13,6 +13,16 @@ Uma extensão completa, moderna e premium para gerenciamento de leitura de mang�
 ---
 
 ## ✨ Funcionalidades Principais
+
+### Novidades da versão 6.0.6
+
+Em **Mangás → Revisar pendências**, compare o último capítulo com sequências, lacunas e links de outras sessões. O campo **Último publicado** é um limite opcional por obra. Atualize-o quando saírem capítulos novos. Selecione os intervalos já lidos ou use **Manter atual** para dispensar o aviso sem marcar leituras. Ao salvar a última escolha, o alerta amarelo desaparece. Essa revisão não adiciona capítulos ao histórico nem concede XP.
+
+Os backups usam três versões independentes. `schemaVersion` identifica a estrutura do arquivo, `_metadata.version` indica qual versão da extensão exportou a cópia e `xpFormulaVersion` indica a regra de pontuação. A primeira versão do formato usa as listas `sites`, `mangas`, `history` e `xpArchive`, além de `settings`. Datas de leitura são gravadas em ISO 8601 e identificadores em texto. Backups antigos sem versão de formato são convertidos em memória. O arquivo original permanece intacto.
+
+Ao importar JSON ou XML, compare a biblioteca atual, o arquivo e o resultado previsto. **Mesclar** mantém as preferências locais. **Substituir** pede confirmação e remove dados ausentes no backup. Listas de sites só permitem mesclagem.
+
+Antes da gravação, a extensão salva e verifica uma cópia local. Use **Configurações → Recuperar backup automático** para voltar ao estado anterior. Cada importação substitui a cópia local anterior e também solicita o download de um JSON. Guarde esses arquivos em local privado.
 
 ### Novidades da versão 6.0.5
 

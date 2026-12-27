@@ -80,7 +80,15 @@ var XpCalculator = {
   limitHistory(data, limit) {
     if (!Number.isSafeInteger(limit) || limit < 1 || data.history.length <= limit) return;
     const days = new Map();
-    const removed = data.history.splice(limit);
+    // Preserve explicitly classified bookmarks with their manga, outside the session quota.
+    let sessions = 0;
+    const removed = [];
+    data.history = data.history.filter(row => {
+      if (row.origin === 'checkpoint' || ++sessions <= limit) return true;
+      removed.push(row);
+      return false;
+    });
+    if (!removed.length) return;
     for (const item of [...(data.xpArchive || []), ...removed]) {
       const time = this.getReadTimestamp(item);
       if (!Number.isFinite(time) || time > Date.now()) continue;
@@ -92,7 +100,13 @@ var XpCalculator = {
   },
 
   scoringHistory(data) {
-    return data.xpArchive?.length ? [...(data.history || []), ...data.xpArchive] : data.history || [];
+    const readings = (data.history || []).filter(row => row.origin !== 'checkpoint');
+    return data.xpArchive?.length ? [...readings, ...data.xpArchive] : readings;
+  },
+
+  checkpointCount(data) {
+    return (data.history || []).reduce((sum, row) => row.origin === 'checkpoint'
+      ? sum + this.getChapterCount(row) : sum, 0);
   },
 
   getReadTimestamp(item) {
@@ -125,6 +139,7 @@ var XpCalculator = {
     let c0 = 0, c1 = 0, c2 = 0, c3 = 0, c4 = 0, cOther = 0;
 
     (history || []).forEach(item => {
+      if (item.origin === 'checkpoint') return;
       const readTime = this.getReadTimestamp(item);
       if (!Number.isFinite(readTime) || readTime > now.getTime()) return;
       const chCount = this.getChapterCount(item);
@@ -186,6 +201,7 @@ var XpCalculator = {
 
     const nowTime = Date.now();
     (history || []).forEach(item => {
+      if (item.origin === 'checkpoint') return;
       const timestamp = this.getReadTimestamp(item);
       if (!Number.isFinite(timestamp) || timestamp > nowTime) return;
       const date = new Date(timestamp);
@@ -225,6 +241,7 @@ var XpCalculator = {
     let earliestTime = Infinity;
     const nowTime = Date.now();
     history.forEach(item => {
+      if (item.origin === 'checkpoint') return;
       const time = this.getReadTimestamp(item);
       if (Number.isFinite(time) && time <= nowTime && time < earliestTime) earliestTime = time;
     });
@@ -281,6 +298,7 @@ var XpCalculator = {
     let totalReadingMinutes = 0;
 
     (history || []).forEach(item => {
+      if (item.origin === 'checkpoint') return;
       const readAt = this.getReadTimestamp(item);
       if (!Number.isFinite(readAt) || readAt > now.getTime()) return;
       const chCount = this.getChapterCount(item);

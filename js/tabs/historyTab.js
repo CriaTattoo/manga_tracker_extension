@@ -125,7 +125,11 @@ const HistoryTab = {
       const chapterPill = document.createElement('span');
       chapterPill.className = 'history-chapter-pill';
 
-      if (isMarathon) {
+      if (item.origin === 'checkpoint') {
+        chapterPill.textContent = (window.I18n.isEn() ? 'Bookmark · Ch. ' : 'Ponto de parada · Cap. ') + (item.lastChapter ?? item.chapter);
+        chapterPill.style.color = '#ffd766';
+        titleRow.append(mangaTitle, chapterPill);
+      } else if (isMarathon) {
         let sortedCaps = [];
         if (Array.isArray(item.chapters) && item.chapters.length > 0) {
           sortedCaps = [...item.chapters].sort((a, b) => {

@@ -1,5 +1,5 @@
 // Manga Tracker - Personal Library Journal By: ZiggPony 2026
-// Content script injetado dinamicamente nos sites cadastrados (v6.0.5 - Universal Manga Engine v3)
+// Content script injetado dinamicamente nos sites cadastrados (v6.0.6 - Universal Manga Engine v3)
 
 (function () {
   if (window.mangaTrackerInjected) return;
@@ -771,10 +771,10 @@
     }
   });
 
-  async function markChapterAsRead(manga, chapter, pageUrl) {
+  async function markChapterAsRead(manga, chapter, pageUrl, origin = null) {
     if (!isExtensionValid() || !manga || !chapter) return;
 
-    const storage = await safeStorageGet(['mangaData']);
+    const storage = await safeStorageGet(['mangaData', 'userLanguage']);
     const mangaData = storage.mangaData || {
       sites: [], mangas: [], history: [], settings: { autoDetect: true, notifications: true, enableFloatingButton: true }
     };
@@ -785,6 +785,14 @@
     if (!existingManga) {
       existingManga = findManga(mangaData.mangas, pageUrl, manga.title);
     }
+
+    const tier = ReadingOrigin.tier(mangaData, existingManga || manga, chapter);
+    if (tier && !origin) {
+      const answer = await ReadingOrigin.ask(existingManga || manga, chapter, tier, storage.userLanguage === 'en');
+      if (!answer || window.location.href !== pageUrl) return;
+      return markChapterAsRead(manga, chapter, pageUrl, answer);
+    }
+    if (origin && (!tier || window.location.href !== pageUrl)) return;
 
     const prevLastCh = existingManga ? parseFloat(existingManga.lastChapterRead) || 0 : 0;
     const newCh = parseFloat(chapter);
@@ -845,7 +853,9 @@
       }
     }
 
-    if (useDynamic) {
+    if (origin) {
+      ReadingOrigin.record(mangaData, existingManga, chapter, pageUrl, origin);
+    } else if (useDynamic) {
       const firstCh = String(lastFloor + 1);
       const lastCh = String(chapter);
       const totalCount = (newFloor - lastFloor) + (newCh !== newFloor ? 1 : 0);
@@ -875,9 +885,9 @@
       let targetSession = null;
       if (mangaData.history && mangaData.history.length > 0) {
         const topEntry = mangaData.history[0];
-        const isSameManga = SiteAdapters.isSameManga(existingManga, topEntry);
+        const isSameManga = SiteAdapters.isSameManga(existingManga, topEntry, SiteAdapters.seriesIndex(mangaData.mangas));
 
-        if (isSameManga && !topEntry.isBatch && XpCalculator.sameReadingDay(topEntry, { readAt: nowIso })) {
+        if (isSameManga && !topEntry.isBatch && !topEntry.origin && XpCalculator.sameReadingDay(topEntry, { readAt: nowIso })) {
           const topLastTime = new Date(topEntry.endedAt || topEntry.readAt).getTime();
           if (Math.abs(nowTime - topLastTime) <= timeoutMs) {
             targetSession = topEntry;
