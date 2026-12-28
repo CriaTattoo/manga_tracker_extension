@@ -1,5 +1,5 @@
 // Manga Tracker - Personal Library Journal By: ZiggPony 2026
-// Popup Controller (v6.0.0 Modular Edition)
+// Popup Controller
 
 document.addEventListener('DOMContentLoaded', async () => {
   const t = window.t;

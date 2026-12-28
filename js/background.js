@@ -1,5 +1,5 @@
 // Manga Tracker - Personal Library Journal By: ZiggPony 2026
-// Background Service Worker (v6.0.6 Modular Edition)
+// Background Service Worker
 
 let storageInitialized = false;
 

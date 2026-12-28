@@ -1,5 +1,5 @@
 /**
- * manager.js — Coordenador Central da Dashboard do Manga Tracker (v6.0.0 Modular Edition)
+ * manager.js — Coordenador Central da Dashboard do Manga Tracker
  */
 
 const MangaManager = {
@@ -16,6 +16,9 @@ const MangaManager = {
 
   async init() {
     // 1. Inicializar internacionalização
+    document.querySelectorAll('[data-app-version]').forEach(label => {
+      label.textContent = 'v' + APP_VERSION;
+    });
     await I18n.init();
     I18n.setupSwitcher();
 
